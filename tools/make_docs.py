@@ -898,31 +898,30 @@ def kinetic_leap():
 
 
 def kinetic_wave():
-    """A damped pulse travelling through nine hanging rods."""
-    duration = 1600
+    """A travelling wave through nine equal pendulums."""
+    length = 142.0
+    period = 2 * math.pi * math.sqrt(length / 1400.0)
+    frames = round(period * 25)
+    duration = frames * 40
     rail = 88.0
     count = 9
     xs = [60.0 + i * 40.0 for i in range(count)]
-    lengths = [70.0 + i * 10.0 for i in range(count)]
-    drawing = ('<line x1="30" y1="%s" x2="430" y2="%s" stroke="#7d838c" stroke-width="2.5" '
-               'stroke-linecap="round"/>' % (rail, rail))
-    for i, (x, length) in enumerate(zip(xs, lengths)):
+    drawing = ('<line x1="40" y1="%s" x2="440" y2="%s" stroke="#ffffff" stroke-width="1.5"/>'
+               % (rail, rail))
+    for i, x in enumerate(xs):
         drawing += ('<g transform="translate(%s,%s)"><g id="rod-%d">'
-                    '<line x1="0" y1="0" x2="0" y2="%s" stroke="#ffffff" stroke-width="4" '
-                    'stroke-linecap="round"/>'
-                    '<circle cy="%s" r="7" fill="none" stroke="#ffffff" stroke-width="3"/>'
+                    '<line x1="0" y1="0" x2="0" y2="%s" stroke="#ffffff" stroke-width="1.5"/>'
+                    '<circle cy="%s" r="6" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>'
                     "</g></g>" % (x, rail, i, length, length))
     tracks = []
     for i in range(count):
-        start = 80 + i * 40
         keys = []
         for t in kinetic_frames(duration):
-            if t < start:
-                angle = 0.0
-            else:
-                u = t - start
-                angle = 22.0 * math.exp(-u / 250.0) * math.sin(2 * math.pi * u / 400.0)
+            angle = 5.0 * math.sin(2 * math.pi * t / duration - math.radians(45.0 * i))
             keys.append({"t": t, "rotate": r3(angle), "easing": "linear"})
+        keys.append({"t": duration,
+                     "rotate": r3(5.0 * math.sin(-math.radians(45.0 * i))),
+                     "easing": "linear"})
         tracks.append({"id": "rod-%d-rotate" % i, "kind": "svg.transform",
                        "src": "wave.svg#rod-%d" % i, "keys": keys})
     kinetic_render("wave", drawing, kinetic_scene(duration, tracks))

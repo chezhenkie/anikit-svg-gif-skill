@@ -5,6 +5,7 @@
 ### Changes
 
 * The motion tables are a priority, not a ban. When no row covers the move, compute it, snap every result to the 10 ms grid and name the derived values in the closing message; the skill and the motion reference state the same rule.
+* The wave demo is remade as a travelling wave through nine equal pendulums, one physical period long, so the sample crosses the seam mid-swing instead of stopping at it.
 
 ## 0.8.4
 

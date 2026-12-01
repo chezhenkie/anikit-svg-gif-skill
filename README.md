@@ -26,7 +26,7 @@ Four studies on the rules in [kinetic-motion.md](agent-skill/references/kinetic-
 |:---:|:---:|
 | [<img src="docs/demos/demo-kinetic-drop.gif" width="190" alt="A ball entering from the left and bouncing twice across the frame">](docs/demos/demo-kinetic-drop.gif) | [<img src="docs/demos/demo-kinetic-cradle.gif" width="190" alt="Five balls exchanging an impulse in a cradle">](docs/demos/demo-kinetic-cradle.gif) |
 | Ballistic | Follow-through |
-| [<img src="docs/demos/demo-kinetic-leap.gif" width="190" alt="An outlined box leaping between two ledges">](docs/demos/demo-kinetic-leap.gif) | [<img src="docs/demos/demo-kinetic-wave.gif" width="190" alt="A damped pulse travelling through hanging rods">](docs/demos/demo-kinetic-wave.gif) |
+| [<img src="docs/demos/demo-kinetic-leap.gif" width="190" alt="An outlined box leaping between two ledges">](docs/demos/demo-kinetic-leap.gif) | [<img src="docs/demos/demo-kinetic-wave.gif" width="190" alt="A travelling wave through nine equal pendulums">](docs/demos/demo-kinetic-wave.gif) |
 
 All four are white line work on black, built from JSON timelines by the same generator.
 

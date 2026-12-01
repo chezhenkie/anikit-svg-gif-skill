@@ -20,7 +20,7 @@ The image sample is one dune ridge at three times of day, the SVG sample is an a
 |:---:|:---:|
 | [<img src="demos/demo-kinetic-drop.gif" width="190" alt="A ball entering from the left and bouncing twice across the frame">](demos/demo-kinetic-drop.gif) | [<img src="demos/demo-kinetic-cradle.gif" width="190" alt="Five balls exchanging an impulse in a cradle">](demos/demo-kinetic-cradle.gif) |
 | Ballistic | Follow-through |
-| [<img src="demos/demo-kinetic-leap.gif" width="190" alt="An outlined box leaping between two ledges">](demos/demo-kinetic-leap.gif) | [<img src="demos/demo-kinetic-wave.gif" width="190" alt="A damped pulse travelling through hanging rods">](demos/demo-kinetic-wave.gif) |
+| [<img src="demos/demo-kinetic-leap.gif" width="190" alt="An outlined box leaping between two ledges">](demos/demo-kinetic-leap.gif) | [<img src="demos/demo-kinetic-wave.gif" width="190" alt="A travelling wave through nine equal pendulums">](demos/demo-kinetic-wave.gif) |
 
 The four are white line work on black, generated with the other samples by `tools/make_docs.py`.
 
