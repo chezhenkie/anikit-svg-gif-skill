@@ -2,6 +2,8 @@
 
 Mandatory before choosing fps, delay, easing or a preset, and before any contact, spring, chain, surface or deformation decision. Motion that reads as physical comes from spacing, contact and weight, not from a curve name. Numbers assume 480x270 at 25 fps; at 12 fps hold the milliseconds and halve the frame counts, because one frame there is 80 or 90 ms. What the timeline cannot express is listed under Not implemented yet.
 
+Bodies act; they are not simulated. A body may anticipate, hang for a beat, hurry, refuse a bounce or stop dead on purpose, and a stop that reads as a decision is worth more than a true decay. That intent outranks a correct number wherever the two disagree. It never excuses a missing beat: a body that stops before its last bounce, or on a cut, reads switched off, not resting. Use this licence for the read, not the count: the curve stays continuous, the contact still happens, and the pose still sits on the plane.
+
 ## Timing
 
 Read this section before setting or changing fps, delay, hold, transition, duration, frame count or loop mode, and before compressing a move to 12 fps.
@@ -100,6 +102,7 @@ Run this checklist before reporting, alongside the format validation checklist i
 - No two flight frames are identical: an apex turns, never pauses, and flight never holds; only a contact frame holds.
 - Every contact face is flat along the contact normal, and a bounce restores it between contacts.
 - Bounce heights decay, and the last bounce is small enough to read as a stop.
+- A stop that leaves the physics early is allowed when it reads as chosen and every beat is paid; a stop before the last bounce is still a defect.
 - Overshoot stays within 6 px of travel, measured at the furthest point; today keep the travel small.
 - Copies are staggered by at least one frame, and the loop divides by copies times stagger.
 - Nothing is still moving at the loop point; the only rest is the settled supported pose at the seam, it holds 3 frames or more, and a seam hold counts twice.

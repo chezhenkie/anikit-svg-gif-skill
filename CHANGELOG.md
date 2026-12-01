@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.4
+
+### Changes
+
+* Motion is performed, not simulated: a body may anticipate, hang, hurry, refuse a bounce or stop dead on purpose, and a drawn stop that reads as a decision outranks a true decay. The principle opens the skill, heads the motion reference and its checklist, is design rule 13, and opens part 10 of the spec.
+* The contact face diagram is redrawn for the mechanism rather than the conclusion: floor and wall, free, scaled with the arc face and its single point, then clipped with a flat face on the plane and the centre offset marked.
+* Run 3 records seven motion briefs, one session each, with calls, context tokens, the verdict on each clip and the rules every session bent.
+* A design note for a contact sheet route states the command, the crate boundary, the layout and the build order.
+
 ## 0.8.3
 
 ### Changes

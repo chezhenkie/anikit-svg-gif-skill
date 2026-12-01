@@ -3,12 +3,14 @@ name: anikit
 description: "Build animated GIFs and APNGs from ASCII text frames, a folder of images, an SVG or HTML animation, or a JSON timeline over a static SVG drawing, export a timeline as an animated SVG, import an animated SVG into that timeline, and split a GIF or APNG into frames with their timing, with palette, timing, looping, scaling and validation handled. Use when asked to make, convert, resize, slow down or fix an animated GIF, produce an APNG, animate ASCII art, turn photos into a slideshow GIF, animate an SVG, keyframe an SVG drawing, or extract frames and delays from an animation."
 license: MIT
 metadata:
-  version: "0.8.3"
+  version: "0.8.4"
 ---
 
 # anikit
 
 This skill makes and converts animated GIFs, APNGs and SVGs with one bundled binary. It gives the route, the settings and the motion values, so nothing is derived from physics or searched in the repository and one job should finish in one session.
+
+Bodies act; they are not simulated. A body may anticipate, hang for a beat, hurry, refuse a bounce or stop dead on purpose, and a stop that reads as a decision is worth more than a true decay. That intent is what makes a clip feel alive, and it outranks a correct number wherever the two disagree. It does not excuse a missing beat: a body that stops before its last bounce, or on a cut, reads switched off, not resting.
 
 The binary has six routes and one shared timing core; pick the route that matches the input.
 
