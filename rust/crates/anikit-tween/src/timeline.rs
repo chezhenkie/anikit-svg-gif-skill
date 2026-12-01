@@ -185,7 +185,7 @@ impl Plan {
         let local = self.local_time(t_us);
         let mut count = 0;
         for (slot, property) in out.iter_mut().zip(&self.properties) {
-            *slot = property.sample_local(local);
+            *slot = property.sample(t_us, local, self.duration_us, self.timing);
             count += 1;
         }
         count
@@ -196,7 +196,7 @@ impl Plan {
         let local = self.local_time(t_us);
         self.properties
             .get(index)
-            .map(|property| property.sample_local(local))
+            .map(|property| property.sample(t_us, local, self.duration_us, self.timing))
     }
 }
 
@@ -217,14 +217,15 @@ impl PreparedProperty {
         matches!(self.body, Body::Stacked { .. })
     }
 
-    /// Sample at a local time, after the plan's time map.
-    pub fn sample_local(&self, t_us: u64) -> Value {
+    /// Sample at a presentation time, with the local time already mapped.
+    fn sample(&self, t_us: u64, local_us: u64, duration_us: u64, timing: Timing) -> Value {
         let value = match &self.body {
-            Body::Single(curve) => curve.sample(t_us),
+            Body::Single(curve) => curve.sample(local_us),
             Body::Stacked { base, layers } => {
-                let mut value = base.sample(t_us);
+                let mut value = base.sample(local_us);
                 for layer in layers {
-                    value = layer.sample(t_us, value);
+                    let value_us = timing.map_lagged(t_us, duration_us, layer.delay_us);
+                    value = layer.sample(local_us, value_us, value);
                 }
                 value
             }
@@ -373,6 +374,7 @@ fn resolve_property(
         candidate.binding.op == Op::Replace
             && candidate.constant_weight == Some(1.0)
             && candidate.layer.window.is_none()
+            && candidate.binding.delay_us == 0
     });
     let (base, start) = if let Some(index) = folded {
         (Base::Curve(active[index].value.clone()), index + 1)
@@ -390,6 +392,7 @@ fn resolve_property(
             mode: candidate.binding.mode,
             window: candidate.layer.window,
             clamp_weight: !candidate.binding.overshoot,
+            delay_us: candidate.binding.delay_us,
         })
         .collect();
     if layers.is_empty() {
@@ -460,6 +463,7 @@ fn check_add_safe(track: &Track<Value>, name: &str) -> Result<()> {
 mod tests {
     use super::*;
     use crate::layer::{LayerId, Mask, Op, Window};
+    use crate::time::LoopMode;
     use crate::track::Key;
     use crate::value::{Color, Transform};
     use std::f64::consts::FRAC_PI_2;
@@ -791,6 +795,40 @@ mod tests {
         assert_eq!(plan.property_value(0, 100_000), Some(Value::Number(0.0)));
         assert_eq!(plan.property_value(0, 300_000), Some(Value::Number(5.0)));
         assert_eq!(plan.property_value(0, 400_000), Some(Value::Number(0.0)));
+    }
+
+    #[test]
+    fn a_binding_delay_lags_the_value_and_wraps_in_cycle() {
+        fn build(loop_mode: LoopMode, delay_us: u64) -> Plan {
+            let target = PropId::new(0, 0);
+            let track = Track::new(vec![
+                Key::new(0, Value::Number(0.0)),
+                Key::new(500_000, Value::Number(10.0)),
+                Key::new(1_000_000, Value::Number(0.0)),
+            ]);
+            Timeline::new(D, Timing::new(loop_mode, 1.0))
+                .property(Property::new(target, Track::constant(Value::Number(0.0))))
+                .layer(
+                    Layer::new(LayerId(1), 1, Track::constant(1.0))
+                        .binding(Binding::new(target, Op::Replace, track).delay(delay_us)),
+                )
+                .prepare()
+                .unwrap()
+        }
+
+        let once = build(LoopMode::Once, 200_000);
+        assert_eq!(once.property_value(0, 0), Some(Value::Number(0.0)));
+        assert_eq!(once.property_value(0, 200_000), Some(Value::Number(0.0)));
+        assert_eq!(once.property_value(0, 400_000), Some(Value::Number(4.0)));
+        assert_eq!(once.property_value(0, 700_000), Some(Value::Number(10.0)));
+
+        // A cycle reads the source from one delay earlier, so the lag wraps at
+        // the seam instead of clamping.
+        let cycle = build(LoopMode::Cycle, 200_000);
+        assert_eq!(cycle.property_value(0, 0), Some(Value::Number(4.0)));
+        assert_eq!(cycle.property_value(0, 100_000), Some(Value::Number(2.0)));
+        assert_eq!(cycle.property_value(0, 200_000), Some(Value::Number(0.0)));
+        assert_eq!(cycle.property_value(0, 700_000), Some(Value::Number(10.0)));
     }
 
     #[test]

@@ -28,7 +28,7 @@ pub enum Motion {
 - `Ease` interpolates between two key values with progress 0 to 1, as specified in part 05.
 - `Ballistic` owns an absolute value and ignores the end key, because a fall ends on a plane, not on a key. It compiles at prepare into flights and contact holds, so sampling stays a closed form.
 - `Arc` is a quadratic through a control point offset from the chord midpoint by `bend` times the chord length. A quadratic reaches half that offset at its midpoint, so a bend of 0.1 bows a 100 px move by 5 px.
-- A follow-through chain is not a segment. It should read another track through a layer binding with a delay, which part 07 defines, but a binding has no delay field yet: today a chain is written as a copied track with its keys shifted later. A copy clamps at the source end, so in cycle mode it must wrap modulo the duration, and a copied track has no spring of its own.
+- A follow-through chain is not a segment. It reads another track through a layer binding with a `delay`, which part 07 defines: the binding samples its value track that much earlier, and `cycle` and `pingpong` wrap the lag so a periodic source stays continuous. A copied track with its keys shifted later still works where a layer is not available, but it clamps at the source end and must wrap by hand in cycle mode, and it has no spring of its own.
 
 Ballistic fields, all compiled at prepare:
 
@@ -138,6 +138,7 @@ Tests that pin the behaviour:
 - Bounce heights decay by `e^2` within 5 percent, and the intervals by `e`.
 - A settle reaches rest delta within the stated settle time, and never exceeds three visible overshoots.
 - A rest-to-rest 100 px move over 10 frames with `cubic-bezier(0.4, 0, 0.2, 1)` has first and last deltas at most 30 percent of the largest; a move that ends at speed is judged at the seam instead.
+- A delayed binding lags its value track by the delay, wraps under `cycle` and `pingpong`, and clamps to the track start under `once`; the window and the weight stay in presentation time.
 - A chain with damping 0.35 or above comes to rest inside the plan, and never rings at the loop point.
 - Overshoot measured from the evaluated curve matches the requested percentage, and a 100 px move with about 5.3 percent overshoot samples near 105.3 px at its peak; the 6 px cap is not implemented yet.
 

@@ -933,6 +933,7 @@ fn parse_binding(item: &Json, path: &str, tracks: &[TrackInfo]) -> Result<Bindin
             "allowColorAdd",
             "weight",
             "keys",
+            "delay",
         ],
         path,
     )?;
@@ -1006,6 +1007,10 @@ fn parse_binding(item: &Json, path: &str, tracks: &[TrackInfo]) -> Result<Bindin
             array(value, &weight_path)?,
             &weight_path,
         )?);
+    }
+    if let Some(value) = map.get("delay") {
+        let delay_path = format!("{path}.delay");
+        binding = binding.delay(microseconds(value, &delay_path)?);
     }
     Ok(binding)
 }
@@ -1394,6 +1399,78 @@ mod tests {
                 .abs()
                 <= 1
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_binding_delay_reaches_the_plan() {
+        let dir = scratch("delay");
+        let text = r##"{
+            "version": 1,
+            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 10},
+            "timing": {"loop": "once", "rate": 1},
+            "tracks": [
+                {"id": "fade", "kind": "svg.opacity", "src": "art.svg#box",
+                 "keys": [{"t": 0, "value": 0.0}, {"t": 1000, "value": 1.0}]}
+            ],
+            "layers": [
+                {"id": "echo", "order": 1,
+                 "bindings": [
+                    {"target": "fade", "op": "replace", "delay": 200,
+                     "keys": [{"t": 0, "value": 0.0}, {"t": 1000, "value": 1.0}]}
+                 ]}
+            ]
+        }"##;
+        let scene = Scene::parse(text, &dir, "scene.json").unwrap();
+        // At 400 ms the binding reads its track at 200 ms, so the replace
+        // shows 0.2 where the base alone would show 0.4.
+        let opacity = |t| {
+            scene
+                .plan
+                .property_value(0, t)
+                .unwrap()
+                .as_opacity()
+                .unwrap()
+        };
+        assert!(
+            (opacity(400_000) - 0.2).abs() < 1e-6,
+            "{}",
+            opacity(400_000)
+        );
+        // Before the delay has passed the track holds its first value.
+        assert!(
+            (opacity(100_000) - 0.0).abs() < 1e-6,
+            "{}",
+            opacity(100_000)
+        );
+        assert!(
+            (opacity(700_000) - 0.5).abs() < 1e-6,
+            "{}",
+            opacity(700_000)
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_negative_binding_delay_is_refused() {
+        let dir = scratch("delay-negative");
+        let text = r##"{
+            "version": 1,
+            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 10},
+            "tracks": [
+                {"id": "fade", "kind": "svg.opacity", "src": "art.svg#box",
+                 "keys": [{"t": 0, "value": 0.5}]}
+            ],
+            "layers": [
+                {"id": "echo", "order": 1,
+                 "bindings": [
+                    {"target": "fade", "op": "add", "delay": -5,
+                     "keys": [{"t": 0, "value": 0.1}]}
+                 ]}
+            ]
+        }"##;
+        let error = Scene::parse(text, &dir, "scene.json").unwrap_err();
+        assert!(error.to_string().contains("delay"), "{error}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

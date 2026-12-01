@@ -137,7 +137,7 @@ A layer applies one or more tracks over the base track they name. It is the shap
 - `id` unique, `order` an integer 0 or more and unique. Order decides application, never array position.
 - `window` is optional `[start, end]` in milliseconds, start before end. It does not extend the duration.
 - `weight` is optional scalar keys, default a constant 1. It is in 0 to 1 unless the binding sets `overshoot`. A weight key carries `t`, `value`, optional `easing` and `tangent`; `motion` is not accepted there.
-- `bindings` is non-empty. `target` is a base track id. `op` is `replace` (default), `add`, `multiply` or `accumulate`; `mode` is `append` (default) or `prepend` and applies to transform targets only; `overshoot` defaults to false; `allowColorAdd` defaults to false, because colour is not additive (07.4). `weight` is an optional per-binding scalar track. `keys` uses the same value grammar as the target track.
+- `bindings` is non-empty. `target` is a base track id. `op` is `replace` (default), `add`, `multiply` or `accumulate`; `mode` is `append` (default) or `prepend` and applies to transform targets only; `overshoot` defaults to false; `allowColorAdd` defaults to false, because colour is not additive (07.4). `weight` is an optional per-binding scalar track. `delay` is an optional non-negative integer in milliseconds: the binding reads its value track that much earlier, so a copy lags its source, with `once` clamping at the track start and `cycle` and `pingpong` wrapping by their period. The window, the weight and the clamp stay in presentation time. `keys` uses the same value grammar as the target track.
 - A `mask` is not in the grammar. Spatial masks are unimplemented (07.5).
 
 ### 11.2.7 Duration
@@ -187,7 +187,7 @@ The browser and its temporary profile are removed on success and on failure. The
 
 ## 11.6 Tests
 
-- Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, and each rejected shape reports the place.
+- Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, a binding delay lags its value, a negative delay is refused, and each rejected shape reports the place.
 - `anikit-cli/tests/tween_fixture.rs` runs a scene with three base tracks and a windowed add layer over a 120x80 drawing, compares frame count, delays, size and per-frame pixel hashes, checks that the box moved and faded, and runs the scene twice for byte equality. A second scene checks that `svg.stroke` and `svg.stroke-width` reach the page: a border changes from thin black to thick red.
 - The fixture has no frozen Python reference; the first Rust run is recorded in its manifest, because this route did not exist before the port.
 - A scene that names a missing element fails with the id in stderr, exits 1 and leaves no output. The test is skipped when no browser is installed, like the vector fixture.

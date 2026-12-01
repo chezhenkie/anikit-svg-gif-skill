@@ -79,6 +79,8 @@ pub struct Binding {
     pub mode: AddMode,
     pub overshoot: bool,
     pub allow_color_add: bool,
+    /// Read the value track this many microseconds earlier, so a copy lags.
+    pub delay_us: u64,
 }
 
 impl Binding {
@@ -91,6 +93,7 @@ impl Binding {
             mode: AddMode::Append,
             overshoot: false,
             allow_color_add: false,
+            delay_us: 0,
         }
     }
 
@@ -111,6 +114,11 @@ impl Binding {
 
     pub fn allow_color_add(mut self) -> Binding {
         self.allow_color_add = true;
+        self
+    }
+
+    pub fn delay(mut self, delay_us: u64) -> Binding {
+        self.delay_us = delay_us;
         self
     }
 }
@@ -164,10 +172,13 @@ pub(crate) struct PreparedLayer {
     pub mode: AddMode,
     pub window: Option<Window>,
     pub clamp_weight: bool,
+    pub delay_us: u64,
 }
 
 impl PreparedLayer {
-    pub fn sample(&self, t_us: u64, base: Value) -> Value {
+    /// `t_us` gates the window and samples the weight; `value_us` samples the
+    /// value, already lagged by the delay and wrapped by the plan's timing.
+    pub fn sample(&self, t_us: u64, value_us: u64, base: Value) -> Value {
         if let Some(window) = self.window
             && !window.is_open(t_us)
         {
@@ -180,7 +191,7 @@ impl PreparedLayer {
         if weight == 0.0 {
             return base;
         }
-        let value = self.value.sample(t_us);
+        let value = self.value.sample(value_us);
         let combined = combine(base, value, self.op, self.mode);
         if weight == 1.0 {
             combined

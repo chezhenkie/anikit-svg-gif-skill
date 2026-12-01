@@ -75,6 +75,27 @@ impl Timing {
         };
         v.round() as u64
     }
+
+    /// Map a presentation time that lags by `delay_us` onto local time.
+    ///
+    /// A delayed track reads the source as it was one delay earlier: under
+    /// `Once` that clamps to the start, while `Cycle` and `PingPong` wrap by
+    /// their period so a periodic source stays continuous across the seam.
+    pub fn map_lagged(&self, t_us: u64, duration_us: u64, delay_us: u64) -> u64 {
+        if delay_us == 0 {
+            return self.map(t_us, duration_us);
+        }
+        if duration_us == 0 {
+            return 0;
+        }
+        let period = match self.loop_mode {
+            LoopMode::Once => return self.map(t_us.saturating_sub(delay_us), duration_us),
+            LoopMode::Cycle => duration_us as i128,
+            LoopMode::PingPong => 2 * duration_us as i128,
+        };
+        let shifted = (t_us as i128 - delay_us as i128).rem_euclid(period) as u64;
+        self.map(shifted, duration_us)
+    }
 }
 
 #[cfg(test)]
@@ -141,5 +162,29 @@ mod tests {
         let bad = Timing::new(LoopMode::Cycle, f64::NAN);
         assert!(bad.validate().is_err());
         assert_eq!(bad.map(500, D), 0);
+    }
+
+    #[test]
+    fn a_delay_reads_earlier_time() {
+        let once = Timing::default();
+        assert_eq!(once.map_lagged(600_000, D, 200_000), 400_000);
+        // Before the delay has passed, once holds the start of the track.
+        assert_eq!(once.map_lagged(100_000, D, 200_000), 0);
+        assert_eq!(once.map_lagged(100_000, D, 0), 100_000);
+    }
+
+    #[test]
+    fn a_delay_wraps_by_the_loop_period() {
+        let cycle = Timing::new(LoopMode::Cycle, 1.0);
+        assert_eq!(cycle.map_lagged(0, D, 200_000), 800_000);
+        assert_eq!(cycle.map_lagged(100_000, D, 200_000), 900_000);
+        assert_eq!(cycle.map_lagged(300_000, D, 200_000), 100_000);
+        // A delay longer than the loop still lands inside it.
+        assert_eq!(cycle.map_lagged(0, D, 1_200_000), 800_000);
+        let pingpong = Timing::new(LoopMode::PingPong, 1.0);
+        // Two durations make the mirror period; a delay of 200 ms at the
+        // start of the second half reads the first half.
+        assert_eq!(pingpong.map_lagged(1_000_000, D, 200_000), 800_000);
+        assert_eq!(pingpong.map_lagged(1_300_000, D, 200_000), 900_000);
     }
 }
