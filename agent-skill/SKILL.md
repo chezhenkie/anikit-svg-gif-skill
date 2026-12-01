@@ -56,6 +56,7 @@ bin/anikit ascii frames/ -o project/loader.gif --preview project/loader.png
 ```
 
 - The bundled face is DejaVu Sans Mono, covering Basic Latin, box drawing and block elements. `--font` or `ANIM_GIF_FONT` replaces it with another monospace TrueType file; a missing `--font` path fails.
+- A cell is about 0.62 by 1.22 times `--size`: at 13 px it is 8 by 15.9 px, so 480x270 holds 60 by 17 cells. Measure once when the face or the canvas changes.
 - `--width` and `--height` fix the canvas and center the text grid. Give both, or neither.
 - `--fg` and `--bg` default to light text on a near-black canvas.
 - `--delay` is the default frame delay; separator delays override it per frame.
@@ -89,6 +90,9 @@ bin/anikit vector page.html -o project/page.gif --width 960 --height 540 --durat
 ```
 
 - Without `--animate`, the SVG or page must already animate through SMIL, CSS or the Web Animations API. Static drawings need a preset.
+- `--duration` rescales the drawing's own timeline: frame i is sampled at i / fps and the page clock is stretched to fit. The SVG's own `dur` and `--duration` must agree, or every number rescales silently.
+- Every CSS, SMIL and WAAPI period must divide `--duration`, or the last frame differs from the first. Compare the first and last extracted frames before declaring a loop.
+- For exact deformation or contact timing, use one SMIL key per sample with `calcMode="linear"`; the browser seeks those keys exactly.
 - Presets: `rotate`, `pulse`, `fade`, applied to the svg root or to `--selector`.
 - `--width` and `--height` default to the SVG `width`/`height` or `viewBox`.
 - `--dpr 2` captures at twice the viewport, for sharper text; the GIF is then twice the pixel size.
@@ -122,7 +126,7 @@ bin/anikit tween scene.json -o project/scene.svg
 ```
 
 - Kinds: `svg.transform`, `svg.opacity`, `svg.fill`, `svg.stroke`, `svg.stroke-width`.
-- A transform key may set `translate` `[x, y]`, `rotate` degrees, `scale` (a number or `[x, y]`) and `skew` degrees. A part missing from a key keeps the previous key's value.
+- A transform key may set `translate` `[x, y]`, `rotate` degrees, `scale` (a number or `[x, y]`) and `skew` degrees. A part missing from a key keeps the previous key's value. Scale and rotate pivot on the SVG user-space origin, so draw a tracked element around (0, 0) and carry its position in `translate`; a centred drawing otherwise swings around the corner.
 - `svg.opacity`, `svg.fill` and `svg.stroke` keys carry `value`; `svg.stroke-width` carries a number. Colours are `#rgb` or `#rrggbb`.
 - `easing` is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `hold`, `{"bezier": [x1, y1, x2, y2]}`, `{"steps": n, "at": "end"}` or `{"spring": {"stiffness": 400, "damping": 30, "mass": 1, "settle": 300}}`.
 - `svg.opacity` and `svg.stroke-width` keys may take `motion` instead of `easing`: `{"ballistic": {"plane": 0, "restitution": 0.5}}` or `{"arc": {"bend": 0.1, "easing": "ease-in-out"}}`. Transforms cannot use ballistic motion.
@@ -187,7 +191,7 @@ Frames must share one size and are sorted by name, so number them. `--hold` roun
 
 - Every output is written under a temp name beside the target, verified by reading it back, then renamed. A failure removes the temp file and leaves no partial target.
 - GIF uses one palette for every frame, so colors cannot flicker. APNG stores truecolor frames and builds no palette.
-- Identical consecutive frames are merged into one frame with a longer delay; the printed frame count is the stored count.
+- Identical consecutive frames are merged into one frame with a longer delay; the printed frame count is the stored count. Animated vector geometry rasterizes with subpixel differences, so a planned hold can split into several stored frames at a phase boundary; the plan is still correct and the count moves by a frame.
 - Delays sit on the 10 ms grid and are at least 20 ms.
 - After the first frame, each GIF frame carries only the rectangle that changed. APNG writes full frames.
 - An SVG export writes one CSS keyframe rule per property into the drawing and is read back byte for byte before the rename.
