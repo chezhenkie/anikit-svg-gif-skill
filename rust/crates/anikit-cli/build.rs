@@ -54,11 +54,27 @@ fn find_rc() -> Option<PathBuf> {
             return Some(path);
         }
     }
-    let path = env::var_os("PATH")?;
-    for dir in env::split_paths(&path) {
-        let candidate = dir.join("rc.exe");
-        if candidate.is_file() {
-            return Some(candidate);
+    if let Some(path) = env::var_os("PATH") {
+        for dir in env::split_paths(&path) {
+            let candidate = dir.join("rc.exe");
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    for root in ["ProgramFiles(x86)", "ProgramFiles"] {
+        let Some(root) = env::var_os(root) else { continue };
+        let bin = Path::new(&root).join("Windows Kits").join("10").join("bin");
+        let Ok(entries) = fs::read_dir(&bin) else { continue };
+        let mut versions: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+        versions.sort();
+        for version in versions.iter().rev() {
+            for arch in ["x64", "x86", "arm64"] {
+                let candidate = version.join(arch).join("rc.exe");
+                if candidate.is_file() {
+                    return Some(candidate);
+                }
+            }
         }
     }
     None
