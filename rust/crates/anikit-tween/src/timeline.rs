@@ -6,10 +6,10 @@
 
 use std::collections::HashSet;
 
-use anikit_core::{Error, Result};
+use anikit_core::{Error, MAX_FRAMES, Result};
 
-use crate::layer::{AddMode, Binding, Layer, Op, PreparedLayer, PropId, check_weight};
-use crate::time::Timing;
+use crate::layer::{AddMode, Binding, Layer, Op, PreparedLayer, PropId, Window, check_weight};
+use crate::time::{LoopMode, Timing};
 use crate::track::{Curve, Lerp, Track};
 use crate::value::Value;
 
@@ -197,6 +197,93 @@ impl Plan {
         self.properties
             .get(index)
             .map(|property| property.sample(t_us, local, self.duration_us, self.timing))
+    }
+
+    /// Contact times in presentation microseconds, sorted and unique.
+    ///
+    /// A contact is where a ballistic segment meets its plane. A base track
+    /// reports its own local contacts; a delayed layer reports them one delay
+    /// later, because it reads its track that much earlier. Cycle repeats a
+    /// contact once per duration and pingpong once on each pass, over the span
+    /// the route plays. A rate of zero or below has no forward map and reports
+    /// nothing.
+    pub fn contacts(&self) -> Vec<u64> {
+        let mut times = Vec::new();
+        if self.timing.rate <= 0.0 || self.duration_us == 0 {
+            return times;
+        }
+        let span_us = match self.timing.loop_mode {
+            LoopMode::PingPong => self.duration_us.saturating_mul(2),
+            _ => self.duration_us,
+        };
+        for property in &self.properties {
+            match &property.body {
+                Body::Single(curve) => self.collect_contacts(curve, 0, None, span_us, &mut times),
+                Body::Stacked { base, layers } => {
+                    if let Base::Curve(curve) = base {
+                        self.collect_contacts(curve, 0, None, span_us, &mut times);
+                    }
+                    for layer in layers {
+                        self.collect_contacts(
+                            &layer.value,
+                            layer.delay_us,
+                            layer.window,
+                            span_us,
+                            &mut times,
+                        );
+                    }
+                }
+            }
+        }
+        times.sort_unstable();
+        times.dedup();
+        times
+    }
+
+    /// Expand one curve's local contacts across the played span.
+    ///
+    /// A layer that is closed at a contact contributes nothing, so a contact
+    /// outside its window is dropped.
+    fn collect_contacts(
+        &self,
+        curve: &Curve<Value>,
+        delay_us: u64,
+        window: Option<Window>,
+        span_us: u64,
+        out: &mut Vec<u64>,
+    ) {
+        let rate = self.timing.rate;
+        let duration = self.duration_us as f64;
+        let (mirrored, period) = match self.timing.loop_mode {
+            LoopMode::Once => (false, 0.0),
+            LoopMode::Cycle => (false, duration),
+            LoopMode::PingPong => (true, 2.0 * duration),
+        };
+        let passes = if mirrored { 2 } else { 1 };
+        for contact in curve.contacts() {
+            for pass in 0..passes {
+                let local = if pass == 0 {
+                    contact as f64
+                } else {
+                    period - contact as f64
+                };
+                let step = if period > 0.0 { period / rate } else { 0.0 };
+                let mut t = local / rate + delay_us as f64;
+                loop {
+                    if t > span_us as f64 || out.len() >= MAX_FRAMES as usize {
+                        break;
+                    }
+                    let at_us = t.round() as u64;
+                    if window.is_none_or(|window| window.is_open(at_us)) {
+                        out.push(at_us);
+                    }
+                    if step <= 0.0 {
+                        break;
+                    }
+                    t += step;
+                }
+            }
+        }
     }
 }
 
@@ -465,7 +552,7 @@ mod tests {
     use crate::ease::Ease;
     use crate::layer::{LayerId, Mask, Op, Window};
     use crate::time::LoopMode;
-    use crate::track::Key;
+    use crate::track::{Ballistic, Key, Motion};
     use crate::value::{Color, Transform};
     use std::f64::consts::FRAC_PI_2;
 
@@ -477,6 +564,79 @@ mod tests {
 
     fn layer(order: u32, weight: f64, binding: Binding) -> Layer {
         Layer::new(LayerId(order), order, Track::constant(weight)).binding(binding)
+    }
+
+    #[test]
+    fn a_ballistic_contact_reaches_the_plan() {
+        fn contacts(timing: Timing) -> Vec<u64> {
+            let target = PropId::new(0, 0);
+            Timeline::new(D, timing)
+                .property(Property::new(target, ballistic()))
+                .prepare()
+                .unwrap()
+                .contacts()
+        }
+        let once = contacts(Timing::default());
+        assert_eq!(once.len(), 2, "{once:?}");
+        assert!((once[0] as f64 / 1e6 - 0.378).abs() < 0.001, "{once:?}");
+        assert!((once[1] as f64 / 1e6 - 0.796).abs() < 0.001, "{once:?}");
+
+        let cycle = contacts(Timing::new(LoopMode::Cycle, 2.0));
+        assert_eq!(cycle, vec![188_982, 397_964, 688_982, 897_964], "{cycle:?}");
+
+        let pingpong = contacts(Timing::new(LoopMode::PingPong, 1.0));
+        assert_eq!(
+            pingpong,
+            vec![377_964, 795_928, 1_204_072, 1_622_036],
+            "{pingpong:?}"
+        );
+
+        assert!(contacts(Timing::new(LoopMode::Cycle, 0.0)).is_empty());
+    }
+
+    #[test]
+    fn a_delayed_layer_reports_its_contact_one_delay_later() {
+        let target = PropId::new(0, 0);
+        let plan = Timeline::new(D, Timing::default())
+            .property(Property::new(target, Track::constant(Value::Number(0.0))))
+            .layer(
+                Layer::new(LayerId(1), 1, Track::constant(1.0))
+                    .binding(Binding::new(target, Op::Replace, ballistic()).delay(200_000)),
+            )
+            .prepare()
+            .unwrap();
+        let contacts = plan.contacts();
+        assert_eq!(contacts.len(), 2, "{contacts:?}");
+        assert_eq!(contacts[0], 577_964);
+        assert_eq!(contacts[1], 995_928);
+    }
+
+    #[test]
+    fn a_layer_window_gates_its_contacts() {
+        fn contacts(window: Option<Window>) -> Vec<u64> {
+            let target = PropId::new(0, 0);
+            let mut layer = Layer::new(LayerId(1), 1, Track::constant(1.0))
+                .binding(Binding::new(target, Op::Replace, ballistic()).delay(200_000));
+            if let Some(window) = window {
+                layer = layer.window(window);
+            }
+            Timeline::new(D, Timing::default())
+                .property(Property::new(target, Track::constant(Value::Number(0.0))))
+                .layer(layer)
+                .prepare()
+                .unwrap()
+                .contacts()
+        }
+        assert_eq!(contacts(None), vec![577_964, 995_928]);
+        assert_eq!(contacts(Some(Window::new(0, 700_000))), vec![577_964]);
+        assert!(contacts(Some(Window::new(0, 500_000))).is_empty());
+    }
+
+    fn ballistic() -> Track<Value> {
+        Track::new(vec![
+            Key::new(0, Value::Number(0.0)).motion(Motion::Ballistic(Ballistic::drop(100.0))),
+            Key::new(1_000_000, Value::Number(100.0)),
+        ])
     }
 
     #[test]

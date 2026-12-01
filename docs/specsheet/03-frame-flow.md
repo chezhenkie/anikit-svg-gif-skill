@@ -1,6 +1,6 @@
 # 03-frame-flow
 
-Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes already worked that way, and the tween route samples its prepared plan at each presentation time. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
+Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes already worked that way, and the tween route samples its prepared plan at each presentation time. That plan holds a sample on every ballistic contact as well as on the uniform grid, so a body that meets its plane between two samples still gets a frame. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
 
 ## 3.1 Why two passes
 
@@ -60,6 +60,7 @@ The encoder also holds one index canvas, one byte per pixel, to measure each del
 - The palette pass and the render pass agree on frame count and loop duration.
 - A 1000-frame run keeps peak memory within a stated multiple of a 100-frame run.
 - A hold produces one frame with the summed delay, not repeated frames.
+- A ballistic contact between two uniform samples becomes one frame on the first grid point at or after it, held for at least max(40 ms, one frame); a contact on a sample leaves the plan unchanged.
 - Every frame composited from its delta rectangles equals the frame that was pushed, compared as pixels by an independent decoder.
 - An APNG decodes in the png crate with the same frame count, size and delay sum, and a corrupted chunk is refused.
 - A failed write leaves no output file and no temp file.

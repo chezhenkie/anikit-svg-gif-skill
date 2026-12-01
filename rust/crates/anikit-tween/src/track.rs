@@ -671,11 +671,19 @@ impl<T: Lerp> Curve<T> {
     }
 
     /// Contact times of every ballistic segment, for the frame plan.
+    ///
+    /// A contact after the segment has ended is not reported: the curve clamps
+    /// at its end key, so that flight is never drawn.
     pub fn contacts(&self) -> Vec<u64> {
         let mut times = Vec::new();
         for segment in &self.segments {
             if let SegmentKind::Ballistic(plan) = &segment.kind {
-                times.extend(plan.contacts.iter().map(|offset| segment.start_us + offset));
+                times.extend(
+                    plan.contacts
+                        .iter()
+                        .map(|offset| segment.start_us + offset)
+                        .filter(|t_us| *t_us <= segment.end_us),
+                );
             }
         }
         times
@@ -1115,6 +1123,23 @@ mod tests {
         // The contact is held, so the value is the plane on both sides.
         assert_eq!(curve.sample(contacts[0]), 100.0);
         assert_eq!(curve.sample(contacts[0] + 20_000), 100.0);
+    }
+
+    #[test]
+    fn contacts_stop_at_the_segment_end() {
+        let drop = Ballistic::drop(100.0).contact_hold(0).restitution(0.5);
+        let curve = number_track(vec![
+            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
+            Key::new(500_000, 100.0),
+        ])
+        .prepare()
+        .unwrap();
+        let contacts = curve.contacts();
+        assert!(!contacts.is_empty(), "the first fall still contacts");
+        assert!(
+            contacts.iter().all(|t_us| *t_us <= 500_000),
+            "{contacts:?} lies inside the segment"
+        );
     }
 
     #[test]

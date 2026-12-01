@@ -187,7 +187,6 @@ The timeline and the routes stop short of several effects. A scene that names a 
 - `friction`, `squash` and `stretch` on a ballistic key: refused. Contact squash and stretch are drawn into the art or baked, and a slide uses constant deceleration instead of friction.
 - `smear`: no field. Draw the copies or bake the smear into a frame.
 - `gain`: no field. A copied track carries the source value and clamps at the source end.
-- A contact time between frames: no field. A contact is held on a frame time, at least max(40 ms, one frame), and the plan samples uniformly.
 - An overshoot cap for scale and rotation: not implemented. A translate and a pixel number stop 6 px past their end key, but a scale or a rotation needs the element's radius from the pivot to know its reach, so it stays uncapped.
 - Path morphs, raster keys, ASCII grids and spatial masks: refused on the tween route. ASCII art goes through the ascii route as text frames, not as a timeline property.
 - Particles, per-vertex meshes and simulation: not implemented. Draw poses or render frames; a mesh export is baked and does not round trip through import.

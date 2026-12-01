@@ -60,15 +60,7 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
         .unwrap_or_else(|| Path::new("."));
     let scene = Scene::parse(&text, base, &name)?;
 
-    let count = frame_count(scene.duration_us, scene.fps)?;
-    // Pingpong plays the plan forward and back, so its plan spans two durations
-    // and the time map mirrors the second half.
-    let count = if scene.plan.timing().loop_mode == LoopMode::PingPong {
-        count.saturating_mul(2)
-    } else {
-        count
-    };
-    let plan = FramePlan::uniform(count, scene.fps as f64)?;
+    let plan = route_plan(&scene)?;
     if options.preview_frame >= plan.len() {
         return Err(Error::invalid(format!(
             "--preview-frame {} is outside the {}-frame plan",
@@ -221,6 +213,16 @@ fn frame_count(duration_us: u64, fps: u32) -> Result<usize> {
         return Err(Error::invalid("the timeline is too long to render"));
     }
     Ok((count as usize).max(2))
+}
+
+/// The route's plan: uniform samples, one at each ballistic contact, and the
+/// whole length twice when pingpong plays it forward and back.
+fn route_plan(scene: &Scene) -> Result<FramePlan> {
+    let mut count = frame_count(scene.duration_us, scene.fps)?;
+    if scene.plan.timing().loop_mode == LoopMode::PingPong {
+        count = count.saturating_mul(2);
+    }
+    FramePlan::with_contacts(count, scene.fps as f64, &scene.plan.contacts())
 }
 
 fn capture_frame(
@@ -1671,5 +1673,35 @@ mod tests {
         assert_eq!(frame_count(0, 25).unwrap(), 2);
         assert_eq!(frame_count(1_000_000, 10).unwrap(), 10);
         assert_eq!(frame_count(1_450_000, 25).unwrap(), 37);
+    }
+
+    /// A 100 px drop at g 1400 meets the plane at 378 ms, between the 12 fps
+    /// samples at 330 and 420. The route plan puts a frame at 380 and holds it
+    /// for more than one frame, so the contact is drawn.
+    #[test]
+    fn a_ballistic_contact_lands_on_a_plan_frame() {
+        let dir = scratch("contact");
+        let text = r##"{
+            "version": 1,
+            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 12},
+            "tracks": [
+                {"id": "drop", "kind": "svg.stroke-width", "src": "art.svg#box",
+                 "keys": [
+                    {"t": 0, "value": 0,
+                     "motion": {"ballistic": {"plane": 100, "contactHold": 90}}},
+                    {"t": 1000, "value": 100}
+                 ]}
+            ]
+        }"##;
+        let scene = Scene::parse(text, &dir, "scene.json").unwrap();
+        let plan = route_plan(&scene).unwrap();
+        let index = plan
+            .starts()
+            .iter()
+            .position(|start| *start == 380)
+            .unwrap_or_else(|| panic!("no contact sample in {:?}", plan.starts()));
+        assert!(plan.delays()[index] >= 80, "{}", plan.delays()[index]);
+        assert_eq!(plan.total_ms(), 1000);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
