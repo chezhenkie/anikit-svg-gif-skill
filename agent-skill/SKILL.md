@@ -165,7 +165,7 @@ bin/anikit images project/frames -o project/rebuilt.gif --timing project/frames/
 ```
 
 - One PNG per stored frame: `frame-0001.png` and so on, full canvas, matted onto `--bg` (`#000000` by default).
-- `manifest.json` records the source size, loop count and per-frame delays in ms. Frames are not merged or snapped on the way out.
+- `manifest.json` holds `version`, `format` (`gif` or `apng`), `width`, `height`, `loop` and `delays`, one delay per stored frame in playback order. Frame `n` starts at the sum of the delays before it, so a merged hold is one frame whose delay covers the run and its plan index is not in the file. Frames are not merged or snapped on the way out.
 - The output folder must be new. The folder is built under a temp name, every PNG and the manifest are read back, and the folder is renamed only then.
 - `images --timing` rebuilds the timeline: each frame holds for its recorded delay, with no fps grid and no transition. Missing `--width`, `--height` and `--loop` take the manifest values.
 - The rebuilt file can carry fewer frames than the folder when identical frames merge; the timeline is the same.
