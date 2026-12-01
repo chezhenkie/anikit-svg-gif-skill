@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.6
+
+### Changes
+
+* A ballistic contact gets its own frame. The frame plan places a sample at the first grid point after each contact and holds it for at least max(40 ms, one frame), so a landing between uniform samples is drawn at 25 and at 12 fps; `contactHold` keeps the plane pose on screen and is set to one frame at the scene rate.
+* A binding `delay` makes a chain a layer with a lag: the binding reads its value track that much earlier, `once` clamps at the track start while `cycle` and `pingpong` wrap by their period, and the window and the weight stay in presentation time.
+* An eased value stops 6 px past its end key: a translate by the length of its overshoot vector, a pixel number by its difference, while scale and rotation stay uncapped.
+* `--preview-frame` writes the plan frame N as the still, so a contact, a seam or a landing can be checked without extracting the file.
+* A pose that repeats the previous sample is captured and stored once, and the stored frame keeps its delay.
+* The palette pass counts the distinct colours in its samples and prints one warning with the count, the budget and two fixes when they exceed `--colors`.
+* The skill gains the physics-only path with full-canvas PNGs, the bounce ladder with the 4-frame last hop, the roll row with its 30 degree limit, the three one-shot resets and the stretch table that follows the material. A page places the wall bounce and the zigzag in both modes side by side.
+* The extract manifest is documented as a timing record: one delay per stored frame, a merged hold as one frame, and no plan index.
+
 ## 0.8.5
 
 ### Changes

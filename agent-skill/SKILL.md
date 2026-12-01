@@ -3,7 +3,7 @@ name: anikit
 description: "Build animated GIFs and APNGs from ASCII text frames, a folder of images, an SVG or HTML animation, or a JSON timeline over a static SVG drawing, export a timeline as an animated SVG, import an animated SVG into that timeline, and split a GIF or APNG into frames with their timing, with palette, timing, looping, scaling and validation handled. Use when asked to make, convert, resize, slow down or fix an animated GIF, produce an APNG, animate ASCII art, turn photos into a slideshow GIF, animate an SVG, keyframe an SVG drawing, or extract frames and delays from an animation."
 license: MIT
 metadata:
-  version: "0.8.5"
+  version: "0.8.6"
 ---
 
 # anikit
@@ -132,6 +132,7 @@ bin/anikit tween scene.json -o project/scene.svg
 - `svg.opacity`, `svg.fill` and `svg.stroke` keys carry `value`; `svg.stroke-width` carries a number. Colours are `#rgb` or `#rrggbb`.
 - `easing` is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `hold`, `{"bezier": [x1, y1, x2, y2]}`, `{"steps": n, "at": "end"}` or `{"spring": {"stiffness": 400, "damping": 30, "mass": 1, "settle": 300}}`.
 - `svg.opacity` and `svg.stroke-width` keys may take `motion` instead of `easing`: `{"ballistic": {"plane": 0, "restitution": 0.5}}` or `{"arc": {"bend": 0.1, "easing": "ease-in-out"}}`. Transforms cannot use ballistic motion.
+- A ballistic contact gets its own frame: the plan places a sample at the first grid point after the contact and holds it for at least max(40 ms, one frame), so set `contactHold` to one frame at the scene rate, 40 ms at 25 fps and 80 or 90 ms at 12.
 - `timing.loop` is `once`, `cycle` or `pingpong` and maps time, not the GIF repeat count. `rate` may be negative; reverse playback needs `cycle` or `pingpong`, because `once` clamps a reversed time to the start. The repeat count is still `--loop`.
 - A layer adds, multiplies or replaces a track under a time window and a weight: `{"id": "shake", "order": 1, "window": [300, 700], "weight": [{"t": 0, "value": 1}, {"t": 700, "value": 0}], "bindings": [{"target": "mark-move", "op": "add", "keys": [{"t": 0, "translate": [4, 0]}]}]}`. `order` decides application; bindings take `op` (`replace`, `add`, `multiply`, `accumulate`), `mode` (`append` or `prepend`) for transforms, and `delay` in milliseconds, which lags the binding's track and is how a follow-through chain is written.
 - Every track must name the same `.svg` file, and `src` is `file.svg#elementId`. The root `svg` cannot be a target. The drawing's own CSS or SMIL animation is switched off on each target, so the timeline is the only motion and an imported scene renders once.
