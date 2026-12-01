@@ -6,7 +6,7 @@ A third round, run 3, tests motion rather than cost: seven briefs on rolling, wa
 
 Colour and kinetic are full jobs: one run each that makes three animations from scratch. Their calls, time and context tokens are the totals for all three animations together; the per-animation column divides the tokens by three.
 
-*These are the longest route through the skill: the agent invents the concept, works out the animation and renders it, with no creative input, no script and no existing materials. That is a maximum use case. Cheaper tests with a supplied brief, and tests with supplied art or frames, come next.*
+*These are the longest route through the skill: the agent invents the concept, works out the animation and renders it, with no creative input, no script and no existing materials. That is a maximum use case. Cheaper tests with a supplied brief, and tests with supplied art or frames, come next. Also agent was operating under strict rules in agents.md: evidence based and spec driven*
 
 One caveat: both rounds asked each agent for a notes file and a written report, so the totals include writing about the work, which is not part of making the animations. That writing lands at the end of a run, where the context is largest; the effect is a few percent, so the suite was not rerun. The briefs are naked from now on and stop when the files exist.
 
