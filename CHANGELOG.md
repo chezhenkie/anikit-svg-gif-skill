@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changes
+
+* The bounce count follows the decay: a drop bounces while the rebound still reads and stops on the settle's 2 to 3 px. Restitution sets the count, not weight.
+* Parallax is defined: background layers travel 0.2 to 0.6 of the foreground, distant mountains less, and the sky and its celestial bodies stand still at infinity. A camera's rest is a still hold or a tiled constant velocity.
+* The 6 px overshoot cap governs where the light-body percentage would exceed it.
+* The ASCII route states its cell metrics, the tween route states that scale and rotate pivot on the user-space origin, and the vector route states that --duration rescales the drawing's clock and that every period must divide it.
+* The workflow checks the key frames before polishing, frame merging carries a tolerance, and the palette notes warn that animated opacity adds blend colours.
+
 ## 0.8.2
 
 ### Changes
