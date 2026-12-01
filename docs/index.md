@@ -24,6 +24,10 @@ The image sample is one dune ridge at three times of day, the SVG sample is an a
 
 The four are white line work on black, generated with the other samples by `tools/make_docs.py`.
 
+## Performed and simulated
+
+The same two scenes in both modes, side by side: [Performed and simulated motion](motion-modes.md). One gives the body intent, the other gives it gravity and restitution; the brief picks the mode.
+
 ## Reading order
 
 1. [Specsheet overview](specsheet/00-overview.md): the rules, and the list of parts.

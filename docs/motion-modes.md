@@ -1,0 +1,37 @@
+# Performed and simulated motion
+
+The same scene can be animated two ways, and both are correct for different briefs.
+
+- **Performed.** The body acts: it anticipates, holds a contact, refuses a bounce and stops on purpose. This is the default in the skill, and the endings carry most of the intent.
+- **Simulated.** The body obeys gravity and restitution and nothing else: one launch energy, no anticipation, no hand-placed holds, no drawn stop. The settle is whatever the physics leaves.
+
+The clips below are the same two scenes in both modes, made with the same binary.
+
+## A ball thrown at a wall
+
+| Performed | Simulated |
+|:---:|:---:|
+| [<img src="demos/demo-motion-wall-drawn.gif" width="260" alt="A thrown ball with a launch squat and a squash on each contact">](demos/demo-motion-wall-drawn.gif) | [<img src="demos/demo-motion-wall-physics.gif" width="260" alt="The same throw simulated as a rigid ball with no squash">](demos/demo-motion-wall-physics.gif) |
+
+The performed cut opens with a two-frame squat, squashes the ball on the wall and the floor, and holds the rest across the seam. Its restitution was solved backwards from where the landing had to be, so the ball returns to its start and the loop closes.
+
+The simulated cut has one impulse of 763 px/s, gravity 1400, restitution 0.62 on the floor and 0.53 on the wall, and a rigid ball. Contacts land on frame times because the launch speed was solved for them, not because a pose was inserted. Friction is tuned so the ball dies on its launch spot, and the seam is pixel-identical.
+
+## A ball between two walls
+
+| Performed | Simulated |
+|:---:|:---:|
+| [<img src="demos/demo-motion-zigzag-drawn.gif" width="260" alt="A ball zigzagging between two walls with a self-launch">](demos/demo-motion-zigzag-drawn.gif) | [<img src="demos/demo-motion-zigzag-physics.gif" width="260" alt="The same zigzag simulated with restitution and friction">](demos/demo-motion-zigzag-physics.gif) |
+
+The performed cut launches itself to close the loop, snaps each contact to the nearest frame, and stops from the last hop it can afford. The ending is a decision, and it reads as one.
+
+The simulated cut starts with one impulse, loses energy to the walls and the floor, and ends in a short friction slide after two pixels of hops. It runs longer than the performed cut because the physical tail is longer, and its seam is pixel-identical because the rest lands where it started.
+
+## How to ask
+
+Both modes are chosen in one line of the brief:
+
+- "A ball is thrown at a wall, bounces off, lands and settles. Make the ending read as a decision." gets the performed mode.
+- "Same scene, physics only, no animation touches." gets the simulated mode.
+
+Either mode can be dialled during review: "less animation, more physics" or the reverse, on the same scene.
