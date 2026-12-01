@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.5
+
+### Changes
+
+* The motion tables are a priority, not a ban. When no row covers the move, compute it, snap every result to the 10 ms grid and name the derived values in the closing message; the skill and the motion reference state the same rule.
+
 ## 0.8.4
 
 ### Changes

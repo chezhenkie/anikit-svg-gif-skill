@@ -2,6 +2,8 @@
 
 Mandatory before choosing fps, delay, easing or a preset, and before any contact, spring, chain, surface or deformation decision. Motion that reads as physical comes from spacing, contact and weight, not from a curve name. Numbers assume 480x270 at 25 fps; at 12 fps hold the milliseconds and halve the frame counts, because one frame there is 80 or 90 ms. What the timeline cannot express is listed under Not implemented yet.
 
+Prefer the defaults table. When no row fits the move, compute it, land every value on the frame grid, and name the values you derived in the closing message.
+
 Bodies act; they are not simulated. A body may anticipate, hang for a beat, hurry, refuse a bounce or stop dead on purpose, and a stop that reads as a decision is worth more than a true decay. That intent outranks a correct number wherever the two disagree. It never excuses a missing beat: a body that stops before its last bounce, or on a cut, reads switched off, not resting. Use this licence for the read, not the count: the curve stays continuous, the contact still happens, and the pose still sits on the plane.
 
 ## Timing

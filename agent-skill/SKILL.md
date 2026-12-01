@@ -3,7 +3,7 @@ name: anikit
 description: "Build animated GIFs and APNGs from ASCII text frames, a folder of images, an SVG or HTML animation, or a JSON timeline over a static SVG drawing, export a timeline as an animated SVG, import an animated SVG into that timeline, and split a GIF or APNG into frames with their timing, with palette, timing, looping, scaling and validation handled. Use when asked to make, convert, resize, slow down or fix an animated GIF, produce an APNG, animate ASCII art, turn photos into a slideshow GIF, animate an SVG, keyframe an SVG drawing, or extract frames and delays from an animation."
 license: MIT
 metadata:
-  version: "0.8.4"
+  version: "0.8.5"
 ---
 
 # anikit
@@ -29,7 +29,7 @@ The output extension chooses the format on the four frame routes: `.gif`, `.png`
 
 ## Token budget
 
-One animation is meant to finish in one session. Read this file and both references once, choose one route, run one command per attempt, and run the two checklists. The motion values are in the tables; derive nothing from physics and search nothing in the repository.
+One animation is meant to finish in one session. Read this file and both references once, choose one route, run one command per attempt, and run the two checklists. The motion values are in the tables. When no row covers the move, compute it, snap every result to the 10 ms grid, and name the derived values in the closing message; search nothing in the repository.
 
 ## Binary
 
