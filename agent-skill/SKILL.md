@@ -42,7 +42,7 @@ A failed run prints one `FAIL ...` line on stderr and exits 1. Do not retry with
 1. Choose the route from the table. Read the matching section below, then read both references before choosing a format or motion: [references/animated-gif-considerations.md](references/animated-gif-considerations.md) before palette, dither, loop, output format or scale, and [references/kinetic-motion.md](references/kinetic-motion.md) before fps, delay, easing or a preset.
 2. Run the binary with an explicit output path inside the project being worked on. Do not write to a system temp directory or the Desktop.
 3. Keep the printed summary: frame count, duration, pixel size. A printed path is a verified file.
-4. For visual work, open the GIF or write `--preview preview.png` and inspect that still before reporting.
+4. For visual work, check the key frames before polishing the timing: the contact, the seam, and any turnaround or landing the scene depends on. `--preview` shows the first frame only, so extract the GIF when the risk is in the motion.
 5. Report the absolute path plus settings that matter: fps, size, duration, mode.
 6. Run the motion checklist in `references/kinetic-motion.md` and the validation checklist in `references/animated-gif-considerations.md` before reporting. A move with no held contact, a bounce that does not decay, or a spring still moving at the loop point is a defect, not a preference.
 

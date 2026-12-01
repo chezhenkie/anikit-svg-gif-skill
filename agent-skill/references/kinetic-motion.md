@@ -14,10 +14,10 @@ Read this section before setting or changing fps, delay, hold, transition, durat
 Read this section before placing a landing, impact, bounce, drop, slide or any held contact, and before a 12 fps plan with contacts. Look at contact-face.png before choosing the contact face on any shape.
 
 3. Every contact is a held frame of max(40 ms, one frame): one frame at 25 fps, two for a heavy object, one frame of 80 or 90 ms at 12 fps. Put the contact on a frame time, because the plan has no contact-time hook between samples. A contact of zero frames reads as a bounce off nothing. The frame the face meets the plane already carries the squash: a sampled transform completes its deformation on the arrival sample, so no frame touches undeformed. A solid surface stops the body at the plane; a keyed sink of 1 to 3 px is cut by a clip there, and deeper travel is penetration. A body passes through only where the scene means it to, through water or a breaking surface, and that is drawn as its own event.
-4. Bounce heights fall by restitution squared and the intervals by restitution, so the decay is geometric, never linear. A physical ball reads at a height ratio of 0.35 to 0.55, which is restitution 0.59 to 0.74; the cartoon default of 0.5 gives 0.25. A GIF rarely has room, so cut to two bounces and a settle.
+4. Bounce heights fall by restitution squared and the intervals by restitution, so the decay is geometric, never linear. A physical ball reads at a height ratio of 0.35 to 0.55, which is restitution 0.59 to 0.74; the cartoon default of 0.5 gives 0.25. The count follows from the decay: keep bouncing while the next height reads, and stop on the bounce that is down at the settle's 2 to 3 px.
 5. The last pixels sell the weight: the settle is the final 2 to 3 px over 2 to 3 frames, at 0.5 to 1 px per frame. Stop a spring at 0.5 px or 2 px/s, and never let it cross the loop point. A settle is capped at 1.5 times its segment rather than refused, so in cycle mode a spring must reach rest before the segment ends.
 6. Squash preserves area: width = 1 / height. Contact squash follows the material: rigid stone or ceramic 2 to 5 percent, firm wood or plastic 6 to 12, soft rubber 18 to 30, a very soft body up to 38; not every object deforms. Stretch at speed 15 to 30 percent. The compressed face is the contact face: the bottom on a floor, the side on a wall, the top on a ceiling. The parser refuses `squash` and `stretch`, so draw the deformation into the art or bake the frames.
-7. Weight is carried by the edges, not the middle. Heavy means 6 to 10 frames (240 to 400 ms) of anticipation against 2 to 3 (80 to 120 ms), a contact of 2 to 4 frames (80 to 160 ms) against 1, 0 or 1 bounces against 3 to 5, and 2 percent overshoot against 8 to 12. Gravity is the same for all masses; a heavy object does not fall faster.
+7. Weight is carried by the edges, not the middle. Heavy means 6 to 10 frames (240 to 400 ms) of anticipation against 2 to 3 (80 to 120 ms), a contact of 2 to 4 frames (80 to 160 ms) against 1, and 2 percent overshoot against 8 to 12. Gravity is the same for all masses; a heavy object does not fall faster, and mass does not set the bounce count - restitution does.
 
 ![Contact face on a floor, a wall, a ceiling and an angled surface](contact-face.png)
 
@@ -42,22 +42,26 @@ Read this section before a copied track, echo, follow-through or opacity stagger
 
 Read this section before overriding a row, or whenever the scene is an entrance, exit, drop, bounce, slide, shake, pulse or camera.
 
+The rows are starting values, not laws. The outcome decides, and a value cut to fit a scene's budget - fewer bounces, a smaller canvas, fewer frames - is a choice for that scene, named as a choice.
+
 Frames are at 25 fps; at 12 fps hold the durations and halve the frame counts.
 
 | case | travel | duration | motion | status |
 |---|---|---|---|---|
 | entrance | 4 to 60 px | 240 to 320 ms | bezier (0, 0, 0.2, 1), then a 2 to 4 percent overshoot key | ok; one link, 40 ms |
 | exit | 4 to 60 px | 120 to 200 ms | bezier (0.4, 0, 1, 1) | ok |
-| drop | 40 to 200 px | 240 to 540 ms | keyed fall or ballistic scalar, g 1400, cartoon e 0.5, two bounces | ok; squash is refused |
+| drop | 40 to 200 px | 240 to 540 ms | keyed fall or ballistic scalar, g 1400, cartoon e 0.5, bounces until the last is a 2 to 3 px settle | ok; squash is refused |
 | bounce | 8 to 40 px | 320 to 400 ms | spring, k 400, c 30 | ok; one link, 40 ms |
 | slide | 40 to 200 px | T = sqrt(2d/(mu g)), 340 to 760 ms | cubic-bezier(0.333, 0.667, 0.667, 1), v0 = 2d/T | ease only; friction is refused |
 | shake | 2 to 4 px | 120 to 200 ms | spring layer, 4 to 6 cycles, decay 0.5 | ok |
 | pulse | scale 1.00 to 1.05 | 320 to 400 ms | bezier (0.4, 0, 0.2, 1) | ok |
-| camera | 100 to 480 px | 800 to 1600 ms | linear or (0.4, 0, 0.2, 1) | ok; parallax 2 to 6 px |
+| camera | 100 to 480 px | 800 to 1600 ms | linear or (0.4, 0, 0.2, 1) | ok; parallax 0.2 to 0.6 of the travel |
 
 The route refuses ballistic motion on a transform, so a fall is keyed there. A fall time of sqrt(2h/g) usually lands between frames: 100 px at g 1400 is 378 ms, so key 400 ms and 112 px, or choose g to fit the frame.
 
 A slide is constant deceleration at mu 0.5 and g 1400: 100 px needs 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. Round T to a whole frame: 535 ms at 12 fps becomes 580 ms, and the last sample can sit a fraction short of the distance.
+
+Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers, never 1.0, which reads flat. A repeating layer wraps one whole tile per loop, or the seam shows.
 
 ## Not implemented yet
 
@@ -75,7 +79,7 @@ Read this section before sand, water, a pour, pile, avalanche, splash, wave, dro
 Sand and water are bulk shapes, not particles: at 100 px/m a grain is 0.01 to 0.05 px and a droplet 0.2 to 0.5 px, so draw the silhouette and texture it.
 
 - Sand: a pour is a 2 to 4 px ribbon tapering 20 to 40 percent, with 24 to 40 dots of 1, 1.5 and 2 px at 60/30/10. A pile is a triangle, 2:3 rise to run (base three times the height) when dry, 1:1 damp, 1:2 saturated, and its height grows as sqrt(t). An avalanche starts 2 to 3 degrees above repose, moves the face 2 to 4 px over 2 to 3 frames, then holds the new slope. A pour is monotone, so play it once or start from a seeded pile; it cannot loop by itself.
-- Water: a splash runs crown, jet, droplets, rings. The crown is one held pose at 25 fps and cannot exist at 12; the jet is held 1 to 2 frames; 5 to 20 droplets leave staggered 1 to 2 frames; two or three 1 px rings fade as r^-0.5. A wave band is three or four strips with staggered phase, not one sine.
+- Water: a splash runs crown, jet, droplets, rings. The crown is one held pose at 25 fps and one 80 or 90 ms frame at 12; the jet is held 1 to 2 frames; 5 to 20 droplets leave staggered 1 to 2 frames; two or three 1 px rings fade as r^-0.5. A wave band is three or four strips with staggered phase, not one sine.
 - Copies: two or three extra copies at 40 to 60 percent opacity, with the main element at full, spaced by the per-frame travel, or one copy at 12 fps. Stagger them 40, 80 or 120 ms at 25 fps and 80, 170 or 250 ms at 12. The timeline has no copy field, so each copy is its own track and element.
 - Palette: material colours must be exact entries; dither only areas over 4 px; the palette keeps at most 12 samples, so include a 1 to 2 frame crown or dent in the picks. APNG when colour matters.
 
@@ -93,7 +97,7 @@ Run this checklist before reporting, alongside the format validation checklist i
 
 - Every move has a frame count, and the ends of a rest-to-rest move are slower than the middle.
 - Every contact exists as a held frame on a frame time, at least max(40 ms, one frame); it is not a rest.
-- No two flight frames are identical: an apex turns, never pauses, and no bounce starts or ends with a hold.
+- No two flight frames are identical: an apex turns, never pauses, and flight never holds; only a contact frame holds.
 - Every contact face is flat along the contact normal, and a bounce restores it between contacts.
 - Bounce heights decay, and the last bounce is small enough to read as a stop.
 - Overshoot stays within 6 px of travel, measured at the furthest point; today keep the travel small.

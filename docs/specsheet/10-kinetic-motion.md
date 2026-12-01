@@ -6,7 +6,7 @@ Status: implemented for ballistic and arc motion on scalar tracks. Friction, squ
 
 The research changed four things about how the tween crate is designed.
 
-- Weight is carried by the edges of a move, not the middle. Gravity is the same for every mass, so a heavy object does not fall faster; it anticipates longer, holds contact longer, bounces less and overshoots less. A crate that only offers easing cannot express that, which is why a ballistic segment and a contact hold are needed.
+- Weight is carried by the edges of a move, not the middle. Gravity is the same for every mass, so a heavy object does not fall faster; it anticipates longer, holds contact longer and overshoots less. A crate that only offers easing cannot express that, which is why a ballistic segment and a contact hold are needed.
 - What a viewer reads is spacing, the gap between frames, not the curve name. Two curves with the same name can produce very different deltas, so the tests must assert delta profiles, not curve shapes.
 - A spring is a reaction and a bezier is choreography. Springs are right for landings, settles and follow-through; beziers are right for entrances, exits, camera moves and anything that must close a loop. A spring's duration is emergent, which collides with a fixed frame plan, so its settle time has to be computed and capped.
 - The frame budget is the real constraint. At 25 fps a two second loop is 50 frames, and one spring at Motion's 1.07 s physics fallback eats 27 of them; the crate's 400 ms default uses 10. Defaults must be short, and a chain or a spring that is still moving at the loop point is a defect.
@@ -47,7 +47,8 @@ A spring gains two fields, because a settle cannot be reproduced from stiffness 
 - Every contact reads as a held frame, but the plan has no contact-time hook yet: a 40 ms contact is one frame at 25 fps, and at 12 fps one frame is 80 or 90 ms, so the hold is max(40 ms, one frame) and its key sits on a frame time. A contact of zero frames reads as a bounce off nothing, and it is the commonest single error in a tweened bounce. The frame the face meets the plane already carries the squash, so no frame touches undeformed. A solid surface stops the body at the plane; a keyed sink of 1 to 3 px is cut by a clip there, and deeper travel is penetration. A body passes through only where the scene means it to, through water or a breaking surface, and that is drawn as its own event.
 - A rest is the settled, supported pose at the end of a move, held through the loop seam for at least 3 frame times, 120 ms at 25 fps and 250 ms at 12; one frame reads as a pause. The plan shows its last sample through the tail, so that sample must already be the settled pose. A rest is the only hold longer than one contact frame. A momentary zero velocity is not a rest: an apex or any mid-flight pose must change every frame and never repeat, so a ball that hangs at the top of a bounce is a defect.
 - Successive bounce heights fall by the square of restitution and the intervals fall by restitution; the sequence is geometric in time and height, never a linear spacing. A height ratio between 0.35 and 0.55 reads natural, which is restitution 0.59 to 0.74; the cartoon default of 0.5 gives 0.25. Above 0.7 it looks mechanical; below 0.2 it looks like sand.
-- A GIF has no room for a full decay. A 100 px drop at restitution 0.55 runs 30 frames to rest at gravity 1400 and a 1 px minimum bounce, so cut to two bounces and a settle, or lower restitution to 0.4.
+- A full decay costs frames: a 100 px drop at restitution 0.55 runs about 30 frames to rest at gravity 1400 and a 1 px minimum bounce, inside a 2 s loop at 25 fps. The count follows from the decay, not from a row. Where the scene cannot spend those frames, cut the count or lower restitution, and name that a budget choice for the scene.
+- Contact squash follows the material, not the mass: rigid stone or ceramic 2 to 5 percent, firm wood or plastic 6 to 12, soft rubber 18 to 30, a very soft body up to 38, area-preserving with width = 1 / height. A heavy soft body squashes as much as a light one of the same material; weight shows in the contact hold and the anticipation.
 - Squash preserves area in two dimensions: width = 1 / height. A 20 percent squash widens 25 percent. Contact squash follows the material: rigid stone or ceramic 2 to 5 percent, firm wood or plastic 6 to 12, soft rubber 18 to 30, a very soft body up to 38; not every object deforms. Stretch at speed 15 to 30 percent. The compressed face is the contact face: the bottom on a floor, the side on a wall, the top on a ceiling, with the flattening along that normal. Squash and stretch are not implemented; a ballistic key that names either is refused, so draw the deformation into the art or bake the frames.
 - The face rule is drawn in [contact-face.png](../../agent-skill/references/contact-face.png): a floor, a wall, a ceiling and an angled surface, each free, in contact and recovering. The face is flat along the contact normal and the body bulges away from the surface so the area is kept, whatever the shape. A bounce is a run of these contacts, each flattening the face and restoring it before the next, and a pose swap starts with the face already flat.
 - The last pixels are the tell. The final 2 to 3 px take 2 to 3 frames at 0.5 to 1 px per frame. A move that goes 4 px then 0 reads as a snap.
@@ -61,9 +62,7 @@ Weight is not speed. These are the cues that carry it, light against heavy:
 |---|---|---|
 | anticipation | 2 to 3 frames, 80 to 120 ms | 6 to 10 frames, 240 to 400 ms |
 | contact hold | 1 frame, 40 ms | 2 to 4 frames, 80 to 160 ms |
-| bounces | 3 to 5 | 0 to 1 |
 | overshoot | 8 to 12 percent | 2 percent |
-| squash at contact | 20 to 30 percent, drawn | 8 to 12 percent, drawn |
 | secondary motion | high and fast | low and slow |
 | arc | drifting | short and straight |
 | damping ratio | 0.4 to 0.6 | 0.8 to 1.0 |
@@ -88,18 +87,22 @@ Gravity is a scene setting, not a per-object one. A scene uses 1400 px/s^2 for a
 
 Frames are at 25 fps; at 12 fps hold the durations and halve the frame counts.
 
+The rows are starting values, not laws. The outcome decides, and a value cut to fit a scene's budget - fewer bounces, a smaller canvas, fewer frames - is a choice for that scene, named as a choice.
+
 | case | travel | duration | segment | parameters | available |
 |---|---|---|---|---|---|
 | entrance | 4 to 60 px | 240 to 320 ms | bezier (0, 0, 0.2, 1) | 2 to 4 percent overshoot as a key, one link 40 ms | yes |
 | exit | 4 to 60 px | 120 to 200 ms | bezier (0.4, 0, 1, 1) | none | yes |
-| drop | 40 to 200 px | 240 to 540 ms | keyed fall or ballistic scalar | g 1400, cartoon e 0.5, two bounces | yes |
+| drop | 40 to 200 px | 240 to 540 ms | keyed fall or ballistic scalar | g 1400, cartoon e 0.5, bounces until the last is a 2 to 3 px settle | yes |
 | bounce | 8 to 40 px | 320 to 400 ms | spring | k 400, c 30, z 0.75, one link 40 ms | yes |
 | slide | 40 to 200 px | T = sqrt(2d/(mu g)), 340 to 760 ms | cubic-bezier(0.333, 0.667, 0.667, 1) | mu 0.5, g 1400, v0 = 2d/T, one frame tail | ease only |
 | shake | 2 to 4 px | 120 to 200 ms | spring layer | 4 to 6 cycles, decay 0.5, weight fade | yes |
 | pulse | scale 1.00 to 1.05 | 320 to 400 ms | bezier (0.4, 0, 0.2, 1) | 2 to 5 percent | yes |
-| camera | 100 to 480 px | 800 to 1600 ms | linear or (0.4, 0, 0.2, 1) | no overshoot, parallax 2 to 6 px | yes |
+| camera | 100 to 480 px | 800 to 1600 ms | linear or (0.4, 0, 0.2, 1) | no overshoot, parallax 0.2 to 0.6 of the travel | yes |
 
 At mu 0.5 and gravity 1400 a slide of 100 px is 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. A slide duration is rounded to a whole frame, so 535 ms at 12 fps becomes 580 ms and the last sample can sit a fraction short of the distance. The drop row carries no squash, because the field is refused, and the route refuses ballistic motion on a transform, so a falling element is keyed there. A fall time of sqrt(2h/g) often lands between frames: 100 px at g 1400 is 378 ms, so choose g or the travel to put the contact on a frame.
+
+Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers, never 1.0, which reads flat. A repeating layer wraps one whole tile per loop, or the seam shows.
 
 ## 10.8 Failure modes and tests
 
@@ -131,7 +134,7 @@ Tests that pin the behaviour:
 Sand and water are not rigid, and at 480x270 with 100 px per metre every grain and droplet is sub-pixel: a sand grain is 0.01 to 0.05 px and a raindrop 0.2 to 0.5 px. The viewer reads the bulk: the slope, the stream, the surface line and the ring. The timeline has no particle system and no simulation step, so a pour, a splash or a wave is a drawn shape with staggered tracks.
 
 - Sand. A pour is a 2 to 4 px ribbon that tapers 20 to 40 percent, textured with 24 to 40 dots in three size classes, 1, 1.5 and 2 px, distributed 60/30/10. A pile is a triangle whose slope is 2:3 rise to run when dry, 1:1 when damp and 1:2 when saturated, so the dry base is three times the height; at a constant feed its height grows as sqrt(t). An avalanche starts 2 to 3 degrees above repose, moves the face 2 to 4 px over 2 to 3 frames, then holds the new slope. A pour is monotone, so it is played once or starts from a seeded pile; it cannot loop by itself.
-- Water. A splash runs crown, jet, droplets, rings in that order. The crown is one held pose at 25 fps, 3 to 5 drop diameters wide, and cannot exist at 12 fps; the jet is 1 to 3 diameters tall and held 1 to 2 frames; 5 to 20 droplets leave staggered by 1 to 2 frames; two or three rings, 1 px thick and 1 to 2 px of amplitude, are staggered 3 to 4 frames and fade as r^-0.5. A wave band is three or four strips with their own phase, not one sine on the whole band.
+- Water. A splash runs crown, jet, droplets, rings in that order. The crown is one held pose at 25 fps, 3 to 5 drop diameters wide, and one 80 or 90 ms frame at 12 fps; the jet is 1 to 3 diameters tall and held 1 to 2 frames; 5 to 20 droplets leave staggered by 1 to 2 frames; two or three rings, 1 px thick and 1 to 2 px of amplitude, are staggered 3 to 4 frames and fade as r^-0.5. A wave band is three or four strips with their own phase, not one sine on the whole band.
 - Copies. A stream, spray or foam is the main element plus two or three extra copies at 40 to 60 percent opacity, spaced by the per-frame travel, and one copy at 12 fps. Stagger them 40, 80 or 120 ms at 25 fps, or 80, 170 or 250 ms at 12 fps. The timeline has no copy field, so each copy is its own track and element.
 - Palette. Material colours must be exact palette entries. Error diffusion on a 1 px dot moves the halo, so dither only areas over 4 px. The palette pass keeps at most 12 samples, so a crown or dent that lasts 1 to 2 frames can miss them; its extreme pose is added to the picks. APNG is used when colour matters.
 
