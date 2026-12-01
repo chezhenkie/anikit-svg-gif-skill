@@ -78,7 +78,7 @@ Gravity is a scene setting, not a per-object one. A scene uses 1400 px/s^2 for a
 - Damping ratio sets overshoot, natural frequency sets pace. 0.4 to 0.55 is playful, 0.6 to 0.75 is confident, 0.8 to 0.95 is crisp, 1.0 and above never overshoots. Frequency 8 to 12 rad/s is heavy, 15 to 25 is normal, 30 to 40 is snappy.
 - Use a spring for a reaction: a landing, a settle, a follow-through, an interruption. Use a bezier for choreography: an entrance, an exit, a camera move, a loop.
 - A bezier's duration is authored and a spring's is emergent, so a route with a fixed frame count prefers a bezier.
-- Overshoot is not a control point value. With the second y handle at 1, writing 1.05 into the first produces 0.04 percent, not 5; y near 1.4 gives about 5.3 percent. The crate therefore measures overshoot from the evaluated curve, and the sampled value passes the end key, so the overshoot is drawn. A 6 px cap on that overshoot is not implemented yet. When it is, it applies at the furthest point of the element and to every property: at radius r, a scale of 6/r and a rotation of 6/r radians stay inside it. Until then keep travel small.
+- Overshoot is not a control point value. With the second y handle at 1, writing 1.05 into the first produces 0.04 percent, not 5; y near 1.4 gives about 5.3 percent. The crate therefore measures overshoot from the evaluated curve, and the sampled value passes the end key, so the overshoot is drawn, up to a 6 px cap: a translate, or a number in pixels, is clamped six pixels past its end key and no further. Scale and rotation carry no cap, because their reach in pixels depends on the element's radius from the pivot; at radius r a scale of 6/r and a rotation of 6/r radians stay inside the same cap, so keep them small.
 
 ## 10.6 Frame rate and small motion
 
@@ -140,7 +140,7 @@ Tests that pin the behaviour:
 - A rest-to-rest 100 px move over 10 frames with `cubic-bezier(0.4, 0, 0.2, 1)` has first and last deltas at most 30 percent of the largest; a move that ends at speed is judged at the seam instead.
 - A delayed binding lags its value track by the delay, wraps under `cycle` and `pingpong`, and clamps to the track start under `once`; the window and the weight stay in presentation time.
 - A chain with damping 0.35 or above comes to rest inside the plan, and never rings at the loop point.
-- Overshoot measured from the evaluated curve matches the requested percentage, and a 100 px move with about 5.3 percent overshoot samples near 105.3 px at its peak; the 6 px cap is not implemented yet.
+- Overshoot measured from the evaluated curve matches the requested percentage, and a 100 px move with about 5.3 percent overshoot samples near 105.3 px at its peak; the 6 px cap clamps a sample that passes its end key by more than six pixels, and leaves one inside the cap untouched.
 
 ## 10.9 Surfaces
 

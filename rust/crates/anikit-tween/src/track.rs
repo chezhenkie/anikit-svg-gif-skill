@@ -8,6 +8,9 @@ use anikit_core::{Error, Result};
 
 use crate::ease::{Ease, EasePlan};
 
+/// The furthest a sampled value may pass its end key, in pixels.
+const OVERSHOOT_CAP_PX: f64 = 6.0;
+
 /// A typed value that can be interpolated and recombined.
 pub trait Lerp: Clone + PartialEq + core::fmt::Debug {
     /// The additive zero used to combine weighted values.
@@ -55,6 +58,14 @@ pub trait Lerp: Clone + PartialEq + core::fmt::Debug {
     fn same_kind(&self, other: &Self) -> bool {
         let _ = other;
         true
+    }
+
+    /// Clamp the part of a sampled value that has passed `end` along the
+    /// segment's direction, so an ease cannot carry it more than `cap` past the
+    /// key. A value whose unit is not a pixel keeps its overshoot.
+    fn capped(&self, start: &Self, end: &Self, cap: f64) -> Self {
+        let _ = (start, end, cap);
+        self.clone()
     }
 
     /// The value as a scalar, for splines and ballistic motion.
@@ -624,7 +635,11 @@ impl<T: Lerp> Curve<T> {
         let u = (t_us - segment.start_us) as f64 / span;
         match &segment.kind {
             SegmentKind::Hold => segment.from.clone(),
-            SegmentKind::Eased(plan) => segment.from.lerp(&segment.to, plan.eval(u)),
+            SegmentKind::Eased(plan) => segment.from.lerp(&segment.to, plan.eval(u)).capped(
+                &segment.from,
+                &segment.to,
+                OVERSHOOT_CAP_PX,
+            ),
             SegmentKind::Hermite { m0, m1 } => {
                 let u2 = u * u;
                 let u3 = u2 * u;

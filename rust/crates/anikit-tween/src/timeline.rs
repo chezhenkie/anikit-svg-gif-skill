@@ -462,6 +462,7 @@ fn check_add_safe(track: &Track<Value>, name: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ease::Ease;
     use crate::layer::{LayerId, Mask, Op, Window};
     use crate::time::LoopMode;
     use crate::track::Key;
@@ -795,6 +796,34 @@ mod tests {
         assert_eq!(plan.property_value(0, 100_000), Some(Value::Number(0.0)));
         assert_eq!(plan.property_value(0, 300_000), Some(Value::Number(5.0)));
         assert_eq!(plan.property_value(0, 400_000), Some(Value::Number(0.0)));
+    }
+
+    #[test]
+    fn an_eased_overshoot_is_capped_at_six_pixels() {
+        fn peak(travel: f64) -> f64 {
+            let track = Track::new(vec![
+                Key::new(0, Value::Transform(Transform::translate(0.0, 0.0)))
+                    .ease(Ease::cubic(0.4, 1.4, 0.2, 1.0)),
+                Key::new(
+                    1_000_000,
+                    Value::Transform(Transform::translate(travel, 0.0)),
+                ),
+            ]);
+            let curve = track.prepare().unwrap();
+            (0..=1000)
+                .map(|ms| {
+                    let Value::Transform(value) = curve.sample(ms * 1000) else {
+                        panic!("expected a transform");
+                    };
+                    value.tx
+                })
+                .fold(f64::NEG_INFINITY, f64::max)
+        }
+        // 200 px at about 5.3 percent overshoot would draw 210.6 px.
+        assert!((peak(200.0) - 206.0).abs() < 0.01, "{}", peak(200.0));
+        // A 40 px move overshoots by about 2 px, inside the cap.
+        let small = peak(40.0);
+        assert!(small > 41.5 && small < 43.0, "{small}");
     }
 
     #[test]
