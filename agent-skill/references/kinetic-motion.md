@@ -15,13 +15,17 @@ Read this section before setting or changing fps, delay, hold, transition, durat
 
 ## Contact and weight
 
-Read this section before placing a landing, impact, bounce, drop, slide or any held contact, and before a 12 fps plan with contacts. Look at contact-face.png before choosing the contact face on any shape.
+Read this section before placing a landing, impact, bounce, drop, slide, roll or any held contact, and before a 12 fps plan with contacts. Look at contact-face.png before choosing the contact face on any shape.
 
 3. Every contact is a held frame of max(40 ms, one frame): one frame at 25 fps, two for a heavy object, one frame of 80 or 90 ms at 12 fps. Put the contact on a frame time, because the plan has no contact-time hook between samples. A contact of zero frames reads as a bounce off nothing. The frame the face meets the plane already carries the squash: a sampled transform completes its deformation on the arrival sample, so no frame touches undeformed. A solid surface stops the body at the plane; a keyed sink of 1 to 3 px is cut by a clip there, and deeper travel is penetration. A body passes through only where the scene means it to, through water or a breaking surface, and that is drawn as its own event.
 4. Bounce heights fall by restitution squared and the intervals by restitution, so the decay is geometric, never linear. A physical ball reads at a height ratio of 0.35 to 0.55, which is restitution 0.59 to 0.74; the cartoon default of 0.5 gives 0.25. The count follows from the decay: keep bouncing while the next height reads, and stop on the bounce that is down at the settle's 2 to 3 px.
 5. The last pixels sell the weight: the settle is the final 2 to 3 px over 2 to 3 frames, at 0.5 to 1 px per frame. Stop a spring at 0.5 px or 2 px/s, and never let it cross the loop point. A settle is capped at 1.5 times its segment rather than refused, so in cycle mode a spring must reach rest before the segment ends.
 6. Squash preserves area: width = 1 / height. Contact squash follows the material: rigid stone or ceramic 2 to 5 percent, firm wood or plastic 6 to 12, soft rubber 18 to 30, a very soft body up to 38; not every object deforms. Stretch at speed runs along the velocity, not the canvas, and follows the same material: rigid 1 to 3 percent, firm 3 to 6, soft rubber 8 to 15, a very soft body up to 25. It peaks on the fastest frame, vanishes at the apex and on the contact frame, and keeps area; a path that is not vertical carries the stretch in a group rotated to the velocity angle, with the body and its highlight inside that group. The compressed face is the contact face: the bottom on a floor, the side on a wall, the top on a ceiling. The parser refuses `squash` and `stretch`, so draw the deformation into the art or use a non-uniform scale on the tween route.
 7. Weight is carried by the edges, not the middle. Heavy means 6 to 10 frames (240 to 400 ms) of anticipation against 2 to 3 (80 to 120 ms), a contact of 2 to 4 frames (80 to 160 ms) against 1, and 2 percent overshoot against 8 to 12. Gravity is the same for all masses; a heavy object does not fall faster, and mass does not set the bounce count - restitution does.
+
+Rule 3 covers a contact that lands. A rolling body never leaves the surface: it touches on every frame, so its contact is continuous, with no held frame and no flat face where the material does not deform. A held frame under a rolling body is a stop, and a ramp toe is a change of surface, not a contact event.
+
+The turn follows the arc the body travels, not the horizontal distance: the frame-to-frame angle is the arc length divided by the radius, in radians. A ball rolling right turns clockwise. Keep the turn at 30 degrees per frame or less at 25 fps, which is twelve poses per turn; above 45 degrees a mark strobes or reads as a slip, and a repeating mark can reverse. When the turn is too large, slow the travel, enlarge the body or raise the fps; a mark that lands in the same place two frames apart reads as no turn at all. A spin below the true roll is a slip the eye can also read, so use it only as a named choice. At 12 fps the same speed doubles the turn per frame, because a frame carries twice the travel.
 
 When a brief asks for physics only, the rules above set the read but the mechanics change. Integrate the motion and put every contact on a frame time, by solving the launch speed or by snapping within one frame, because a collision sampled between frames reverses the body off the surface. Use one launch energy. Friction is the closing parameter: tune it until the rest lands on the launch point, and when it cannot, the loop cuts and the closing message says so. Deformation follows the material, so a rigid body has none. The 2 to 3 px settle, the held contact and the flat contact face describe drawn motion and do not bind a simulated rigid body; what binds is a contact within one frame, a decay that never grows, and a seam that matches or is declared.
 
@@ -46,7 +50,7 @@ Read this section before a copied track, echo, follow-through or opacity stagger
 
 ## Defaults
 
-Read this section before overriding a row, or whenever the scene is an entrance, exit, drop, bounce, slide, shake, pulse or camera.
+Read this section before overriding a row, or whenever the scene is an entrance, exit, drop, bounce, slide, roll, shake, pulse or camera.
 
 The rows are starting values, not laws. The outcome decides, and a value cut to fit a scene's budget - fewer bounces, a smaller canvas, fewer frames - is a choice for that scene, named as a choice.
 
@@ -62,8 +66,11 @@ Frames are at 25 fps; at 12 fps hold the durations and halve the frame counts.
 | shake | 2 to 4 px | 120 to 200 ms | spring layer, 4 to 6 cycles, decay 0.5 | ok |
 | pulse | scale 1.00 to 1.05 | 320 to 400 ms | bezier (0.4, 0, 0.2, 1) | ok |
 | camera | 100 to 480 px | 800 to 1600 ms | linear or (0.4, 0, 0.2, 1) | ok; parallax 0.2 to 0.6 of the travel |
+| roll | any | the move's | keyed turn = arc length / radius, 30 degrees per frame at most at 25 fps | ok; no held contact |
 
 The route refuses ballistic motion on a transform, so a fall is keyed there. A fall time of sqrt(2h/g) usually lands between frames: 100 px at g 1400 is 378 ms, so key 400 ms and 112 px, or choose g to fit the frame.
+
+The roll row sets the spin, not the path: the trajectory comes from the slide, drop or keyed rows that carry the body, and the turn is applied to the same keys. A 7.5 px ball moving 4 px per frame turns just over 30 degrees, so that frame step is the limit for a marked ball.
 
 A slide is constant deceleration at mu 0.5 and g 1400: 100 px needs 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. Round T to a whole frame: 535 ms at 12 fps becomes 580 ms, and the last sample can sit a fraction short of the distance.
 
@@ -105,6 +112,7 @@ Run this checklist before reporting, alongside the format validation checklist i
 - Every contact exists as a held frame on a frame time, at least max(40 ms, one frame); it is not a rest.
 - No two flight frames are identical: an apex turns, never pauses, and flight never holds; only a contact frame holds.
 - `contact-face.png` was opened, and every contact face is flat along the normal it meets; a bounce restores it between contacts.
+- A rolling body turns by the arc it travels divided by its radius, at most 30 degrees per frame at 25 fps, and its contact is continuous: no held frame, no flat face, no stop at a ramp toe.
 - Bounce heights decay, and the last bounce is small enough to read as a stop.
 - A stop that leaves the physics early is allowed when it reads as chosen and every beat is paid; a stop before the last bounce is still a defect.
 - Overshoot stays within 6 px of travel, measured at the furthest point; today keep the travel small.
