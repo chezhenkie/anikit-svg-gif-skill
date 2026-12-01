@@ -1,27 +1,27 @@
 # Test tools
 
-Reusable tooling for measuring what an animation costs a fresh agent. Each valid run leaves one GIF in `reports/` beside the report, named after the run.
+Reusable tooling for measuring what an animation costs a fresh agent.
 
 ```
 prompts/<test>/    one prompt per run, with {repo} and {skill} placeholders
-sessions.csv       test, run, prompt file, session id, status, product
-report.py          rebuilds reports/token-economy.md from the session database
+sessions.csv       test, run, brief, prompt file, session id, status, animations
+report.py          rebuilds token-economy-report.md from the session database
 ```
-
-The `product` column names the finished animation in `reports/`, and the report links it. Any format is allowed, so a later test can compare a GIF with an SVG.
 
 ## Protocol
 
-1. Run the baseline prompt first. It is a fresh session asked only to reply OK; its fill is the fixed overhead every other run in that test pays.
+1. Run the baseline prompt first. It is a fresh session asked only to reply OK; its cost is the fixed overhead every session pays.
 2. Vary one axis per pair of runs. Hold the other axis constant.
-3. Every prompt is self-contained: exact input paths, the task rules the skill does not supply, one deliverable, one stop condition, and no request to report tokens.
-4. Do not name the skill's own files. Loading SKILL.md and its references is the skill's job; naming them measures a forced read, not what the job costs on its own.
-5. Run each prompt once in a new session and take the session id from the return.
-6. Add the id to `sessions.csv` and run `python test-tools/report.py`.
+3. A prompt is the job and nothing else: the task, the output, one stop condition. It carries no tool restrictions and no scene values the skill should supply.
+4. A performance run is naked. It stops when the files exist: no notes file, no written report, no summary of lessons learned. Anything the run writes about itself is counted by the run and inflates the measure.
+5. After the files exist and the numbers are read, ask the session which rules it bent and why. That answer is the learning record, collected outside the run.
+6. Run each prompt once in a new session, take the session id, add it to `sessions.csv`, and rebuild the report.
 
-Fill on one assistant message is input plus cache read plus cache write. The context token cost is the heaviest call of a run; the last call matched it in every run so far. Overhead is that number minus the baseline. Output and reasoning are not part of the fill. Per-call counters are never summed for this report; a sum measures billing, not context. Time is measured from session start to the last message.
+Context tokens is the largest call of a run: input plus cache read plus cache write. Time runs from session start to the last message. Per-call counters are never summed; a sum measures billing, not context.
 
-The model window is not recorded in the local configuration, so the report prints tokens only. `token-report.py --context <id> --window N` prints a share when a window is given.
+## Debrief
+
+Follow-up questions are not limited to performance runs. After any new capability, scene or skill change, reopen the session and ask what it bent, what the skill left unclear and what it would change. The bend question is mandatory: it marks where the rules and the work disagreed, which is where the skill learns. Read the numbers before the debrief; the questions grow the session.
 
 ## Placeholders
 
@@ -31,9 +31,9 @@ The model window is not recorded in the local configuration, so the report print
 
 1. Make `prompts/<test>/`.
 2. Add a row with `run=baseline` and the baseline prompt, then one row per prompt.
-3. Run each prompt once in a fresh session, fill in the session ids, and put the finished file in `reports/` with its name in the product column.
-4. Run `python test-tools/report.py`; it writes one section per test.
+3. Run each prompt once in a fresh session and fill in the session ids.
+4. Run `python test-tools/report.py`.
 
-`report.py` computes context fill and time; only rows marked valid are reported. A future test that measures something else keeps its prompts here and its GIF in `reports/`, with its own script and report beside `report.py`.
+`report.py` computes context tokens and time; only rows marked valid are reported. A future test that measures something else keeps its prompts here, with its own script and report beside `report.py`.
 
-Draft runs stay in `sessions.csv` and leave no file; only valid runs put a GIF in `reports/`.
+Draft runs stay in `sessions.csv` and are not reported.

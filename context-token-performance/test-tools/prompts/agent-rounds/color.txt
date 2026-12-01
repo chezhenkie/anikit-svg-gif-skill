@@ -1,4 +1,4 @@
-You are making three animations from scratch with the anikit skill. Work only inside {repo}\scratch\agent-color-02\ (create it). Do not touch tracked repo files, do not commit, do not run WSL, do not use ffmpeg or Node.
+You are making three animations from scratch with the anikit skill. Work only inside {repo}\scratch\agent-color-03\ (create it). Do not touch tracked repo files and do not commit.
 
 Read first:
 - {skill}\SKILL.md (this is the skill; follow its workflow and its checklists)
@@ -12,6 +12,4 @@ Quality bar:
 - Follow the skill's motion rules: rests at loop ends, contact frames held, geometric bounce decay, easing at rest-to-rest ends, no one-frame stall.
 - Follow the format rules: palette and dither choice justified, loop mode correct, delays on the 10 ms grid.
 - Run the motion checklist and the format validation checklist from the references before declaring each done, and verify each file by reading its header and frame count (anikit extract is a fine check; keep extracted frames inside your folder).
-- Deliver three .gif or .apng files plus one notes.md describing each: subject, technique, fps, timing decisions, palette/dither/loop choice, and exactly which reference rule each choice follows.
-
-Report back: the three file paths with sizes and frame counts, one line per animation on what it shows, and any rule you had to bend and why.
+- Deliver three .gif or .apng files in the folder and stop when they exist.

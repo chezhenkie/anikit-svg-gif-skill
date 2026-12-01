@@ -2,13 +2,12 @@
 """Token economy report over the OpenCode session database.
 
 Reads test-tools/sessions.csv, which names one test set per row group, and
-rewrites reports/token-economy.md. Fill on one assistant message is input plus
-cache read plus cache write. The peak is the largest call in a run, the final
-is the last call. Per-call counters are not summed: a sum measures billing,
-not context.
+rewrites token-economy-report.md. Fill on one assistant message is input plus
+cache read plus cache write. The peak is the largest call in a run. Per-call
+counters are not summed: a sum measures billing, not context.
 
-A test group needs one row with run=baseline; every other run in the group is
-reported against it. Runs without a session id are listed as pending.
+A test group needs one row with run=baseline; it carries the fixed cost every
+other run pays. Runs without a session id are listed as pending.
 
 Usage:
   python test-tools/report.py
@@ -29,7 +28,7 @@ DEFAULT_DB = os.path.join(
     "opencode", "opencode.db",
 )
 DEFAULT_CSV = os.path.join(HERE, "sessions.csv")
-DEFAULT_OUT = os.path.join(ROOT, "reports", "token-economy.md")
+DEFAULT_OUT = os.path.join(ROOT, "token-economy-report.md")
 
 
 def connect(path):
@@ -86,6 +85,7 @@ def load(csv_path, db):
         rows = list(csv.DictReader(fh))
     for row in rows:
         row["model"] = ""
+        row["calls"] = 0
         row["duration"] = None
         values = []
         if row["session"]:
@@ -94,14 +94,13 @@ def load(csv_path, db):
                 (row["session"],),
             ).fetchone()
             if meta:
-                created, raw = meta
-                row["model"] = model_name(raw)
+                row["model"] = model_name(meta[1])
                 values = fills(db, row["session"])
                 if values:
-                    row["duration"] = max(v[2] for v in values) - created
+                    row["duration"] = max(v[2] for v in values) - meta[0]
         row["calls"] = len(values)
         row["peak"] = max((v[1] for v in values), default=None)
-        row["final"] = values[-1][1] if values else None
+        row["animations"] = int(row.get("animations") or 1)
     return rows
 
 
@@ -113,60 +112,66 @@ def groups(rows):
     return [(name, [r for r in rows if r["test"] == name]) for name in order]
 
 
-def product_cell(row, report_dir):
-    name = row.get("product") or ""
-    if not name:
-        return "-"
-    if os.path.exists(os.path.join(report_dir, name)):
-        return "[%s](%s)" % (name, name)
-    return "%s (missing)" % name
+def write_report(rows):
+    valid = [r for r in rows if r["status"] == "valid" and r["peak"]]
+    models = []
+    for r in valid:
+        if r["model"] and r["model"] not in models:
+            models.append(r["model"])
 
-
-def write_report(rows, report_dir):
     out = []
     out.append("# Token economy")
     out.append("")
-    out.append("Every session pays a fixed context cost before work starts: the system prompt, project instructions, skills index and tool list. The baseline run measures it. Context token cost is the heaviest call of a run: input plus cache read plus cache write, in tokens. Overhead is that number minus the fixed cost, the context the task itself added. Time runs from session start to the last message. The product column links the finished animation, kept in the same folder.")
+    if models:
+        out.append("Model: {}.".format(", ".join(models)))
+        out.append("")
+    out.append(
+        "Each run is one brief in a fresh session with the anikit skill "
+        "installed. The briefs ask for animations drawn from scratch: one small "
+        "GIF in blank context, three animations in one session in agent rounds."
+    )
+    out.append("")
+    out.append(
+        "Colour and kinetic are full jobs: one run each that makes three "
+        "animations from scratch. Their calls, time and context tokens are the "
+        "totals for all three together, not for one animation."
+    )
+    out.append("")
+    out.append(
+        "Context token cost is the largest call of a run, input plus cache read "
+        "plus cache write. The baseline run only replies OK, so its cost is what "
+        "every session pays before the work starts."
+    )
     out.append("")
 
     for name, runs in groups(rows):
         valid = [r for r in runs if r["status"] == "valid" and r["peak"]]
-        base = next((r["peak"] for r in valid if r["run"] == "baseline"), None)
-        models = []
-        for r in valid:
-            if r["model"] and r["model"] not in models:
-                models.append(r["model"])
-        out.append("## " + name)
+        out.append("## " + name.replace("-", " ").capitalize())
         out.append("")
-        if models:
-            out.append("Model: {}. Fixed overhead: **{} tokens**.".format(
-                ", ".join(models), "{:,}".format(base) if base else "-"))
-        elif base:
-            out.append("Fixed overhead: **{:,} tokens**.".format(base))
-        out.append("")
-        extra = os.path.join(HERE, "constraints", name + ".md")
-        if os.path.exists(extra):
-            with open(extra, encoding="utf-8") as fh:
-                out.extend(fh.read().rstrip("\n").split("\n"))
-            out.append("")
         if not valid:
             out.append("No valid runs yet.")
             out.append("")
             continue
-        out.append("| run | context token cost | overhead | time | product |")
-        out.append("|---|---:|---:|---:|---|")
+        per = any(int(r.get("animations") or 1) > 1 for r in valid)
+        head = "| run | brief | calls | time | context tokens |"
+        rule = "|---|---|---:|---:|---:|"
+        if per:
+            head += " per animation |"
+            rule += "---:|"
+        out.append(head)
+        out.append(rule)
         for r in valid:
-            overhead = "-" if base is None else "{:,}".format(r["peak"] - base)
-            out.append("| {} | {:,} | {} | {} | {} |".format(
-                r["run"], r["peak"], overhead, span(r["duration"]),
-                product_cell(r, report_dir)))
-        out.append("")
-        out.append("Overhead is the part the task added on top of the fixed cost.")
+            line = "| {} | {} | {} | {} | {:,} |".format(
+                r["run"], r.get("brief", ""), r["calls"],
+                span(r["duration"]), r["peak"])
+            if per:
+                line += " {:,} |".format(round(r["peak"] / int(r.get("animations") or 1)))
+            out.append(line)
         out.append("")
 
     out.append("## Method")
     out.append("")
-    out.append("The figures are the provider's own counters, read from `session_message.data` in the OpenCode database in read-only mode. The window size is not recorded in the local configuration, so the report prints tokens, not a share. Only valid runs are listed; draft runs and every prompt stay in `test-tools/sessions.csv`.")
+    out.append("The figures are the provider's own counters, read from `session_message.data` in the OpenCode database in read-only mode. The window size is not recorded in the local configuration, so the report prints tokens, not a share. Session ids and run status are in `test-tools/sessions.csv`; the briefs are the files in `test-tools/prompts`.")
     out.append("")
     out.append("Generated by `test-tools/report.py` from `test-tools/sessions.csv`.")
     out.append("")
@@ -182,7 +187,7 @@ def main():
 
     db = connect(os.path.expandvars(os.path.expanduser(args.db)))
     rows = load(args.csv, db)
-    text = write_report(rows, os.path.dirname(os.path.abspath(args.out)))
+    text = write_report(rows)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", newline="\n", encoding="utf-8") as fh:
         fh.write(text)

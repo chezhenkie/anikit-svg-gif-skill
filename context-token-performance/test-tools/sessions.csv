@@ -1,9 +1,10 @@
-test,run,prompt,session,status,product,note
-blank-context,baseline,prompts/blank-context/baseline.txt,ses_e0315d682ffeHTjUgbmOpEVimd,valid,,
-blank-context,task-small-draft,prompts/blank-context/task-small-draft.txt,ses_e0315773cffeLUtJppL7Habazu,draft,,geometry error: the square left the canvas
-blank-context,task-small-clip,prompts/blank-context/task-small-clip.txt,ses_e0312e291ffe9qm1duvjIkb0a7,draft,,geometry error: the square still crossed the right edge
-blank-context,task-small,prompts/blank-context/task-small.txt,ses_e0310e1a6ffe48UjlxL8e095aV,valid,task-small.gif,
-blank-context,task-small-auto,prompts/blank-context/task-small-auto.txt,ses_e030d5e6dffeaO3lUz6bj7l6ib,valid,task-small-auto.gif,no file paths: the skill reads its own files
-blank-context,task-medium,prompts/blank-context/task-medium.txt,ses_e0315773cffd4IBfxdzhv1iA4k,valid,task-medium.gif,
-agent-rounds,color,prompts/agent-rounds/color.txt,ses_e02cf944cffeDPP4c2VFH0Dp5v,draft,,second attempt; brief carried no-ffmpeg/Node
-agent-rounds,kinetic,prompts/agent-rounds/kinetic.txt,ses_e02cf944cffdGnsBrQoofp0ixt,draft,,second attempt; brief carried no-ffmpeg/Node
+test,run,brief,prompt,session,status,animations,note
+blank-context,baseline,reply OK,prompts/blank-context/baseline.txt,ses_dcf0761e7ffewWd47g62EIYvst,valid,1,
+blank-context,small 1,ball drop,prompts/blank-context/small.txt,ses_dcf386d9cffeDwmf7n7e12b4TT,valid,1,two-bounce cap
+blank-context,small 2,ball drop,prompts/blank-context/small.txt,ses_dcf0761e5ffe5FaTcx5qi8J0Kr,valid,1,
+blank-context,medium 1,cradle,prompts/blank-context/medium.txt,ses_dcf386d96ffek9DjIHkZWsJxFl,valid,1,
+blank-context,medium 2,cradle,prompts/blank-context/medium.txt,ses_dcf0761e4ffeItoNFx5SQf6T4x,valid,1,
+agent-rounds,colour 1,three animations,prompts/agent-rounds/color.txt,ses_dcf826a75ffeeUyehoGclG7pZ4,valid,3,includes the frog fix
+agent-rounds,colour 2,three animations,prompts/agent-rounds/color.txt,ses_dcf0761dcffe9lMTBxS7HiZ3v7,valid,3,
+agent-rounds,kinetic 1,three studies,prompts/agent-rounds/kinetic.txt,ses_dcf826a75ffdzbhIJpIy3PFZte,valid,3,includes the pan fix
+agent-rounds,kinetic 2,three studies,prompts/agent-rounds/kinetic.txt,ses_dcf0761daffecjK95Ga6UGyHeQ,valid,3,
