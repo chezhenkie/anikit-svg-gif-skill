@@ -27,7 +27,7 @@ One caveat: both rounds asked each agent for a notes file and a written report, 
 
 ## Corrections
 
-Each round's colour and kinetic runs needed one fix after review, sent as a sentence back into the same session. In run 1 the frog returned to its pad backwards and the pan background moved at the foreground speed; in run 2 the rain fell upwards and the moon moved with the hills.
+A few of the twelve animations needed a correction after review, sent as one sentence back into the session that made them: the frog's return hop in run 1, the pan background's parallax, the rain's direction and speed in run 2, and the moon's motion.
 
 | run | fix | calls | time | context tokens added |
 |---|---|---:|---:|---:|
