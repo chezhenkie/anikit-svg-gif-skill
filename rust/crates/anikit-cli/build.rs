@@ -63,9 +63,13 @@ fn find_rc() -> Option<PathBuf> {
         }
     }
     for root in ["ProgramFiles(x86)", "ProgramFiles"] {
-        let Some(root) = env::var_os(root) else { continue };
+        let Some(root) = env::var_os(root) else {
+            continue;
+        };
         let bin = Path::new(&root).join("Windows Kits").join("10").join("bin");
-        let Ok(entries) = fs::read_dir(&bin) else { continue };
+        let Ok(entries) = fs::read_dir(&bin) else {
+            continue;
+        };
         let mut versions: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
         versions.sort();
         for version in versions.iter().rev() {
