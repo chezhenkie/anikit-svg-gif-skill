@@ -25,14 +25,18 @@ One caveat: both rounds asked each agent for a notes file and a written report, 
 | kinetic 1 | 80 | 31m 26s | 226,436 | 75,479 |
 | kinetic 2 | 70 | 31m 33s | 174,737 | 58,246 |
 
-## Corrections in run 1
+## Corrections
 
-The first colour and kinetic runs each needed one fix after review: the frog returned to its pad backwards, and the pan background moved at the foreground speed. Each fix was a single sentence sent back into the same session.
+Each round's colour and kinetic runs needed one fix after review, sent as a sentence back into the same session. In run 1 the frog returned to its pad backwards and the pan background moved at the foreground speed; in run 2 the rain fell upwards and the moon moved with the hills.
 
 | run | fix | calls | time | context tokens added |
 |---|---|---:|---:|---:|
 | colour 1 | frog return hop mirrored | 31 | 6m 02s | 32,143 |
 | kinetic 1 | background parallax | 21 | 3m 52s | 26,151 |
+| colour 2 | rain direction and speed | 21 | 2m 52s | 19,230 |
+| kinetic 2 | moon held at infinity | 8 | 1m 27s | 10,211 |
+
+The table figures for both rounds are measured before these fixes.
 
 ## What the runs produced
 
