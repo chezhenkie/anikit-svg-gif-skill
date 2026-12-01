@@ -189,6 +189,8 @@ bin/anikit images frames/ -o project/plot.gif --mode sequence --fps 10 --hold 0.
 
 Frames must share one size and are sorted by name, so number them. `--hold` rounds to the frame grid: at `--fps 10`, `--hold 0.1` shows one frame per 100 ms. Use this route for data animations, generated diagrams or any frames the six routes above do not cover.
 
+A brief that asks for physics only belongs here: simulate, write one full-canvas PNG per frame, and let this route encode. Put every contact on a frame time, either by solving the launch speed or by snapping within one frame; use one launch energy; make friction the parameter that brings the body to rest on its launch point, and when no physical rest can close the loop, say that the loop cuts. Deformation follows the material, so a rigid body has none. The same dial works both ways: less animation, more physics, or the reverse, on the same scene.
+
 ## Contract
 
 - Every output is written under a temp name beside the target, verified by reading it back, then renamed. A failure removes the temp file and leaves no partial target.

@@ -33,6 +33,7 @@ Read this section before `--colors`, `--dither`, transparency, brand colors, gra
 - Floyd-Steinberg dithering helps photographic gradients and skin tones. It also makes the GIF larger and grainier on flat regions.
 - Quantization can shift exact brand colors. Verify the rendered output, not the source, when color accuracy matters.
 - Animated opacity and antialiased strokes add blend colours between the palette entries, and median cut can then shift a large flat colour: a 96-colour ring turned brown. Check large areas in the rendered frames before cutting the colour count.
+- Quantisation may move a flat or standard colour, and median cut never decides one. Count the unique colours first; when the count exceeds the palette budget, pre-quantise the art to the palette it ships with, or write APNG, which keeps every value.
 
 ## Frames and determinism
 
