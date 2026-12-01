@@ -26,7 +26,7 @@ fn main() {
         .map(|s| s.success())
         .unwrap_or(false);
     if ok {
-        println!("cargo:rustc-link-arg=/RES:{}", res.display());
+        println!("cargo:rustc-link-arg={}", res.display());
     } else {
         println!("cargo:warning=version resource did not build, the exe gets none");
     }
