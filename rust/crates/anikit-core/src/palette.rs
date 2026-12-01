@@ -104,6 +104,33 @@ impl Palette {
     }
 }
 
+/// The number of distinct RGB colours across a set of frames.
+///
+/// One bit per 24-bit colour, so the count is exact and the memory is fixed at
+/// 2 MiB whatever the frames hold. The palette samples are the only frames a
+/// run has before the palette exists, so this is the count the budget compares.
+pub fn unique_colors(frames: &[Frame]) -> usize {
+    let mut seen = vec![0u64; (1 << 24) / 64];
+    for frame in frames {
+        let (pixels, _) = frame.data().as_chunks::<3>();
+        for px in pixels {
+            let index = ((px[0] as usize) << 16) | ((px[1] as usize) << 8) | px[2] as usize;
+            seen[index >> 6] |= 1 << (index & 63);
+        }
+    }
+    seen.iter().map(|word| word.count_ones() as usize).sum()
+}
+
+/// The one-line budget warning, when the samples hold more colours than the
+/// palette keeps. The run still writes the file; the line names both fixes.
+pub fn palette_warning(distinct: usize, budget: usize) -> Option<String> {
+    (distinct > budget).then(|| {
+        format!(
+            "WARN palette samples hold {distinct} colours, the palette keeps {budget}; pre-quantise the art, or write .png for truecolor"
+        )
+    })
+}
+
 impl std::fmt::Debug for Palette {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Palette {} colours", self.colors.len())
@@ -252,5 +279,27 @@ mod tests {
     #[test]
     fn empty_input_is_rejected() {
         assert!(Palette::from_frames(&[], 16).is_err());
+    }
+
+    #[test]
+    fn unique_colours_count_each_rgb_triple_once() {
+        let a = frame_of(&[[1, 2, 3], [4, 5, 6]], 4);
+        let b = frame_of(&[[4, 5, 6], [7, 8, 9]], 2);
+        assert_eq!(unique_colors(&[a, b]), 3);
+        assert_eq!(unique_colors(&[]), 0);
+        let flat = frame_of(&[[9, 9, 9]], 100);
+        assert_eq!(unique_colors(&[flat]), 1);
+    }
+
+    #[test]
+    fn the_budget_warning_names_the_count_and_both_fixes() {
+        let note = palette_warning(300, 255).expect("over budget");
+        assert!(note.starts_with("WARN "), "{note}");
+        assert!(note.contains("300 colours"), "{note}");
+        assert!(note.contains("keeps 255"), "{note}");
+        assert!(note.contains("pre-quantise"), "{note}");
+        assert!(note.contains(".png for truecolor"), "{note}");
+        assert!(palette_warning(255, 255).is_none());
+        assert!(palette_warning(8, 255).is_none());
     }
 }

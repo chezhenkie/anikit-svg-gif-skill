@@ -14,6 +14,8 @@ There is no default extension: the command line defaults are `.gif`, but an outp
 
 The choice is made before the palette pass. GIF builds the palette from up to twelve samples; APNG and SVG never build one, so they also never dither. `--colors` and `--dither` are accepted on every frame route and have no effect on APNG or SVG.
 
+The samples are counted before the palette is built: the exact number of distinct RGB triples across them, not the number of palette bins. When that count exceeds `--colors`, the run still writes the file and prints one line on stderr naming the count and the budget, then the two fixes: pre-quantise the art to the palette it ships with, or write APNG, which keeps every value. A run under budget prints nothing.
+
 The extract route is not governed by this part: it writes numbered PNG frames and a manifest to a folder, and the folder is not an animation. Part 13 fixes that output.
 
 The summary line is `<name>  N frames, X.XX s, W x H` for GIF and APNG. For SVG it is `<name>  N samples, X.XX s, W x H`, because the file holds sampled keyframes, not captured frames. An SVG export captures nothing, so `--preview` is refused for it.
@@ -70,6 +72,7 @@ Each one prints one `FAIL` line, exits 1 and leaves no output and no temp file.
 
 - `anikit-core/tests/apng.rs` decodes a written animation with the png crate, checks the control count and play count, and proves that a flipped byte in image data fails the readback.
 - `anikit-core/src/stream.rs` covers the APNG merge, delays, an empty stream, a dropped temp file and the refusal of `.svg`.
+- `anikit-core/src/palette.rs` counts distinct colours across frames and builds the budget line; `anikit-cli/tests/images_fixture.rs` runs a 256-colour image at `--colors 8` and asserts the warning names the count and both fixes.
 - `anikit-cli` covers the text route to `.png`, the vector route to `.apng`, and an unknown extension that fails before writing.
 - `anikit-cli/tests/tween_fixture.rs` exports the fixture scene to `.svg`, checks the keyframes and the absence of script, feeds the exported file back through the vector route, and asserts that the box moves across the captured frames.
 

@@ -10,7 +10,7 @@ Bodies act; they are not simulated. A body may anticipate, hang for a beat, hurr
 
 Read this section before setting or changing fps, delay, hold, transition, duration, frame count or loop mode, and before compressing a move to 12 fps.
 
-1. Give every move a frame count as well as a duration. At 25 fps a frame is 40 ms; at 12 fps the delay runs 80, 90, 80 in each 250 ms, so a 40 ms band is under one frame.
+1. Give every move a frame count as well as a duration. At 25 fps a frame is 40 ms; at 12 fps the delay runs 80, 90, 80 in each 250 ms, so a 40 ms band is under one frame. The last sample sits one frame before the duration and holds to it, so a pose keyed at exactly the duration is never drawn: repeat the end pose's key one frame earlier, so the last sample already sits on it.
 2. Spacing is timing: in a rest-to-rest move the first and last gap between frames is at most 30 percent of the largest gap. A 100 px move over 10 frames has a middle gap near 20 px and end gaps of 1 to 3 px. Apply the test once to the whole move, not to each bounce or settle. A move that starts or ends at speed, such as an exit or a camera pan, is not bound at that end; judge it at the seam instead.
 
 ## Contact and weight
@@ -104,7 +104,7 @@ Run this checklist before reporting, alongside the format validation checklist i
 - Every move has a frame count, and the ends of a rest-to-rest move are slower than the middle.
 - Every contact exists as a held frame on a frame time, at least max(40 ms, one frame); it is not a rest.
 - No two flight frames are identical: an apex turns, never pauses, and flight never holds; only a contact frame holds.
-- Every contact face is flat along the contact normal, and a bounce restores it between contacts.
+- `contact-face.png` was opened, and every contact face is flat along the normal it meets; a bounce restores it between contacts.
 - Bounce heights decay, and the last bounce is small enough to read as a stop.
 - A stop that leaves the physics early is allowed when it reads as chosen and every beat is paid; a stop before the last bounce is still a defect.
 - Overshoot stays within 6 px of travel, measured at the furthest point; today keep the travel small.

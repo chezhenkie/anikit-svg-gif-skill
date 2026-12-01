@@ -158,3 +158,75 @@ fn an_empty_folder_reports_no_images() {
     assert!(!dir.join("out.gif").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A one-frame PNG of 16 by 16 distinct RGB triples: 256 colours against a
+/// budget of 8. The run must still write the file and print the count with
+/// both fixes on stderr.
+#[test]
+fn a_palette_budget_overrun_prints_the_count_and_both_fixes() {
+    use anikit_core::{Dither, Frame, FrameSink, OutputFormat, StreamOptions, stream_output};
+
+    let dir = scratch("images-palette-warning");
+    let input = dir.join("input");
+    std::fs::create_dir_all(&input).unwrap();
+    let mut frame = Frame::new(16, 16).unwrap();
+    for y in 0..16u32 {
+        for x in 0..16u32 {
+            frame.set_pixel(x, y, [(x * 16) as u8, (y * 16) as u8, 8]);
+        }
+    }
+    let options = StreamOptions {
+        format: OutputFormat::Apng,
+        width: 16,
+        height: 16,
+        loop_count: 0,
+        colors: 255,
+        dither: Dither::None,
+        total_ms: 200,
+    };
+    let png = input.join("frame-1.png");
+    let mut stream = stream_output(&png, &[], options).unwrap();
+    stream.push(0, 0, &frame).unwrap();
+    stream.finish().unwrap();
+
+    let out = dir.join("out.gif");
+    let output = run(&[
+        "images",
+        input.to_str().unwrap(),
+        "-o",
+        out.to_str().unwrap(),
+        "--mode",
+        "sequence",
+        "--fps",
+        "10",
+        "--hold",
+        "0.2",
+        "--width",
+        "16",
+        "--height",
+        "16",
+        "--colors",
+        "8",
+    ]);
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(out.is_file(), "the run writes the file anyway");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let line = stderr
+        .lines()
+        .find(|line| line.starts_with("WARN palette samples hold "))
+        .unwrap_or_else(|| panic!("no budget warning, stderr: {stderr}"));
+    assert!(line.contains("the palette keeps 8"), "{line}");
+    assert!(line.contains("pre-quantise"), "{line}");
+    assert!(line.contains(".png for truecolor"), "{line}");
+    let count: usize = line["WARN palette samples hold ".len()..]
+        .split(' ')
+        .next()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or_else(|| panic!("no count in {line}"));
+    assert!(count > 8, "the count must exceed the budget, got {count}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

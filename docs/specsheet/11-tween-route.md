@@ -74,6 +74,10 @@ Two tracks may target one element when their kinds differ. Two tracks of one kin
 A key is an object with `t` in milliseconds (non-negative integer), optional `easing`, optional `motion`, optional `tangent`, and the value fields of its kind.
 
 - `svg.transform`: `translate` as `[x, y]` in pixels, `rotate` in degrees, `scale` as a number or `[x, y]`, `skew` in degrees. A component missing from a key keeps the value of the previous key; the first key starts from `translate [0, 0]`, `rotate 0`, `scale 1`, `skew 0`. A key may carry none of them and inherit all.
+
+  A key's matrix composes in the order translate, rotate, skew, scale, so the scale applies first to the element's own coordinates and the translate applies last in the parent's axes. The angles are absolute, not increments: a track from 0 to 720 degrees turns twice, and a key that repeats `rotate` holds it rather than adding to it.
+
+  The keyed matrix multiplies the element's authored `transform`, so the two compose rather than replace: an authored `translate(50, 0)` under a track `translate [60, 0]` lands at 110, while a track rotation turns the authored offset about the user-space origin instead of adding an angle. Draw a rotated or scaled target around (0, 0) and carry its position in the track's translate, or in a static parent group.
 - `svg.opacity`: `value`, 0 to 1.
 - `svg.fill`, `svg.stroke`: `value`, a colour.
 - `svg.stroke-width`: `value`, 0 or more.
@@ -145,6 +149,7 @@ The duration is the largest key time over base tracks, binding tracks and weight
 The route follows part 03 like the other three.
 
 - `count = max(2, ceil(duration_s * fps))`, doubled when `loop` is `pingpong`, then `FramePlan::uniform(count, fps)` gives the 10 ms grid and the presentation times. The last frame starts on the last grid point before the duration and holds to it. A plan above 100000 frames fails before a browser starts. The vector route rounds the count.
+- No sample sits at the duration, so a key at exactly the duration is never drawn; the last sample is one frame before it. For an end pose, repeat the pose's key one frame before the duration, so the last sample already sits on it; otherwise the last segment is cut one frame short. Under cycle the last sample is therefore one frame of motion before the first, and the seam continues instead of repeating. On export the last sample is repeated at 100 percent, as 12.3 says, so the file holds that pose for the same interval.
 - The palette pass captures up to 12 frames spread across the plan for GIF only; APNG renders each frame once. The stream then starts.
 - Each frame samples every property into one reused buffer at the frame's presentation time, which the plan maps through loop mode and rate. The result is written into the page, captured as a PNG, matted onto `bg` and pushed at that same presentation time.
 - `--colors`, `--dither` and `--loop` behave as on the other routes for GIF; `--colors` and `--dither` have no effect on APNG, and `--loop` sets the APNG play count. `--preview` writes the first captured frame and is refused for an SVG export (part 12).

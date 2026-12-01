@@ -172,6 +172,27 @@ mod tests {
         assert_eq!(plan.presentation_us(11), Some(920_000));
     }
 
+    /// No sample sits at the duration: the last one starts on the grid before
+    /// it and holds to it. A key at exactly the duration is never sampled.
+    #[test]
+    fn the_last_sample_starts_before_the_duration_and_holds_to_it() {
+        for fps in [12.0, 15.0, 25.0] {
+            let plan = FramePlan::uniform(37, fps).unwrap();
+            let last = plan.len() - 1;
+            let start_ms = plan.presentation_us(last).unwrap() / 1000;
+            assert!(
+                start_ms < plan.total_ms() as u64,
+                "{fps} fps: sample at {start_ms} ms of {} ms",
+                plan.total_ms()
+            );
+            assert_eq!(
+                start_ms as u32 + plan.delays()[last],
+                plan.total_ms(),
+                "{fps} fps: the last sample holds to the duration"
+            );
+        }
+    }
+
     #[test]
     fn frame_rate_limits_are_enforced() {
         assert!(FramePlan::uniform(2, 0.0).is_err());
