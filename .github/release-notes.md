@@ -6,6 +6,8 @@ One binary with six routes: ascii, images, vector and tween render animation, ex
 
 Each platform has a skill bundle, `anikit-skill-<version>-<platform>.zip`, holding `SKILL.md`, `INSTALL.md`, the references and the binary. The same platforms also list the bare binary for the clone route.
 
+The macOS bundle is not in this release; its runner never came up, and the next cut carries it.
+
 ## Install
 
 Download the bundle and extract the `anikit` folder into the skills directory for your agent: `~/.config/opencode/skills` for OpenCode, `~/.agents/skills` for Codex, `~/.pi/agent/skills` for Pi, `~/.omp/agent/skills` for OMP. Restart the agent if the skill does not appear.
