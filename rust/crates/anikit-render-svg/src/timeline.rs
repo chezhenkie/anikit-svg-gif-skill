@@ -162,18 +162,30 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
         None
     };
     let mut first: Option<Frame> = kept.clone();
+    // A sample that repeats the previous one is a hold in the plan: the page
+    // state is the same, so it costs no screenshot and no stored frame, and
+    // the frame before it keeps the delay. The plan is the only motion here,
+    // so equal values mean an equal picture; a raster stage is not consulted.
+    let mut previous = vec![Value::Number(0.0); scene.plan.len()];
+    let mut sampled = false;
     for index in 0..plan.len() {
+        let pts = plan
+            .presentation_us(index)
+            .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
+        scene.plan.sample_into(pts, &mut values);
+        if sampled && previous == values {
+            continue;
+        }
+        previous.copy_from_slice(&values);
+        sampled = true;
         let captured = if index == 0 { kept.take() } else { None };
         let frame = match captured {
             Some(frame) => frame,
-            None => capture_frame(&mut page, &scene, &plan, index, &mut values)?,
+            None => shoot(&mut page, &scene, &values)?,
         };
         if first.is_none() {
             first = Some(frame.clone());
         }
-        let pts = plan
-            .presentation_us(index)
-            .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
         stream.push(index as u32, pts, &frame)?;
     }
     drop(page);
@@ -207,6 +219,11 @@ fn capture_frame(
         .presentation_us(index)
         .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
     scene.plan.sample_into(pts, values);
+    shoot(page, scene, values)
+}
+
+/// Write one sampled state into the page and capture it.
+fn shoot(page: &mut Page, scene: &Scene, values: &[Value]) -> Result<Frame> {
     page.evaluate(&frame_script(&scene.targets, values), false)?;
     page.shoot()
 }

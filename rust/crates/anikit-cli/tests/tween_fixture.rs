@@ -160,6 +160,61 @@ fn tween_fixture_matches_the_recorded_structure() {
 }
 
 #[test]
+fn a_held_segment_is_stored_as_one_frame() {
+    let _browser = BROWSER.lock().unwrap_or_else(|poison| poison.into_inner());
+    if browser_support::browser().is_none() {
+        return;
+    }
+    // Keys at 400 and 1000 carry the same pose, so samples 5 to 9 repeat
+    // sample 4. The route must store one frame for the run and let it keep
+    // the delay, without asking the browser for the repeated states.
+    let dir = scratch("tween-hold");
+    std::fs::write(
+        dir.join("art.svg"),
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><rect width="80" height="60" fill="#ffffff"/><rect id="box" x="20" y="20" width="20" height="20" fill="#c82020"/></svg>"##,
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("scene.json"),
+        r##"{
+  "version": 1,
+  "canvas": {"w": 80, "h": 60, "bg": "#ffffff", "fps": 10},
+  "tracks": [
+    {"id": "box-move", "kind": "svg.transform", "src": "art.svg#box",
+     "keys": [
+       {"t": 0, "translate": [0, 0]},
+       {"t": 400, "translate": [40, 0]},
+       {"t": 1000, "translate": [40, 0]}
+     ]}
+  ]
+}"##,
+    )
+    .unwrap();
+    let out = dir.join("hold.gif");
+    let output = run(&[
+        "tween",
+        dir.join("scene.json").to_str().unwrap(),
+        "-o",
+        out.to_str().unwrap(),
+    ]);
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("5 frames, 1.00 s"), "stdout: {stdout}");
+
+    let info = inspect_file(&out).unwrap();
+    assert_eq!(info.frames, 5);
+    assert_eq!(info.total_ms, 1000);
+    let captured = decoded(&out);
+    let delays: Vec<u32> = captured.iter().map(|(_, delay)| *delay).collect();
+    assert_eq!(delays, vec![100, 100, 100, 100, 600], "delays");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn stroke_and_stroke_width_are_drawn() {
     let _browser = BROWSER.lock().unwrap_or_else(|poison| poison.into_inner());
     if browser_support::browser().is_none() {

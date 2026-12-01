@@ -195,7 +195,7 @@ A brief that asks for physics only belongs here: simulate, write one full-canvas
 
 - Every output is written under a temp name beside the target, verified by reading it back, then renamed. A failure removes the temp file and leaves no partial target.
 - GIF uses one palette for every frame, so colors cannot flicker. APNG stores truecolor frames and builds no palette.
-- Identical consecutive frames are merged into one frame with a longer delay; the printed frame count is the stored count. Animated vector geometry rasterizes with subpixel differences, so a planned hold can split into several stored frames at a phase boundary; the plan is still correct and the count moves by a frame.
+- Identical consecutive frames are merged into one frame with a longer delay; the printed frame count is the stored count. The tween route compares its sampled values, so a repeated pose is captured once and stored once. On the vector route, animated geometry rasterizes with subpixel differences, so a planned hold can split into several stored frames at a phase boundary; the plan is still correct and the count moves by a frame.
 - Delays sit on the 10 ms grid and are at least 20 ms.
 - After the first frame, each GIF frame carries only the rectangle that changed. APNG writes full frames.
 - An SVG export writes one CSS keyframe rule per property into the drawing and is read back byte for byte before the rename.
