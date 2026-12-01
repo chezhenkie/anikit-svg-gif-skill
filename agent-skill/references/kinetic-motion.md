@@ -61,7 +61,7 @@ The route refuses ballistic motion on a transform, so a fall is keyed there. A f
 
 A slide is constant deceleration at mu 0.5 and g 1400: 100 px needs 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. Round T to a whole frame: 535 ms at 12 fps becomes 580 ms, and the last sample can sit a fraction short of the distance.
 
-Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers, never 1.0, which reads flat. A repeating layer wraps one whole tile per loop, or the seam shows.
+Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers and less for distant mountains, never 1.0, which reads flat. The sky and everything in it - celestial bodies such as the sun, moon, planets and stars - sits at infinity: no pan offset, and movement only if the camera turns. A repeating layer wraps one whole tile per loop, or the seam shows.
 
 ## Not implemented yet
 

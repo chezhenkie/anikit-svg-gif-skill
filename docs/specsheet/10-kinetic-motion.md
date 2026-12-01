@@ -102,7 +102,7 @@ The rows are starting values, not laws. The outcome decides, and a value cut to 
 
 At mu 0.5 and gravity 1400 a slide of 100 px is 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. A slide duration is rounded to a whole frame, so 535 ms at 12 fps becomes 580 ms and the last sample can sit a fraction short of the distance. The drop row carries no squash, because the field is refused, and the route refuses ballistic motion on a transform, so a falling element is keyed there. A fall time of sqrt(2h/g) often lands between frames: 100 px at g 1400 is 378 ms, so choose g or the travel to put the contact on a frame.
 
-Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers, never 1.0, which reads flat. A repeating layer wraps one whole tile per loop, or the seam shows.
+Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0.6 of the foreground travel for background layers and less for distant mountains, never 1.0, which reads flat. The sky and everything in it - celestial bodies such as the sun, moon, planets and stars - sits at infinity: no pan offset, and movement only if the camera turns. A repeating layer wraps one whole tile per loop, or the seam shows.
 
 ## 10.8 Failure modes and tests
 
