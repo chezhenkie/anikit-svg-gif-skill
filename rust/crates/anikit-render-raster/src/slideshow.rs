@@ -38,6 +38,8 @@ pub struct Options {
     pub colors: usize,
     pub dither: Dither,
     pub loop_count: u16,
+    /// The plan frame `write_slideshow` returns for a preview.
+    pub preview_frame: usize,
 }
 
 /// What the route wrote, plus the first frame for an optional preview.
@@ -71,6 +73,12 @@ pub fn write_slideshow(folder: &Path, out: &Path, options: &Options) -> Result<R
     let count = still_count * per_image as u64;
     check_frames(count)?;
     let count = count as usize;
+    if options.preview_frame >= count {
+        return Err(Error::invalid(format!(
+            "--preview-frame {} is outside the {count}-frame plan",
+            options.preview_frame
+        )));
+    }
     let plan = FramePlan::uniform(count, fps)?;
 
     // The palette pass is GIF only; APNG stores truecolor frames (part 12).
@@ -114,11 +122,11 @@ pub fn write_slideshow(folder: &Path, out: &Path, options: &Options) -> Result<R
         &slides,
         &first,
         &mut |index, frame, push| {
+            if index == options.preview_frame {
+                first_out = Some(frame.clone());
+            }
             if !push {
                 return Ok(());
-            }
-            if first_out.is_none() {
-                first_out = Some(frame.clone());
             }
             let pts = plan
                 .presentation_us(index)
@@ -322,6 +330,12 @@ pub fn write_timed(
         .iter()
         .map(|delay| (*delay).max(MIN_DELAY_MS))
         .collect();
+    if options.preview_frame as u64 >= count {
+        return Err(Error::invalid(format!(
+            "--preview-frame {} is outside the {count}-frame plan",
+            options.preview_frame
+        )));
+    }
     let total_ms = raised.iter().try_fold(0u32, |sum, delay| {
         sum.checked_add(*delay)
             .ok_or_else(|| Error::invalid("the delays add up past the 32-bit range"))
@@ -363,7 +377,7 @@ pub fn write_timed(
     let mut pts_ms = 0u64;
     for (seen, still) in Stills::new(&files, options.bg).enumerate() {
         let frame = fit_still(&still?, size, options)?;
-        if first_out.is_none() {
+        if seen == options.preview_frame {
             first_out = Some(frame.clone());
         }
         stream.push(seen as u32, pts_ms * 1000, &frame)?;
@@ -496,6 +510,7 @@ mod tests {
             colors: 255,
             dither: Dither::None,
             loop_count: 0,
+            preview_frame: 0,
         }
     }
 

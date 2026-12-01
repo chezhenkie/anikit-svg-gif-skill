@@ -27,6 +27,7 @@ fn options() -> Options {
         colors: 255,
         dither: Dither::None,
         loop_count: 0,
+        preview_frame: 0,
     }
 }
 

@@ -1207,6 +1207,7 @@ mod tests {
                 dither: anikit_core::Dither::None,
                 loop_count: 0,
                 browser: None,
+                preview_frame: 0,
             },
         )
         .unwrap();
@@ -1274,6 +1275,7 @@ mod tests {
                 dither: anikit_core::Dither::None,
                 loop_count: 0,
                 browser: None,
+                preview_frame: 0,
             },
         )
         .unwrap();
@@ -1353,6 +1355,7 @@ mod tests {
                 dither: anikit_core::Dither::None,
                 loop_count: 0,
                 browser: None,
+                preview_frame: 0,
             },
         )
         .unwrap();

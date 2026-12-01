@@ -44,7 +44,7 @@ A failed run prints one `FAIL ...` line on stderr and exits 1. Do not retry with
 1. Choose the route from the table. Read the matching section below, then read both references before choosing a format or motion: [references/animated-gif-considerations.md](references/animated-gif-considerations.md) before palette, dither, loop, output format or scale, and [references/kinetic-motion.md](references/kinetic-motion.md) before fps, delay, easing or a preset.
 2. Run the binary with an explicit output path inside the project being worked on. Do not write to a system temp directory or the Desktop.
 3. Keep the printed summary: frame count, duration, pixel size. A printed path is a verified file.
-4. For visual work, check the key frames before polishing the timing: the contact, the seam, and any turnaround or landing the scene depends on. `--preview` shows the first frame only, so extract the GIF when the risk is in the motion.
+4. For visual work, check the key frames before polishing the timing: the contact, the seam, and any turnaround or landing the scene depends on. `--preview --preview-frame N` shows any one plan frame; extract the GIF when the risk is between frames.
 5. Report the absolute path plus settings that matter: fps, size, duration, mode.
 6. Run the motion checklist in `references/kinetic-motion.md` and the validation checklist in `references/animated-gif-considerations.md` before reporting. A move with no held contact, a bounce that does not decay, or a spring still moving at the loop point is a defect, not a preference.
 
@@ -175,7 +175,7 @@ bin/anikit images project/frames -o project/rebuilt.gif --timing project/frames/
 - `--colors` 2 to 255 and `--dither none|floyd` apply to GIF only; APNG and SVG are truecolor and ignore both.
 - `--dither none` is correct for flat art and text; `floyd` helps gradients and photos.
 - `--loop 0` loops forever; any other value repeats that many times. On APNG it is the play count; an SVG export ignores it.
-- `--preview PATH` writes a PNG still of the first frame. It is refused when the output is `.svg`.
+- `--preview PATH` writes a PNG still; `--preview-frame N` picks the plan frame (default 0), so a contact or a landing can be checked without extracting. Both are refused when the output is `.svg`.
 - `--timing PATH` on the images route rebuilds the delays of an `extract` manifest and refuses `--fps`, `--hold`, `--transition` and `--zoom`.
 - Output is deterministic for the same input, settings and binary.
 

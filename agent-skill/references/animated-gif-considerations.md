@@ -41,7 +41,7 @@ Read this section before expecting byte-identical reruns, atomic write and readb
 
 - Render every frame the same way, with the same font, viewport and background. Two runs over the same input must produce identical files.
 - Write to a temp file, read it back, verify frame count, duration sum and pixel size, then rename. A printed path should always point to a complete file.
-- Save a still preview of one frame. Palette problems and layout errors are visible without playing the animation.
+- Save a still preview of one frame; pick the frame that carries the check, not always the first. Palette problems and layout errors are visible without playing the animation.
 
 ## ASCII
 

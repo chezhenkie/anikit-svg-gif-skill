@@ -230,3 +230,104 @@ fn a_palette_budget_overrun_prints_the_count_and_both_fixes() {
     assert!(count > 8, "the count must exceed the budget, got {count}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A still PNG the images route can read, written as a one-frame APNG.
+fn solid_png(path: &Path, rgb: [u8; 3]) {
+    use anikit_core::{Dither, Frame, FrameSink, OutputFormat, StreamOptions, stream_output};
+
+    let mut frame = Frame::new(8, 8).unwrap();
+    frame.fill(rgb);
+    let options = StreamOptions {
+        format: OutputFormat::Apng,
+        width: 8,
+        height: 8,
+        loop_count: 0,
+        colors: 255,
+        dither: Dither::None,
+        total_ms: 100,
+    };
+    let mut stream = stream_output(path, &[], options).unwrap();
+    stream.push(0, 0, &frame).unwrap();
+    stream.finish().unwrap();
+}
+
+/// Three one-frame stills at one frame each: plan frame 0 is red and frame 2
+/// is blue. The preview must follow the index, refuse one past the plan and
+/// refuse an index that has no preview path.
+#[test]
+fn a_preview_frame_selects_the_plan_frame() {
+    let dir = scratch("images-preview-frame");
+    let input = dir.join("input");
+    std::fs::create_dir_all(&input).unwrap();
+    solid_png(&input.join("1.png"), [255, 0, 0]);
+    solid_png(&input.join("2.png"), [0, 255, 0]);
+    solid_png(&input.join("3.png"), [0, 0, 255]);
+
+    let preview = |frame: &str, out: &Path, still: &Path| {
+        run(&[
+            "images",
+            input.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--mode",
+            "sequence",
+            "--fps",
+            "10",
+            "--hold",
+            "0.1",
+            "--width",
+            "8",
+            "--height",
+            "8",
+            "--preview",
+            still.to_str().unwrap(),
+            "--preview-frame",
+            frame,
+        ])
+    };
+
+    let first = dir.join("first.png");
+    let third = dir.join("third.png");
+    let output = preview("0", &dir.join("a.gif"), &first);
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let output = preview("2", &dir.join("b.gif"), &third);
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_ne!(
+        std::fs::read(&first).unwrap(),
+        std::fs::read(&third).unwrap(),
+        "the preview must follow --preview-frame"
+    );
+
+    let missing = dir.join("missing.png");
+    let output = preview("3", &dir.join("c.gif"), &missing);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("outside the 3-frame plan"),
+        "stderr: {stderr}"
+    );
+    assert!(!missing.exists() && !dir.join("c.gif").exists());
+
+    let output = run(&[
+        "images",
+        input.to_str().unwrap(),
+        "-o",
+        dir.join("d.gif").to_str().unwrap(),
+        "--preview-frame",
+        "1",
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("needs --preview"), "stderr: {stderr}");
+    assert!(!dir.join("d.gif").exists());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

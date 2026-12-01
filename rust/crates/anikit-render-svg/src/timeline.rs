@@ -34,6 +34,8 @@ pub struct TweenOptions {
     pub dither: Dither,
     pub loop_count: u16,
     pub browser: Option<PathBuf>,
+    /// The plan frame returned for a preview.
+    pub preview_frame: usize,
 }
 
 /// What the tween route wrote. An SVG export has no captured first frame.
@@ -67,6 +69,13 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
         count
     };
     let plan = FramePlan::uniform(count, scene.fps as f64)?;
+    if options.preview_frame >= plan.len() {
+        return Err(Error::invalid(format!(
+            "--preview-frame {} is outside the {}-frame plan",
+            options.preview_frame,
+            plan.len()
+        )));
+    }
     let svg = std::fs::read_to_string(&scene.drawing).map_err(|error| {
         Error::io(format!(
             "cannot read drawing {}: {error}",
@@ -161,7 +170,7 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
     } else {
         None
     };
-    let mut first: Option<Frame> = kept.clone();
+    let mut first: Option<Frame> = None;
     // A sample that repeats the previous one is a hold in the plan: the page
     // state is the same, so it costs no screenshot and no stored frame, and
     // the frame before it keeps the delay. The plan is the only motion here,
@@ -173,20 +182,26 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
             .presentation_us(index)
             .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
         scene.plan.sample_into(pts, &mut values);
-        if sampled && previous == values {
+        let hold = sampled && previous == values;
+        if !hold {
+            previous.copy_from_slice(&values);
+            sampled = true;
+        }
+        let wanted = index == options.preview_frame;
+        if hold && !wanted {
             continue;
         }
-        previous.copy_from_slice(&values);
-        sampled = true;
         let captured = if index == 0 { kept.take() } else { None };
         let frame = match captured {
             Some(frame) => frame,
             None => shoot(&mut page, &scene, &values)?,
         };
-        if first.is_none() {
+        if wanted {
             first = Some(frame.clone());
         }
-        stream.push(index as u32, pts, &frame)?;
+        if !hold {
+            stream.push(index as u32, pts, &frame)?;
+        }
     }
     drop(page);
     let summary = stream.finish()?;
