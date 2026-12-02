@@ -38,6 +38,8 @@ Either mode can be dialled during review: "less animation, more physics" or the 
 
 ## The balance
 
-The run-3 authored clips are the benchmark and the blend: physics and feel in one read. The four shown after the restore, 02, 05, 06 and 07, scored A+ on the physics, the feel and the balance; the owner called them a perfect base to exaggerate the animation or change the physical properties for another round.
+The benchmark is the five run-3 clips: 01 roll down ramp, 02 wall to ground, 05 ramp up and down, 06 curve launch and 07 zigzag walls. 03 soft drop and 04 heavy vs light are excluded, and the run-4 grid shows the same five in physics, middle and feel. Physics and feel in one read is the gate.
 
-Performed is not more animation for its own sake, and simulated is not a physics engine; both keep the same scene and the same read, and the difference is the touches. A new feature is added only if it holds that balance; a shift to either side is a regression until the cause is named. A debrief is evidence, never law.
+The four shown after the restore, 02, 05, 06 and 07, scored A+ on the physics, the feel and the balance; the owner called them a perfect base to exaggerate the animation or change the physical properties for another round.
+
+Performed is not more animation for its own sake, and simulated is not a physics engine; both keep the same scene and the same read, and the difference is the touches. A new feature is added only if it holds that balance; a shift to either side is a regression until the cause is named. A debrief is evidence, never law. The owner's eye is in the loop at each scene decision; the reproduction round ran five naked sessions without it and failed on the read.

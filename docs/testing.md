@@ -8,13 +8,23 @@ A test brief is the job, the output path and one stop condition. It carries no t
 
 The test is frozen while it runs. No follow-up prompt, no edit to its inputs, the skill or the files it reads, and no kill unless ordered. Record contamination; never repair a run in place.
 
-A debrief is evidence, not law. Weigh every finding against the run-3 benchmark and the repo principles before any change; a finding that only explains one scene does not become a rule. The owner's eye decides, and a sheet supports the look without overruling it.
+A debrief is evidence, not law. Weigh every finding against the run-3 benchmark and the repo principles before any change; a finding that only explains one scene does not become a rule. The owner's eye decides at each scene decision, not only at the end, and a sheet supports the look without overruling it.
+
+## The gate
+
+A run passes only on the clips in [motion-modes.md](motion-modes.md): the five run-3 clips and the run-4 trio grid. Play the whole clip before calling it finished: first frame, last frame, the seam and the loop count. A frame count, a passing test or a contact sheet does not stand in for the look, and a loop that plays twice and stops when the target loops is a failure.
+
+A miss is fixed in the scene, not in the manual. No rule, field, example or reference is added to cover a miss until the clip reproduces the benchmark.
 
 ## After the run
 
 Read the run's numbers before the follow-up. The debrief question is mandatory after every new capability. A correction is a new run in the same session, measured from its current peak. A finished result is never edited to improve it.
 
 Every run reports its cost: calls, context tokens and wall time, against the previous run of the same job. A run that costs more is a regression until the cause is named. Cost is part of the test, not a separate performance round.
+
+## Two test sizes
+
+A heavy test starts from scratch: drawing, stage, scene and motion. A light test starts from a supplied drawing, background or timing. They measure different work, so their costs are not comparable: the heavy test measures invention, and the light test is the everyday loop for a change to motion.
 
 ## Debrief format
 
