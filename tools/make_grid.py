@@ -96,8 +96,8 @@ for label, paths in ROWS:
     clips.append(row)
 
 os.makedirs(os.path.join(OUT, "frames"), exist_ok=True)
-font = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 28)
-small = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 26)
+font = load_font(28)
+small = load_font(26)
 
 headings = ["pure simulation", "middle", "extra feel"]
 frames_out = []
