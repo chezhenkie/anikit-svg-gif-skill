@@ -29,6 +29,10 @@ jobs:
             target: aarch64-pc-windows-msvc
             asset: anikit-windows-arm.exe
             binary: rust/target/aarch64-pc-windows-msvc/release/anikit.exe
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: anikit-macos-arm
+            binary: rust/target/aarch64-apple-darwin/release/anikit
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5

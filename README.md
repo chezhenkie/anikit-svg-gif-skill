@@ -82,7 +82,7 @@ The loose binaries on the release page are the manual route. A binary is only th
 
 ```sh
 git clone https://github.com/chezhenkie/anikit-svg-gif-skill.git
-gh release download v0.8.6 --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
+gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
 chmod +x agent-skill/bin/anikit
 ```
 
@@ -135,8 +135,6 @@ agent-skill/bin/anikit images project/frames -o project/rebuilt.apng --timing pr
 ```
 
 Each run prints `<name>  N frames, X.XX s, W x H` after writing and verifying the file; an SVG export prints `N samples`, an import prints `N tracks`, and a failure prints one `FAIL` line on stderr, exits 1 and leaves no partial output. `anikit --help` lists every option.
-
-`--preview PATH --preview-frame N` writes one still of any plan frame, so a contact, a landing or the seam can be checked without extracting the animation.
 
 `extract` writes `frame-0001.png` and so on plus a `manifest.json` holding the source size, loop count and per-frame delays. The image route with `--timing` holds each frame for its recorded delay, with no fps grid and no transition; an absent `--width`, `--height` or `--loop` takes the value from the manifest. A folder must be new, and the whole folder is verified and renamed into place.
 
@@ -191,7 +189,7 @@ The timeline and the routes stop short of several effects. A scene that names a 
 - `friction`, `squash` and `stretch` on a ballistic key: refused. Contact squash and stretch are drawn into the art or baked, and a slide uses constant deceleration instead of friction.
 - `smear`: no field. Draw the copies or bake the smear into a frame.
 - `gain`: no field. A copied track carries the source value and clamps at the source end.
-- An overshoot cap for scale and rotation: not implemented. A translate and a pixel number stop 6 px past their end key, but a scale or a rotation needs the element's radius from the pivot to know its reach, so it stays uncapped.
+- A 6 px overshoot cap: not implemented. Overshoot is measured from the evaluated curve; keep travel small until the cap exists.
 - Path morphs, raster keys, ASCII grids and spatial masks: refused on the tween route. ASCII art goes through the ascii route as text frames, not as a timeline property.
 - Particles, per-vertex meshes and simulation: not implemented. Draw poses or render frames; a mesh export is baked and does not round trip through import.
 
