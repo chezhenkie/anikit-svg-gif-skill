@@ -4,6 +4,66 @@ Status: implemented for ballistic and arc motion on scalar tracks. Friction, squ
 
 Motion is performed, not simulated. The rules below describe the physics a viewer expects; where the move is read, a body may depart from them on purpose - anticipate longer, hang, hurry, refuse a rebound, stop dead - and the departure outranks the number when it reads as a decision. The bindings are the mechanics, not the intent: the beat is still paid, the contact still made, the face still flat. A move that bends the physics and completes its beats is correct animation; a move that keeps the physics and drops a beat is a defect.
 
+## 10.0 The model
+
+The skill reference's Part I is the source. This section mirrors its laws and standard values so the crate and the routes can be checked against them; sections 10.1 to 10.10 keep the implementation rules that follow.
+
+| quantity | value | source |
+|---|---|---|
+| gravity, cartoon | 1400 px/s^2 | the pace the reference was tuned on |
+| gravity, plausible | 981 px/s^2 | earth gravity |
+| gravity modifier | 60, 80, 100, 120 percent of 1400 | four feels, 100 is the default |
+| frame rate | 25 fps, 40 ms | the GIF grid at 480x270 |
+| lowest readable hop | 4 frames, 4.5 px at g 1400 | even flight with the apex on a sample |
+| natural bounce | height ratio 0.35 to 0.55, e 0.59 to 0.74 | the bounce reference |
+| contact hold | max(40 ms, one frame) | one frame at 25 fps, one 80 or 90 ms frame at 12 |
+| deformation | three frames | contact plus recovery, 10.0.6 |
+| squash, rigid | 2 to 5 percent | material table |
+| squash, firm | 6 to 12 percent | material table |
+| squash, rubber | 18 to 30 percent | material table |
+| squash, very soft | up to 38 percent | material table |
+| spin | 30 degrees per frame at 25 fps | twelve poses per turn |
+| friction, dry ground | 0.5 | the slide worked example |
+| friction, polished floor | 0.2 | measured range |
+| friction, ice | 0.05 | measured range |
+| friction, rubber on dry ground | 0.8 | measured range |
+
+### 10.0.1 Units and the frame grid
+
+Pixels, seconds and pixels per second squared. The default is 25 fps, one frame 40 ms on a 10 ms grid; at 12 fps hold the milliseconds and halve the frame counts, so the delay runs 80, 90, 80 in each 250 ms. A move carries a frame count as well as a duration. The last sample starts one frame before the duration and holds to it, so a key at the duration is never drawn. In a rest-to-rest move the first and last gap between frames is at most 30 percent of the largest gap; a move that starts or ends at speed is judged at the seam instead.
+
+### 10.0.2 Gravity and the fall
+
+Distance is half g t squared, speed is g t, and the time to fall d is the square root of 2 d over g; the last frame is the fastest. At 25 fps the first frame of a fall moves 1.1 px at g 1400, the smallest step of a fall. Gravity is one scene value: 1400 for cartoon, 981 for plausible. The gravity modifier is planned for the tween route: `--gravity 60|80|100|120`, a percent of 1400 with 100 as the default, applied to every ballistic segment; any other value is refused with the four named. Not built.
+
+### 10.0.3 Momentum and impact
+
+Mass cancels in free fall. A heavier body does not fall faster and does not bounce higher; it holds contact longer, anticipates longer and deforms by the material. Impact speed is the launch speed for the next flight, mirrored, so the flight up and the flight down take the same time. One launch energy per move.
+
+### 10.0.4 Restitution and the decay
+
+Heights fall by e squared and intervals by e, so the decay is geometric in time and height. A height ratio of 0.35 to 0.55 reads natural, which is e 0.59 to 0.74; the cartoon 0.5 gives 0.25. Above 0.7 reads mechanical and below 0.2 reads like sand. The count follows the decay until the next hop would be unreadable; a scene that cannot spend the frames cuts the count or lowers e and names that a budget choice.
+
+### 10.0.5 The frame rung
+
+A flight is an even number of frames, so the apex sits on a sample. At 25 fps and g 1400 the rungs are 4 frames and 4.5 px, 6 frames and 10 px, 8 frames and 18 px; below them a 2-frame hop peaks at 1.1 px with one flight sample, and a 2 to 3 px hop flies 120 ms and samples 2.24 px twice, which merges into a hang. The decay picks the rung nearest its rebound speed and the height follows the rung; the chain ends on the 4-frame rung. Each hop takes the even frame count nearest its rebound speed, so a 14 px ball dropped 161 px at e 0.9 makes ten hops over six seconds; a tail of three is a cut chain.
+
+### 10.0.6 Contact and deformation
+
+Contact is held for max(40 ms, one frame), and the contact pose is already deformed. The deformation spans three frames: full squash on the contact, half on the next, gone by the third; one squashed frame is a flicker. The face is flat along the contact normal, the body bulges away, area is kept and width is one over height. Squash follows the material: rigid 2 to 5 percent, firm 6 to 12, rubber 18 to 30, very soft up to 38. A solid surface stops the body at the plane; a 1 to 3 px sink is clipped and deeper travel is penetration. A body passes through only water or a breaking surface, drawn as its own event. Stretch runs along the velocity: rigid 1 to 3 percent, firm 3 to 6, rubber 8 to 15, very soft up to 25, peaking on the fastest frame and gone at an apex or a contact. A rolling body keeps continuous contact, with no held frame and no flat face, and a ramp toe is a change of surface, not an event.
+
+### 10.0.7 Friction and planes
+
+A slide decelerates at mu g and is exactly cubic-bezier(0.333, 0.667, 0.667, 1): 100 px at mu 0.5 and g 1400 is 374 px/s over 535 ms, and the last 20 percent of the distance takes 45 percent of the time. The table carries mu 0.5 for dry ground, 0.2 polished floor, 0.05 ice and 0.8 rubber on dry ground. A wall is a plane with a horizontal normal and the same rules; a stair edge is two planes meeting, so the contact face changes with the surface. Friction is refused on a ballistic key; the law binds drawn motion.
+
+### 10.0.8 Bodies: weight, hardness, spin
+
+Weight is carried by the edges of a move: anticipation 2 to 3 frames light and 6 to 10 heavy, contact hold 1 frame light and 2 to 4 heavy, overshoot 8 to 12 percent light and 2 percent heavy. Hardness sets restitution and squash together. A roll turns by the arc travelled divided by the radius, at most 30 degrees per frame at 25 fps, twelve poses per turn; above 45 degrees a mark strobes or reads as a slip and may reverse, so slow the travel, enlarge the body or raise the rate. A spin slower than the true roll is a slip and is named as a choice. At 12 fps the same speed doubles the turn per frame.
+
+### 10.0.9 Irregular bodies and the edge frame
+
+A body that is not round uses a simplified edge frame: a box or four to eight points measured in the direction of travel, not the art's bounding box, so the lowest corner of a plank or the rim of a wheel meets the surface. It is measured once from the first frame's alpha bounds, or the scene names it, and reused for the run. The tween route has no edge field yet.
+
 ## 10.1 Why these rules
 
 The research changed four things about how the tween crate is designed.
@@ -135,7 +195,7 @@ Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0
 Tests that pin the behaviour:
 
 - A ballistic drop from 100 px at gravity 1400 reaches the plane within one frame of `sqrt(2h/g)`, the plan places a sample on the first grid point at or after each contact and holds it for at least one frame, and a contact that already sits on a sample leaves the plan unchanged.
-- Bounce heights decay by `e^2` within 5 percent, and the intervals by `e`. A 14 px ball dropped 161 px at e 0.9 makes ten hops, every flight an even frame count, and its squash spans three frames.
+- Bounce heights decay by `e^2` within 5 percent, and the intervals by `e`. A 160 ms hop at g 1400 peaks at 4.48 px with equal samples either side, a 120 ms hop samples 2.24 px twice, and the first 40 ms of a fall moves 1.12 px. The ten-hop rung count is a planning rule for drawn motion, not a crate simulation.
 - A settle reaches rest delta within the stated settle time, and never exceeds three visible overshoots.
 - A rest-to-rest 100 px move over 10 frames with `cubic-bezier(0.4, 0, 0.2, 1)` has first and last deltas at most 30 percent of the largest; a move that ends at speed is judged at the seam instead.
 - A delayed binding lags its value track by the delay, wraps under `cycle` and `pingpong`, and clamps to the track start under `once`; the window and the weight stay in presentation time.

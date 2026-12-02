@@ -1232,6 +1232,60 @@ mod tests {
         assert!((second / first - 0.5).abs() < 0.06, "{}", second / first);
     }
 
+    fn hop_curve(v0: f64, flight_us: u64) -> Curve<f64> {
+        let hop = Ballistic {
+            gravity: 1400.0,
+            v0,
+            plane: 0.0,
+            restitution: 0.0,
+            min_bounce: 1.0,
+            max_speed: 1000.0,
+            contact_hold_us: 0,
+        };
+        number_track(vec![
+            Key::new(0, 0.0).motion(Motion::Ballistic(hop)),
+            Key::new(flight_us, 0.0),
+        ])
+        .prepare()
+        .unwrap()
+    }
+
+    #[test]
+    fn a_four_frame_hop_peaks_at_four_and_a_half_pixels() {
+        let curve = hop_curve(-112.0, 160_000);
+        let apex = curve.sample(80_000);
+        assert!((apex + 4.48).abs() < 0.05, "apex {apex}");
+        let up = curve.sample(40_000);
+        let down = curve.sample(120_000);
+        assert!((up - down).abs() < 1e-6, "up {up} down {down}");
+        assert!(up > apex, "up {up} apex {apex}");
+    }
+
+    #[test]
+    fn a_twelve_centisecond_hop_samples_the_same_height_twice() {
+        let curve = hop_curve(-84.0, 120_000);
+        let first = curve.sample(40_000);
+        let second = curve.sample(80_000);
+        assert!((first + 2.24).abs() < 0.05, "first {first}");
+        assert!(
+            (second - first).abs() < 1e-6,
+            "first {first} second {second}"
+        );
+    }
+
+    #[test]
+    fn the_first_frame_of_a_fall_moves_one_and_a_bit_pixels() {
+        let drop = Ballistic::drop(100.0).contact_hold(0);
+        let curve = number_track(vec![
+            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
+            Key::new(1_000_000, 100.0),
+        ])
+        .prepare()
+        .unwrap();
+        let first = curve.sample(40_000);
+        assert!((first - 1.12).abs() < 0.02, "first {first}");
+    }
+
     #[test]
     fn an_arc_bends_the_middle_and_keeps_the_ends() {
         let curve = number_track(vec![
