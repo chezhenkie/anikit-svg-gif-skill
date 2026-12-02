@@ -1,14 +1,22 @@
 # Kinetic volume design
 
-The motion reference is a list of rules. This note fixes its replacement: one volume in two parts, the model first and the touches second, with a single table of standard values. The rules survive as statements derived from a law or a measured value, never as an unordered collection.
+Parked, not binding. This note proposed replacing the motion reference with a model (Part I) and touches (Part II). Part I landed in the manual, the manual grew to 20,484 bytes, and that growth is the regression recorded in AGENT-FAILURES.md. The run-3 clips are the ground truth: five authored clips with physics and feel in balance, the four shown after the restore scored A+ by the owner. This volume is evidence of the failed direction; it is not the route, not the plan and not the manual.
 
-## Where it lives
+The new reality:
 
-- Part I and the standard table replace the body of `agent-skill/references/kinetic-motion.md`; the closing checklist follows Part II and keeps its five checks.
-- `docs/specsheet/10-kinetic-motion.md` mirrors the model and keeps every number; part 05 keeps the arithmetic that the model references.
-- `agent-skill/SKILL.md` keeps the pointer, the workflow and the one-line contact guidance; no part of the volume is duplicated there.
-- Both skill references are still read on every job, so the volume must stay a working document, not a textbook.
-- A rule edit is committed without a version bump; the volume lands with the next cut.
+- The skill is the v0.8.5 authored route: tween keys, ballistic segments, contact frames, layers; bodies act, they are not simulated.
+- The run-3 clips are the base for any exaggeration or property change; a new round starts from a clip and keeps the blend.
+- The values below are useful only when a clip needs a derived number; they are consequences of the clips, not a curriculum.
+- No part of the volume goes into the manual until the five clips pass; the gravity flag and the model section are not approved.
+- A debrief is evidence, never law; the eye decides, and the run-3 blend is the acceptance test.
+
+## Where it lives (parked)
+
+- No part replaces the reference: `agent-skill/references/kinetic-motion.md` stays at the v0.8.5 text, 14,641 bytes.
+- `docs/specsheet/10-kinetic-motion.md` mirrors v0.8.5, not this model.
+- `agent-skill/SKILL.md` stays at the v0.8.5 text, 18,414 bytes; no part of the volume is added.
+- Both skill references are read on every job, so a volume would have to be a working document; that is not the case today.
+- A rule edit is not committed; the volume is parked.
 
 ## Part I - the model
 
@@ -93,13 +101,10 @@ Part II is what makes a body alive once the model is right: anticipation, follow
 - Three worked examples carry the whole: the 14 px ball at e 0.9, the 100 px slide at mu 0.5, and the 20 percent squash that widens the ball by 25 percent.
 - The five checks stay: fall, contact, apex, rest, seam.
 
-## Build order
+## Build order (not approved)
 
-1. Write Part I and the standard values table.
-2. Mirror the model in part 10 and extend the tests that pin it.
-3. Rewrite Part II and the checklist on top of the model.
-4. Refresh the bundle at the next cut.
+Kept as the old proposal: write Part I, mirror it in part 10, rewrite Part II, refresh the bundle. None of it is approved; the five run-3 clips gate any work.
 
 ## Acceptance
 
-A reader who knows no animation can derive a bounce from Part I alone: the fall time, the impact speed, the decay, the rung and the count. A reader who knows the model can skip Part I and work from Part II and the table. Neither reader meets an unordered rule.
+Not met and no longer the test. The current gate is the five run-3 clips played by the owner; a reader who can derive a bounce from Part I is not the goal. The goal is a clip that reads.

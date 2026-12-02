@@ -2,7 +2,7 @@
 """Token economy report over the OpenCode session database.
 
 Reads test-tools/sessions.csv, which names one test set per row group, and
-rewrites token-economy-report.md. Fill on one assistant message is input plus
+rewrites token-economy-report-run-1-3.md. Fill on one assistant message is input plus
 cache read plus cache write. The peak is the largest call in a run. Per-call
 counters are not summed: a sum measures billing, not context.
 
@@ -28,7 +28,7 @@ DEFAULT_DB = os.path.join(
     "opencode", "opencode.db",
 )
 DEFAULT_CSV = os.path.join(HERE, "sessions.csv")
-DEFAULT_OUT = os.path.join(ROOT, "token-economy-report.md")
+DEFAULT_OUT = os.path.join(ROOT, "token-economy-report-run-1-3.md")
 
 
 def connect(path):

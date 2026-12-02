@@ -35,3 +35,9 @@ Both modes are chosen in one line of the brief:
 - "Same scene, physics only, no animation touches." gets the simulated mode.
 
 Either mode can be dialled during review: "less animation, more physics" or the reverse, on the same scene.
+
+## The balance
+
+The run-3 authored clips are the benchmark and the blend: physics and feel in one read. The four shown after the restore, 02, 05, 06 and 07, scored A+ on the physics, the feel and the balance; the owner called them a perfect base to exaggerate the animation or change the physical properties for another round.
+
+Performed is not more animation for its own sake, and simulated is not a physics engine; both keep the same scene and the same read, and the difference is the touches. A new feature is added only if it holds that balance; a shift to either side is a regression until the cause is named. A debrief is evidence, never law.

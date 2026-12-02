@@ -1,12 +1,16 @@
 # anikit
 
+physics based animation with animated feel
+
 An animation maker and converter for GIF, APNG and SVG. It builds an animation from text frames, an image folder, an SVG or HTML animation, or a JSON timeline over a static SVG, and it converts back: an animated SVG becomes a timeline, a GIF or APNG becomes frames with their delays.
+
+A shared timing core sits under every frame route: frames land on the 10 ms grid, identical frames merge into holds, delays never fall below 20 ms, GIF keeps one palette for the loop, and every output is read back before it is renamed. The same input and binary give the same frames.
 
 - Six routes in one binary: `ascii`, `images`, `vector`, `tween`, `import`, `extract`. The first four write an animation; `import` and `extract` take one apart.
 - Motion values are tables in the skill: frame timing, easing, springs, bounce, weight and contact.
 - A timeline is plain JSON, so every keyframe, curve and layer can be edited by hand.
 - One binary, no Python, Node or package manager. The vector and import routes, and tween output as GIF or APNG, need a Chromium browser; ASCII, images and the SVG export do not.
-- The output extension sets the format. Timing on the 10 ms grid, palette and dither, and the read-back check are handled by the binary.
+- The output extension sets the format; the binary chooses the palette and the dither.
 
 ## Samples
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">
+  <defs>
+    <radialGradient id="shade" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#141e2c"/>
+      <stop offset="0.45" stop-color="#141e2c"/>
+      <stop offset="1" stop-color="#223146"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="480" height="270" fill="#223146"/>
+  <g id="shadow-pos">
+    <g id="shadow-shape">
+      <ellipse cx="0" cy="0" rx="13" ry="3.5" fill="url(#shade)"/>
+    </g>
+  </g>
+  <rect x="64" y="0" width="352" height="228" fill="#080d13"/>
+  <rect x="62" y="0" width="2" height="230" fill="#5c86b3"/>
+  <rect x="416" y="0" width="2" height="230" fill="#5c86b3"/>
+  <rect x="62" y="228" width="356" height="2" fill="#5c86b3"/>
+  <clipPath id="stage"><rect x="63" y="0" width="353" height="230"/></clipPath>
+  <g clip-path="url(#stage)">
+    <g id="ball-pos">
+      <g id="ball-shape">
+        <circle cx="0" cy="0" r="14.5" fill="#ffa042"/>
+        <circle cx="-4.5" cy="-4.5" r="3" fill="#ffe3ae"/>
+      </g>
+    </g>
+  </g>
+</svg>

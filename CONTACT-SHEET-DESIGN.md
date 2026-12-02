@@ -1,12 +1,12 @@
 # Contact sheet route
 
-Design and build notes for `anikit sheet`, a route that turns an animation into one grid PNG.
+Parked, not approved. A sheet supports the eye; it does not gate a clip. The run-3 clips are judged by playing them, and the owner's eye decides (AGENT-FAILURES.md). The binary keeps six routes; `anikit sheet` is not one.
 
 ## Job
 
-A contact sheet shows every stored frame of an animation in order, at a readable size, with its frame number and delay. It exists to judge motion in one look: frame order, spacing, duplicated frames, a near-hang at a turn, the loop seam. Agents use it before reporting; docs use it as a figure.
+A contact sheet shows every stored frame of an animation in order, at a readable size, with its frame number and delay. It helps one look at frame order, spacing, duplicated frames, a near hang at a turn and the loop seam. It does not replace playback, the pixel diff, the manifest delays or per-frame measurements; at cell scale a 1 to 2 px seam difference, a palette band or an antialiased edge disappears.
 
-It does not replace the pixel diff, the manifest delays or per-frame measurements. At cell scale a 1 to 2 px seam difference, a palette band or an antialiased edge disappears.
+The design below is evidence for a development tool, not a route to build. Any sheet work waits until the five run-3 clips pass, and then only as a dev tool, not a shipped route.
 
 ## Command
 
@@ -71,7 +71,7 @@ Raster input reuses `anikit-render-raster` decoding, including the natural sort 
 
 ## CLI
 
-- Add `sheet` to the route table, the usage text and the dispatch.
+- The route table stays at six. A sheet would be a dev tool, not a route; parked.
 - `-o` is required; the extension must be `.png`.
 - Refuse `--duration`, `--fps`, `--dpr`, `--times` and `--browser` on raster input instead of ignoring them.
 - Refuse `--align` on a single frame.
@@ -98,4 +98,4 @@ Cargo runs in WSL. A release needs a version bump, a changelog section and a reb
 
 - Default cell width: 240 keeps a 60 frame animation near 2000 px wide.
 - Labels on by default, or only when asked.
-- Whether the sheet belongs in the agent workflow as a required check, or stays a tool the agent chooses.
+- Resolved: not a required check. The agent may use a sheet; the owner plays the clip, and playback is the check.

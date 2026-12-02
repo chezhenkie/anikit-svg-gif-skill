@@ -5,7 +5,7 @@ Reusable tooling for measuring what an animation costs a fresh agent.
 ```
 prompts/<test>/    one prompt per run, with {repo} and {skill} placeholders
 sessions.csv       test, run, brief, prompt file, session id, status, animations
-report.py          rebuilds token-economy-report.md from the session database
+report.py          rebuilds token-economy-report-run-1-3.md from the session database
 ```
 
 ## Protocol
