@@ -1,6 +1,6 @@
 # Contact sheet route
 
-Parked, not approved. A sheet supports the eye; it does not gate a clip. The run-3 clips are judged by playing them, and the owner's eye decides (AGENT-FAILURES.md). The binary keeps six routes; `anikit sheet` is not one.
+Parked, not approved. A sheet supports the eye; it does not gate a clip. The run-3 clips are judged by playing them, and the owner's eye decides (docs/motion-modes.md). The binary keeps six routes; `anikit sheet` is not one.
 
 ## Job
 
