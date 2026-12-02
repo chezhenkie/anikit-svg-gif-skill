@@ -64,8 +64,6 @@ The APNG reader is the `png` crate's frame decoder. The crate reads one subframe
 
 Delays are the presentation times of the source, in milliseconds. They are not snapped to the 10 ms grid and not merged: the extracted folder has one file per source frame, even when two frames are identical.
 
-Together the delays are the map from a stored frame to its time: frame `n` starts at the sum of the delays before it, and its own delay is its duration. That is the only map the file can carry. A stored frame that merged a run of samples starts at the first sample of the run, so its position in the writer's plan is not recoverable, and a plan index is not a field.
-
 The reader accepts the fields in any order, rejects an unknown field, a missing field, a wrong type or an out-of-range value, and names the field in the report. The frame for entry `n` is `frame-<n>.png` with the four-digit padding of 13.1; a folder whose frames do not match the delay count fails the rebuild.
 
 ## 13.5 Rebuilding the timing

@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use crate::apng::{ApngStream, stream_apng};
 use crate::encode::GifEncoder;
 use crate::output::{OutputFormat, OutputSummary};
-use crate::palette::{Palette, palette_warning, unique_colors};
+use crate::palette::Palette;
 use crate::quantize::{Dither, Quantizer};
 use crate::time::{MIN_DELAY_MS, snap_total};
 use crate::writer::{temp_path, verify_and_rename};
@@ -134,12 +134,6 @@ fn gif_stream(path: &Path, samples: &[Frame], options: StreamOptions) -> Result<
     }
 
     let palette = Palette::from_frames(samples, options.colors)?;
-    // The count is exact and the samples are the only frames that exist before
-    // the palette does, so the warning belongs here: every GIF route opens its
-    // stream through this function, and none of them sees the samples again.
-    if let Some(note) = palette_warning(unique_colors(samples), options.colors) {
-        eprintln!("{note}");
-    }
     let quantizer = Quantizer::new(palette.clone());
     if let Some(parent) = path
         .parent()

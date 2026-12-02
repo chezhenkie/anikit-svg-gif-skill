@@ -1,6 +1,6 @@
 # 03-frame-flow
 
-Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes already worked that way, and the tween route samples its prepared plan at each presentation time. That plan holds a sample on every ballistic contact as well as on the uniform grid, so a body that meets its plane between two samples still gets a frame. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
+Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes already worked that way, and the tween route samples its prepared plan at each presentation time. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
 
 ## 3.1 Why two passes
 
@@ -23,7 +23,7 @@ pub trait FrameSink {
 
 - `push` takes a presentation time, not a duration. The writer derives the delay from the difference between consecutive `pts_us`, so cumulative rounding stays in one place and a dropped frame cannot corrupt the grid.
 - `index` is the frame's position in the plan. It lets the writer skip a frame that repeats the previous one and add its delay to the run, which is the merge rule.
-- Held frames reach the writer in more than one way. A still hold is pushed once with the summed delay, a zoom hold renders every frame because the picture changes, and identical consecutive frames are merged by the writer either way. The tween route compares its sampled values, so a repeated pose is neither captured nor pushed and the stored frame keeps the delay; the other routes leave the comparison to the writer.
+- Held frames reach the writer in more than one way. A still hold is pushed once with the summed delay, a zoom hold renders every frame because the picture changes, and identical consecutive frames are merged by the writer either way. Not every route detects a hold in the plan.
 
 The sink is the only writer. A route that already holds its frames, such as the text route, renders twelve palette samples, starts the stream, then draws each frame, pushes it at its cumulative presentation time and drops it. There is no second path with its own merge or rounding rule. `stream_output` returns either writer; a route never calls the GIF encoder or the APNG encoder directly.
 
@@ -60,7 +60,6 @@ The encoder also holds one index canvas, one byte per pixel, to measure each del
 - The palette pass and the render pass agree on frame count and loop duration.
 - A 1000-frame run keeps peak memory within a stated multiple of a 100-frame run.
 - A hold produces one frame with the summed delay, not repeated frames.
-- A ballistic contact between two uniform samples becomes one frame on the first grid point at or after it, held for at least max(40 ms, one frame); a contact on a sample leaves the plan unchanged.
 - Every frame composited from its delta rectangles equals the frame that was pushed, compared as pixels by an independent decoder.
 - An APNG decodes in the png crate with the same frame count, size and delay sum, and a corrupted chunk is refused.
 - A failed write leaves no output file and no temp file.

@@ -74,10 +74,6 @@ Two tracks may target one element when their kinds differ. Two tracks of one kin
 A key is an object with `t` in milliseconds (non-negative integer), optional `easing`, optional `motion`, optional `tangent`, and the value fields of its kind.
 
 - `svg.transform`: `translate` as `[x, y]` in pixels, `rotate` in degrees, `scale` as a number or `[x, y]`, `skew` in degrees. A component missing from a key keeps the value of the previous key; the first key starts from `translate [0, 0]`, `rotate 0`, `scale 1`, `skew 0`. A key may carry none of them and inherit all.
-
-  A key's matrix composes in the order translate, rotate, skew, scale, so the scale applies first to the element's own coordinates and the translate applies last in the parent's axes. The angles are absolute, not increments: a track from 0 to 720 degrees turns twice, and a key that repeats `rotate` holds it rather than adding to it.
-
-  The keyed matrix multiplies the element's authored `transform`, so the two compose rather than replace: an authored `translate(50, 0)` under a track `translate [60, 0]` lands at 110, while a track rotation turns the authored offset about the user-space origin instead of adding an angle. Draw a rotated or scaled target around (0, 0) and carry its position in the track's translate, or in a static parent group.
 - `svg.opacity`: `value`, 0 to 1.
 - `svg.fill`, `svg.stroke`: `value`, a colour.
 - `svg.stroke-width`: `value`, 0 or more.
@@ -113,7 +109,7 @@ The last key's easing is ignored, because it starts no segment.
 {"t": 0, "value": 0, "motion": {"arc": {"bend": 0.1, "easing": "ease-in-out"}}}
 ```
 
-Ballistic fields: `plane` required; `gravity` 1400 px/s^2, `v0` 0 px/s, `restitution` 0.5, `minBounce` 1.0 px, `maxSpeed` 1000 px/s, `contactHold` 40 ms. `contactHold` keeps the plane pose on screen, so set it to one frame at the scene rate: 40 ms at 25 fps, 80 or 90 ms at 12. The frame plan adds a sample at every contact regardless. `friction`, `squash` and `stretch` are refused with "not implemented" until a renderer draws them. The segment ignores the next key's value while it runs and ends at `plane`; prepare refuses a next key that differs from the plane by more than 0.5 px.
+Ballistic fields: `plane` required; `gravity` 1400 px/s^2, `v0` 0 px/s, `restitution` 0.5, `minBounce` 1.0 px, `maxSpeed` 1000 px/s, `contactHold` 40 ms. `friction`, `squash` and `stretch` are refused with "not implemented" until a renderer draws them. The segment ignores the next key's value while it runs and ends at `plane`; prepare refuses a next key that differs from the plane by more than 0.5 px.
 
 Arc fields: `bend` required, a fraction of the chord; `easing` optional, default `linear`.
 
@@ -137,7 +133,7 @@ A layer applies one or more tracks over the base track they name. It is the shap
 - `id` unique, `order` an integer 0 or more and unique. Order decides application, never array position.
 - `window` is optional `[start, end]` in milliseconds, start before end. It does not extend the duration.
 - `weight` is optional scalar keys, default a constant 1. It is in 0 to 1 unless the binding sets `overshoot`. A weight key carries `t`, `value`, optional `easing` and `tangent`; `motion` is not accepted there.
-- `bindings` is non-empty. `target` is a base track id. `op` is `replace` (default), `add`, `multiply` or `accumulate`; `mode` is `append` (default) or `prepend` and applies to transform targets only; `overshoot` defaults to false; `allowColorAdd` defaults to false, because colour is not additive (07.4). `weight` is an optional per-binding scalar track. `delay` is an optional non-negative integer in milliseconds: the binding reads its value track that much earlier, so a copy lags its source, with `once` clamping at the track start and `cycle` and `pingpong` wrapping by their period. The window, the weight and the clamp stay in presentation time. `keys` uses the same value grammar as the target track.
+- `bindings` is non-empty. `target` is a base track id. `op` is `replace` (default), `add`, `multiply` or `accumulate`; `mode` is `append` (default) or `prepend` and applies to transform targets only; `overshoot` defaults to false; `allowColorAdd` defaults to false, because colour is not additive (07.4). `weight` is an optional per-binding scalar track. `keys` uses the same value grammar as the target track.
 - A `mask` is not in the grammar. Spatial masks are unimplemented (07.5).
 
 ### 11.2.7 Duration
@@ -148,11 +144,10 @@ The duration is the largest key time over base tracks, binding tracks and weight
 
 The route follows part 03 like the other three.
 
-- `count = max(2, ceil(duration_s * fps))`, doubled when `loop` is `pingpong`. The prepared timeline reports a contact time for every ballistic segment, in presentation time and repeated by the loop period, and `FramePlan::with_contacts(count, fps, contacts)` places one sample on the first grid point at or after each contact, at least 20 ms after the sample before it, and holds it for max(40 ms, one frame). A uniform sample that falls inside that hold is dropped, because the contact frame now covers its time; a contact on an existing sample, or one that cannot leave a 20 ms delay before the duration, leaves the uniform plan alone. The plan gives the 10 ms grid and the presentation times. The last frame starts on the last grid point before the duration and holds to it. A plan above 100000 frames fails before a browser starts. The vector route rounds the count.
-- No sample sits at the duration, so a key at exactly the duration is never drawn; the last sample is one frame before it. For an end pose, repeat the pose's key one frame before the duration, so the last sample already sits on it; otherwise the last segment is cut one frame short. Under cycle the last sample is therefore one frame of motion before the first, and the seam continues instead of repeating. On export the last sample is repeated at 100 percent, as 12.3 says, so the file holds that pose for the same interval.
+- `count = max(2, ceil(duration_s * fps))`, doubled when `loop` is `pingpong`, then `FramePlan::uniform(count, fps)` gives the 10 ms grid and the presentation times. The last frame starts on the last grid point before the duration and holds to it. A plan above 100000 frames fails before a browser starts. The vector route rounds the count.
 - The palette pass captures up to 12 frames spread across the plan for GIF only; APNG renders each frame once. The stream then starts.
-- Each frame samples every property into one reused buffer at the frame's presentation time, which the plan maps through loop mode and rate. The result is written into the page, captured as a PNG, matted onto `bg` and pushed at that same presentation time. A sample equal to the previous one is a hold in the plan: the page is not written, not captured and not pushed, so the stored frame before it keeps the delay. The sampled values are the whole state, because the drawing's own clocks are switched off.
-- `--colors`, `--dither` and `--loop` behave as on the other routes for GIF; `--colors` and `--dither` have no effect on APNG, and `--loop` sets the APNG play count. `--preview` writes the captured frame at `--preview-frame` (default 0) and is refused for an SVG export (part 12).
+- Each frame samples every property into one reused buffer at the frame's presentation time, which the plan maps through loop mode and rate. The result is written into the page, captured as a PNG, matted onto `bg` and pushed at that same presentation time.
+- `--colors`, `--dither` and `--loop` behave as on the other routes for GIF; `--colors` and `--dither` have no effect on APNG, and `--loop` sets the APNG play count. `--preview` writes the first captured frame and is refused for an SVG export (part 12).
 - Nothing is sampled or written before the scene has parsed and prepared, so a bad timeline leaves no file and no temp file.
 
 ## 11.4 The page
@@ -187,7 +182,7 @@ The browser and its temporary profile are removed on success and on failure. The
 
 ## 11.6 Tests
 
-- Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, a binding delay lags its value, a negative delay is refused, and each rejected shape reports the place.
+- Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, and each rejected shape reports the place.
 - `anikit-cli/tests/tween_fixture.rs` runs a scene with three base tracks and a windowed add layer over a 120x80 drawing, compares frame count, delays, size and per-frame pixel hashes, checks that the box moved and faded, and runs the scene twice for byte equality. A second scene checks that `svg.stroke` and `svg.stroke-width` reach the page: a border changes from thin black to thick red.
 - The fixture has no frozen Python reference; the first Rust run is recorded in its manifest, because this route did not exist before the port.
 - A scene that names a missing element fails with the id in stderr, exits 1 and leaves no output. The test is skipped when no browser is installed, like the vector fixture.

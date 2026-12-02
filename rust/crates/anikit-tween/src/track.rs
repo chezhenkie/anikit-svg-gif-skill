@@ -8,9 +8,6 @@ use anikit_core::{Error, Result};
 
 use crate::ease::{Ease, EasePlan};
 
-/// The furthest a sampled value may pass its end key, in pixels.
-const OVERSHOOT_CAP_PX: f64 = 6.0;
-
 /// A typed value that can be interpolated and recombined.
 pub trait Lerp: Clone + PartialEq + core::fmt::Debug {
     /// The additive zero used to combine weighted values.
@@ -58,14 +55,6 @@ pub trait Lerp: Clone + PartialEq + core::fmt::Debug {
     fn same_kind(&self, other: &Self) -> bool {
         let _ = other;
         true
-    }
-
-    /// Clamp the part of a sampled value that has passed `end` along the
-    /// segment's direction, so an ease cannot carry it more than `cap` past the
-    /// key. A value whose unit is not a pixel keeps its overshoot.
-    fn capped(&self, start: &Self, end: &Self, cap: f64) -> Self {
-        let _ = (start, end, cap);
-        self.clone()
     }
 
     /// The value as a scalar, for splines and ballistic motion.
@@ -635,11 +624,7 @@ impl<T: Lerp> Curve<T> {
         let u = (t_us - segment.start_us) as f64 / span;
         match &segment.kind {
             SegmentKind::Hold => segment.from.clone(),
-            SegmentKind::Eased(plan) => segment.from.lerp(&segment.to, plan.eval(u)).capped(
-                &segment.from,
-                &segment.to,
-                OVERSHOOT_CAP_PX,
-            ),
+            SegmentKind::Eased(plan) => segment.from.lerp(&segment.to, plan.eval(u)),
             SegmentKind::Hermite { m0, m1 } => {
                 let u2 = u * u;
                 let u3 = u2 * u;
@@ -671,19 +656,11 @@ impl<T: Lerp> Curve<T> {
     }
 
     /// Contact times of every ballistic segment, for the frame plan.
-    ///
-    /// A contact after the segment has ended is not reported: the curve clamps
-    /// at its end key, so that flight is never drawn.
     pub fn contacts(&self) -> Vec<u64> {
         let mut times = Vec::new();
         for segment in &self.segments {
             if let SegmentKind::Ballistic(plan) = &segment.kind {
-                times.extend(
-                    plan.contacts
-                        .iter()
-                        .map(|offset| segment.start_us + offset)
-                        .filter(|t_us| *t_us <= segment.end_us),
-                );
+                times.extend(plan.contacts.iter().map(|offset| segment.start_us + offset));
             }
         }
         times
@@ -1126,23 +1103,6 @@ mod tests {
     }
 
     #[test]
-    fn contacts_stop_at_the_segment_end() {
-        let drop = Ballistic::drop(100.0).contact_hold(0).restitution(0.5);
-        let curve = number_track(vec![
-            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
-            Key::new(500_000, 100.0),
-        ])
-        .prepare()
-        .unwrap();
-        let contacts = curve.contacts();
-        assert!(!contacts.is_empty(), "the first fall still contacts");
-        assert!(
-            contacts.iter().all(|t_us| *t_us <= 500_000),
-            "{contacts:?} lies inside the segment"
-        );
-    }
-
-    #[test]
     fn a_contact_hold_beyond_the_plan_time_is_refused() {
         let drop = Ballistic::drop(100.0).contact_hold(u64::MAX);
         let err = number_track(vec![
@@ -1230,60 +1190,6 @@ mod tests {
         let first = (contacts[1] - contacts[0]) as f64;
         let second = (contacts[2] - contacts[1]) as f64;
         assert!((second / first - 0.5).abs() < 0.06, "{}", second / first);
-    }
-
-    fn hop_curve(v0: f64, flight_us: u64) -> Curve<f64> {
-        let hop = Ballistic {
-            gravity: 1400.0,
-            v0,
-            plane: 0.0,
-            restitution: 0.0,
-            min_bounce: 1.0,
-            max_speed: 1000.0,
-            contact_hold_us: 0,
-        };
-        number_track(vec![
-            Key::new(0, 0.0).motion(Motion::Ballistic(hop)),
-            Key::new(flight_us, 0.0),
-        ])
-        .prepare()
-        .unwrap()
-    }
-
-    #[test]
-    fn a_four_frame_hop_peaks_at_four_and_a_half_pixels() {
-        let curve = hop_curve(-112.0, 160_000);
-        let apex = curve.sample(80_000);
-        assert!((apex + 4.48).abs() < 0.05, "apex {apex}");
-        let up = curve.sample(40_000);
-        let down = curve.sample(120_000);
-        assert!((up - down).abs() < 1e-6, "up {up} down {down}");
-        assert!(up > apex, "up {up} apex {apex}");
-    }
-
-    #[test]
-    fn a_twelve_centisecond_hop_samples_the_same_height_twice() {
-        let curve = hop_curve(-84.0, 120_000);
-        let first = curve.sample(40_000);
-        let second = curve.sample(80_000);
-        assert!((first + 2.24).abs() < 0.05, "first {first}");
-        assert!(
-            (second - first).abs() < 1e-6,
-            "first {first} second {second}"
-        );
-    }
-
-    #[test]
-    fn the_first_frame_of_a_fall_moves_one_and_a_bit_pixels() {
-        let drop = Ballistic::drop(100.0).contact_hold(0);
-        let curve = number_track(vec![
-            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
-            Key::new(1_000_000, 100.0),
-        ])
-        .prepare()
-        .unwrap();
-        let first = curve.sample(40_000);
-        assert!((first - 1.12).abs() < 0.02, "first {first}");
     }
 
     #[test]

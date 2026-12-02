@@ -6,10 +6,10 @@
 
 use std::collections::HashSet;
 
-use anikit_core::{Error, MAX_FRAMES, Result};
+use anikit_core::{Error, Result};
 
-use crate::layer::{AddMode, Binding, Layer, Op, PreparedLayer, PropId, Window, check_weight};
-use crate::time::{LoopMode, Timing};
+use crate::layer::{AddMode, Binding, Layer, Op, PreparedLayer, PropId, check_weight};
+use crate::time::Timing;
 use crate::track::{Curve, Lerp, Track};
 use crate::value::Value;
 
@@ -185,7 +185,7 @@ impl Plan {
         let local = self.local_time(t_us);
         let mut count = 0;
         for (slot, property) in out.iter_mut().zip(&self.properties) {
-            *slot = property.sample(t_us, local, self.duration_us, self.timing);
+            *slot = property.sample_local(local);
             count += 1;
         }
         count
@@ -196,94 +196,7 @@ impl Plan {
         let local = self.local_time(t_us);
         self.properties
             .get(index)
-            .map(|property| property.sample(t_us, local, self.duration_us, self.timing))
-    }
-
-    /// Contact times in presentation microseconds, sorted and unique.
-    ///
-    /// A contact is where a ballistic segment meets its plane. A base track
-    /// reports its own local contacts; a delayed layer reports them one delay
-    /// later, because it reads its track that much earlier. Cycle repeats a
-    /// contact once per duration and pingpong once on each pass, over the span
-    /// the route plays. A rate of zero or below has no forward map and reports
-    /// nothing.
-    pub fn contacts(&self) -> Vec<u64> {
-        let mut times = Vec::new();
-        if self.timing.rate <= 0.0 || self.duration_us == 0 {
-            return times;
-        }
-        let span_us = match self.timing.loop_mode {
-            LoopMode::PingPong => self.duration_us.saturating_mul(2),
-            _ => self.duration_us,
-        };
-        for property in &self.properties {
-            match &property.body {
-                Body::Single(curve) => self.collect_contacts(curve, 0, None, span_us, &mut times),
-                Body::Stacked { base, layers } => {
-                    if let Base::Curve(curve) = base {
-                        self.collect_contacts(curve, 0, None, span_us, &mut times);
-                    }
-                    for layer in layers {
-                        self.collect_contacts(
-                            &layer.value,
-                            layer.delay_us,
-                            layer.window,
-                            span_us,
-                            &mut times,
-                        );
-                    }
-                }
-            }
-        }
-        times.sort_unstable();
-        times.dedup();
-        times
-    }
-
-    /// Expand one curve's local contacts across the played span.
-    ///
-    /// A layer that is closed at a contact contributes nothing, so a contact
-    /// outside its window is dropped.
-    fn collect_contacts(
-        &self,
-        curve: &Curve<Value>,
-        delay_us: u64,
-        window: Option<Window>,
-        span_us: u64,
-        out: &mut Vec<u64>,
-    ) {
-        let rate = self.timing.rate;
-        let duration = self.duration_us as f64;
-        let (mirrored, period) = match self.timing.loop_mode {
-            LoopMode::Once => (false, 0.0),
-            LoopMode::Cycle => (false, duration),
-            LoopMode::PingPong => (true, 2.0 * duration),
-        };
-        let passes = if mirrored { 2 } else { 1 };
-        for contact in curve.contacts() {
-            for pass in 0..passes {
-                let local = if pass == 0 {
-                    contact as f64
-                } else {
-                    period - contact as f64
-                };
-                let step = if period > 0.0 { period / rate } else { 0.0 };
-                let mut t = local / rate + delay_us as f64;
-                loop {
-                    if t > span_us as f64 || out.len() >= MAX_FRAMES as usize {
-                        break;
-                    }
-                    let at_us = t.round() as u64;
-                    if window.is_none_or(|window| window.is_open(at_us)) {
-                        out.push(at_us);
-                    }
-                    if step <= 0.0 {
-                        break;
-                    }
-                    t += step;
-                }
-            }
-        }
+            .map(|property| property.sample_local(local))
     }
 }
 
@@ -304,15 +217,14 @@ impl PreparedProperty {
         matches!(self.body, Body::Stacked { .. })
     }
 
-    /// Sample at a presentation time, with the local time already mapped.
-    fn sample(&self, t_us: u64, local_us: u64, duration_us: u64, timing: Timing) -> Value {
+    /// Sample at a local time, after the plan's time map.
+    pub fn sample_local(&self, t_us: u64) -> Value {
         let value = match &self.body {
-            Body::Single(curve) => curve.sample(local_us),
+            Body::Single(curve) => curve.sample(t_us),
             Body::Stacked { base, layers } => {
-                let mut value = base.sample(local_us);
+                let mut value = base.sample(t_us);
                 for layer in layers {
-                    let value_us = timing.map_lagged(t_us, duration_us, layer.delay_us);
-                    value = layer.sample(local_us, value_us, value);
+                    value = layer.sample(t_us, value);
                 }
                 value
             }
@@ -461,7 +373,6 @@ fn resolve_property(
         candidate.binding.op == Op::Replace
             && candidate.constant_weight == Some(1.0)
             && candidate.layer.window.is_none()
-            && candidate.binding.delay_us == 0
     });
     let (base, start) = if let Some(index) = folded {
         (Base::Curve(active[index].value.clone()), index + 1)
@@ -479,7 +390,6 @@ fn resolve_property(
             mode: candidate.binding.mode,
             window: candidate.layer.window,
             clamp_weight: !candidate.binding.overshoot,
-            delay_us: candidate.binding.delay_us,
         })
         .collect();
     if layers.is_empty() {
@@ -549,10 +459,8 @@ fn check_add_safe(track: &Track<Value>, name: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ease::Ease;
     use crate::layer::{LayerId, Mask, Op, Window};
-    use crate::time::LoopMode;
-    use crate::track::{Ballistic, Key, Motion};
+    use crate::track::Key;
     use crate::value::{Color, Transform};
     use std::f64::consts::FRAC_PI_2;
 
@@ -564,79 +472,6 @@ mod tests {
 
     fn layer(order: u32, weight: f64, binding: Binding) -> Layer {
         Layer::new(LayerId(order), order, Track::constant(weight)).binding(binding)
-    }
-
-    #[test]
-    fn a_ballistic_contact_reaches_the_plan() {
-        fn contacts(timing: Timing) -> Vec<u64> {
-            let target = PropId::new(0, 0);
-            Timeline::new(D, timing)
-                .property(Property::new(target, ballistic()))
-                .prepare()
-                .unwrap()
-                .contacts()
-        }
-        let once = contacts(Timing::default());
-        assert_eq!(once.len(), 2, "{once:?}");
-        assert!((once[0] as f64 / 1e6 - 0.378).abs() < 0.001, "{once:?}");
-        assert!((once[1] as f64 / 1e6 - 0.796).abs() < 0.001, "{once:?}");
-
-        let cycle = contacts(Timing::new(LoopMode::Cycle, 2.0));
-        assert_eq!(cycle, vec![188_982, 397_964, 688_982, 897_964], "{cycle:?}");
-
-        let pingpong = contacts(Timing::new(LoopMode::PingPong, 1.0));
-        assert_eq!(
-            pingpong,
-            vec![377_964, 795_928, 1_204_072, 1_622_036],
-            "{pingpong:?}"
-        );
-
-        assert!(contacts(Timing::new(LoopMode::Cycle, 0.0)).is_empty());
-    }
-
-    #[test]
-    fn a_delayed_layer_reports_its_contact_one_delay_later() {
-        let target = PropId::new(0, 0);
-        let plan = Timeline::new(D, Timing::default())
-            .property(Property::new(target, Track::constant(Value::Number(0.0))))
-            .layer(
-                Layer::new(LayerId(1), 1, Track::constant(1.0))
-                    .binding(Binding::new(target, Op::Replace, ballistic()).delay(200_000)),
-            )
-            .prepare()
-            .unwrap();
-        let contacts = plan.contacts();
-        assert_eq!(contacts.len(), 2, "{contacts:?}");
-        assert_eq!(contacts[0], 577_964);
-        assert_eq!(contacts[1], 995_928);
-    }
-
-    #[test]
-    fn a_layer_window_gates_its_contacts() {
-        fn contacts(window: Option<Window>) -> Vec<u64> {
-            let target = PropId::new(0, 0);
-            let mut layer = Layer::new(LayerId(1), 1, Track::constant(1.0))
-                .binding(Binding::new(target, Op::Replace, ballistic()).delay(200_000));
-            if let Some(window) = window {
-                layer = layer.window(window);
-            }
-            Timeline::new(D, Timing::default())
-                .property(Property::new(target, Track::constant(Value::Number(0.0))))
-                .layer(layer)
-                .prepare()
-                .unwrap()
-                .contacts()
-        }
-        assert_eq!(contacts(None), vec![577_964, 995_928]);
-        assert_eq!(contacts(Some(Window::new(0, 700_000))), vec![577_964]);
-        assert!(contacts(Some(Window::new(0, 500_000))).is_empty());
-    }
-
-    fn ballistic() -> Track<Value> {
-        Track::new(vec![
-            Key::new(0, Value::Number(0.0)).motion(Motion::Ballistic(Ballistic::drop(100.0))),
-            Key::new(1_000_000, Value::Number(100.0)),
-        ])
     }
 
     #[test]
@@ -956,68 +791,6 @@ mod tests {
         assert_eq!(plan.property_value(0, 100_000), Some(Value::Number(0.0)));
         assert_eq!(plan.property_value(0, 300_000), Some(Value::Number(5.0)));
         assert_eq!(plan.property_value(0, 400_000), Some(Value::Number(0.0)));
-    }
-
-    #[test]
-    fn an_eased_overshoot_is_capped_at_six_pixels() {
-        fn peak(travel: f64) -> f64 {
-            let track = Track::new(vec![
-                Key::new(0, Value::Transform(Transform::translate(0.0, 0.0)))
-                    .ease(Ease::cubic(0.4, 1.4, 0.2, 1.0)),
-                Key::new(
-                    1_000_000,
-                    Value::Transform(Transform::translate(travel, 0.0)),
-                ),
-            ]);
-            let curve = track.prepare().unwrap();
-            (0..=1000)
-                .map(|ms| {
-                    let Value::Transform(value) = curve.sample(ms * 1000) else {
-                        panic!("expected a transform");
-                    };
-                    value.tx
-                })
-                .fold(f64::NEG_INFINITY, f64::max)
-        }
-        // 200 px at about 5.3 percent overshoot would draw 210.6 px.
-        assert!((peak(200.0) - 206.0).abs() < 0.01, "{}", peak(200.0));
-        // A 40 px move overshoots by about 2 px, inside the cap.
-        let small = peak(40.0);
-        assert!(small > 41.5 && small < 43.0, "{small}");
-    }
-
-    #[test]
-    fn a_binding_delay_lags_the_value_and_wraps_in_cycle() {
-        fn build(loop_mode: LoopMode, delay_us: u64) -> Plan {
-            let target = PropId::new(0, 0);
-            let track = Track::new(vec![
-                Key::new(0, Value::Number(0.0)),
-                Key::new(500_000, Value::Number(10.0)),
-                Key::new(1_000_000, Value::Number(0.0)),
-            ]);
-            Timeline::new(D, Timing::new(loop_mode, 1.0))
-                .property(Property::new(target, Track::constant(Value::Number(0.0))))
-                .layer(
-                    Layer::new(LayerId(1), 1, Track::constant(1.0))
-                        .binding(Binding::new(target, Op::Replace, track).delay(delay_us)),
-                )
-                .prepare()
-                .unwrap()
-        }
-
-        let once = build(LoopMode::Once, 200_000);
-        assert_eq!(once.property_value(0, 0), Some(Value::Number(0.0)));
-        assert_eq!(once.property_value(0, 200_000), Some(Value::Number(0.0)));
-        assert_eq!(once.property_value(0, 400_000), Some(Value::Number(4.0)));
-        assert_eq!(once.property_value(0, 700_000), Some(Value::Number(10.0)));
-
-        // A cycle reads the source from one delay earlier, so the lag wraps at
-        // the seam instead of clamping.
-        let cycle = build(LoopMode::Cycle, 200_000);
-        assert_eq!(cycle.property_value(0, 0), Some(Value::Number(4.0)));
-        assert_eq!(cycle.property_value(0, 100_000), Some(Value::Number(2.0)));
-        assert_eq!(cycle.property_value(0, 200_000), Some(Value::Number(0.0)));
-        assert_eq!(cycle.property_value(0, 700_000), Some(Value::Number(10.0)));
     }
 
     #[test]

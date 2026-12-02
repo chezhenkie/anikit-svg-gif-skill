@@ -232,28 +232,6 @@ impl Transform {
         }
     }
 
-    /// Clamp a translation that has passed `end` along `end - start` to `cap`
-    /// pixels. The scale, rotation and skew of the sample are untouched.
-    fn overshoot_capped(&self, start: &Transform, end: &Transform, cap: f64) -> Transform {
-        let dx = end.tx - start.tx;
-        let dy = end.ty - start.ty;
-        let ox = self.tx - end.tx;
-        let oy = self.ty - end.ty;
-        if ox * dx + oy * dy <= 0.0 {
-            return *self;
-        }
-        let length = ox.hypot(oy);
-        if length <= cap {
-            return *self;
-        }
-        let k = cap / length;
-        Transform {
-            tx: end.tx + ox * k,
-            ty: end.ty + oy * k,
-            ..*self
-        }
-    }
-
     /// A translate or rotate transform can be added; one with scale or skew
     /// cannot, because adding scales would multiply them.
     pub fn is_add_safe(&self) -> bool {
@@ -446,24 +424,6 @@ impl Lerp for Value {
             (Value::Transform(a), Value::Transform(b)) => Value::Transform(a.lerp(b, t)),
             (Value::Color(a), Value::Color(b)) => Value::Color(a.lerp(b, t)),
             _ => *other,
-        }
-    }
-
-    fn capped(&self, start: &Value, end: &Value, cap: f64) -> Value {
-        match (self, start, end) {
-            (Value::Transform(a), Value::Transform(s), Value::Transform(e)) => {
-                Value::Transform(a.overshoot_capped(s, e, cap))
-            }
-            (Value::Number(a), Value::Number(s), Value::Number(e)) => {
-                let direction = e - s;
-                let past = a - e;
-                if past * direction <= 0.0 || past.abs() <= cap {
-                    Value::Number(*a)
-                } else {
-                    Value::Number(e + if past < 0.0 { -cap } else { cap })
-                }
-            }
-            _ => *self,
         }
     }
 

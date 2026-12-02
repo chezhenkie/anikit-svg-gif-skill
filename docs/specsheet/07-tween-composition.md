@@ -38,7 +38,6 @@ pub struct Binding {
     pub weight: Option<Track>,    // overrides the layer weight
     pub mode: AddMode,            // transform only
     pub overshoot: bool,          // permits weight outside 0 to 1
-    pub delay_us: u64,            // read the value track this much earlier
 }
 
 pub enum Op { Replace, Add, Multiply, Accumulate }
@@ -48,8 +47,6 @@ pub enum AddMode { Append, Prepend }
 Prepare resolves the stack into either a single prepared track or one contiguous range of prepared layers. A full-weight, unwindowed `Replace` binding with nothing else contributing below it folds into the single path, which is the current code path with no per-frame cost; a Replace with a partial weight or a window stays stacked. Everything else takes the stacked path, where sampling walks the range, skips closed windows and zero weights, and pays for the mix only when the weight is strictly between 0 and 1.
 
 Prepare folds the stack below a full-weight, unwindowed `Replace` binding: that binding becomes the base and the layers under it are not sampled. A constant `Add` or `Multiply` binding stays a layer and is sampled each frame. A binding to a missing element fails at prepare, never at render.
-
-A binding's `delay_us` shifts only its value track: the window, the weight and the clamp stay in presentation time. `once` clamps the lag to the start of the track, while `cycle` and `pingpong` wrap it by their period, so a periodic source stays continuous across the seam. A delayed `Replace` is not folded into the base, because the fold would drop the lag.
 
 ## 7.4 Per-type rules
 

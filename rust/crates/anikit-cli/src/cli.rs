@@ -47,7 +47,6 @@ ascii options:
   --dither MODE       none or floyd (default none)
   --loop N            play count, 0 loops forever (default 0)
   --preview PATH      write the first frame as a PNG
-  --preview-frame N   plan frame for --preview (default 0)
 
 images options:
   -o, --out PATH      output .gif or .png/.apng (default slideshow.gif)
@@ -66,7 +65,6 @@ images options:
   --dither MODE       none or floyd (default none)
   --loop N            play count, 0 loops forever (default 0, or the manifest)
   --preview PATH      write the first frame as a PNG
-  --preview-frame N   plan frame for --preview (default 0)
 
 vector options:
   -o, --out PATH      output .gif or .png/.apng (default svg.gif)
@@ -83,7 +81,6 @@ vector options:
   --dither MODE       none or floyd (default none)
   --loop N            play count, 0 loops forever (default 0)
   --preview PATH      write the first frame as a PNG
-  --preview-frame N   plan frame for --preview (default 0)
 
 tween options:
   -o, --out PATH      output .gif, .png/.apng or .svg (default tween.gif)
@@ -92,7 +89,6 @@ tween options:
   --dither MODE       none or floyd (default none)
   --loop N            play count, 0 loops forever (default 0)
   --preview PATH      write the first frame as a PNG
-  --preview-frame N   plan frame for --preview (default 0)
 
 import options:
   -o, --out PATH      output .json timeline (default scene.json)
@@ -133,7 +129,6 @@ struct Images {
     loop_count: u16,
     loop_given: bool,
     preview: Option<PathBuf>,
-    preview_frame: usize,
 }
 
 /// Vector route options.
@@ -153,7 +148,6 @@ struct Vector {
     dither: Dither,
     loop_count: u16,
     preview: Option<PathBuf>,
-    preview_frame: usize,
 }
 
 /// Tween route options. The timeline owns size, fps and timing.
@@ -165,7 +159,6 @@ struct Tween {
     dither: Dither,
     loop_count: u16,
     preview: Option<PathBuf>,
-    preview_frame: usize,
 }
 
 /// Extract route options: an animation in, a folder of frames out.
@@ -233,7 +226,6 @@ struct Ascii {
     dither: Dither,
     loop_count: u16,
     preview: Option<PathBuf>,
-    preview_frame: usize,
 }
 
 fn ascii(args: &[String]) -> Result<()> {
@@ -280,7 +272,6 @@ fn ascii(args: &[String]) -> Result<()> {
     let format = OutputFormat::from_path(&args.out)?;
     format.require_frames()?;
     check_preview(args.preview.as_deref(), &args.out)?;
-    check_preview_frame(args.preview.as_deref(), args.preview_frame)?;
 
     // Palette pass: up to twelve frames spread across the loop, GIF only.
     let mut samples = Vec::new();
@@ -299,13 +290,6 @@ fn ascii(args: &[String]) -> Result<()> {
     // its delay is the gap to the next push, and the last gap closes the loop.
     let delays: Vec<u32> = frames.iter().map(|frame| frame.delay_ms).collect();
     let plan = FramePlan::cumulative(&delays);
-    if args.preview_frame >= frames.len() {
-        return Err(Error::invalid(format!(
-            "--preview-frame {} is outside the {}-frame plan",
-            args.preview_frame,
-            frames.len()
-        )));
-    }
 
     let options = StreamOptions {
         format,
@@ -317,10 +301,10 @@ fn ascii(args: &[String]) -> Result<()> {
         total_ms: plan.total_ms(),
     };
     let mut stream = stream_output(&args.out, &samples, options)?;
-    let mut first: Option<Frame> = None;
+    let mut first: Option<Frame> = samples.first().cloned();
     for (index, frame) in frames.iter().enumerate() {
         let image = renderer.draw(frame, &grid, args.bg)?;
-        if index == args.preview_frame {
+        if first.is_none() {
             first = Some(image.clone());
         }
         let pts = plan
@@ -360,7 +344,6 @@ fn images(args: &[String]) -> Result<()> {
     let args = parse_images(args)?;
     check_colors(args.colors)?;
     check_preview(args.preview.as_deref(), &args.out)?;
-    check_preview_frame(args.preview.as_deref(), args.preview_frame)?;
     let rendered = if let Some(path) = &args.timing {
         let mut refused = Vec::new();
         if args.fps_given {
@@ -403,7 +386,6 @@ fn images(args: &[String]) -> Result<()> {
             } else {
                 manifest.loop_count
             },
-            preview_frame: args.preview_frame,
         };
         write_timed(&args.folder, &args.out, &manifest.delays, &options)?
     } else {
@@ -420,7 +402,6 @@ fn images(args: &[String]) -> Result<()> {
             colors: args.colors,
             dither: args.dither,
             loop_count: args.loop_count,
-            preview_frame: args.preview_frame,
         };
         write_slideshow(&args.folder, &args.out, &options)?
     };
@@ -483,7 +464,6 @@ fn parse_images(args: &[String]) -> Result<Images> {
         loop_count: 0,
         loop_given: false,
         preview: None,
-        preview_frame: 0,
     };
     let mut folder: Option<PathBuf> = None;
     let mut i = 0usize;
@@ -545,9 +525,6 @@ fn parse_images(args: &[String]) -> Result<Images> {
             "--preview" => {
                 parsed.preview = Some(PathBuf::from(take(args, &mut i, inline, name)?));
             }
-            "--preview-frame" => {
-                parsed.preview_frame = number(&take(args, &mut i, inline, name)?, name)?;
-            }
             other if other.starts_with('-') => {
                 return Err(Error::invalid(format!("unknown option {other}")));
             }
@@ -572,7 +549,6 @@ fn vector(args: &[String]) -> Result<()> {
     let args = parse_vector(args)?;
     check_colors(args.colors)?;
     check_preview(args.preview.as_deref(), &args.out)?;
-    check_preview_frame(args.preview.as_deref(), args.preview_frame)?;
     let options = VectorOptions {
         width: args.width,
         height: args.height,
@@ -586,7 +562,6 @@ fn vector(args: &[String]) -> Result<()> {
         colors: args.colors,
         dither: args.dither,
         loop_count: args.loop_count,
-        preview_frame: args.preview_frame,
     };
     let rendered = write_animation(&args.input, &args.out, &options)?;
     if let Some(path) = &args.preview {
@@ -616,13 +591,11 @@ fn tween(args: &[String]) -> Result<()> {
         return Err(Error::invalid("--preview needs a frame-based output"));
     }
     check_preview(args.preview.as_deref(), &args.out)?;
-    check_preview_frame(args.preview.as_deref(), args.preview_frame)?;
     let options = TweenOptions {
         colors: args.colors,
         dither: args.dither,
         loop_count: args.loop_count,
         browser: args.browser,
-        preview_frame: args.preview_frame,
     };
     let rendered = write_tween(&args.input, &args.out, &options)?;
     if let Some(path) = &args.preview {
@@ -712,14 +685,6 @@ fn check_preview(preview: Option<&Path>, out: &Path) -> Result<()> {
     Ok(())
 }
 
-/// A preview frame is a plan index, and it means nothing without a preview path.
-fn check_preview_frame(preview: Option<&Path>, frame: usize) -> Result<()> {
-    if preview.is_none() && frame != 0 {
-        return Err(Error::invalid("--preview-frame needs --preview"));
-    }
-    Ok(())
-}
-
 /// Compare two paths without touching the file system, so a missing output is
 /// still compared by name. Windows names are case-insensitive.
 fn same_path(a: &Path, b: &Path) -> bool {
@@ -773,7 +738,6 @@ fn parse_vector(args: &[String]) -> Result<Vector> {
         dither: Dither::None,
         loop_count: 0,
         preview: None,
-        preview_frame: 0,
     };
     let mut input: Option<PathBuf> = None;
     let mut i = 0usize;
@@ -826,9 +790,6 @@ fn parse_vector(args: &[String]) -> Result<Vector> {
             "--preview" => {
                 parsed.preview = Some(PathBuf::from(take(args, &mut i, inline, name)?));
             }
-            "--preview-frame" => {
-                parsed.preview_frame = number(&take(args, &mut i, inline, name)?, name)?;
-            }
             other if other.starts_with('-') => {
                 return Err(Error::invalid(format!("unknown option {other}")));
             }
@@ -854,7 +815,6 @@ fn parse_tween(args: &[String]) -> Result<Tween> {
         dither: Dither::None,
         loop_count: 0,
         preview: None,
-        preview_frame: 0,
     };
     let mut input: Option<PathBuf> = None;
     let mut i = 0usize;
@@ -882,9 +842,6 @@ fn parse_tween(args: &[String]) -> Result<Tween> {
             }
             "--preview" => {
                 parsed.preview = Some(PathBuf::from(take(args, &mut i, inline, name)?));
-            }
-            "--preview-frame" => {
-                parsed.preview_frame = number(&take(args, &mut i, inline, name)?, name)?;
             }
             other if other.starts_with('-') => {
                 return Err(Error::invalid(format!("unknown option {other}")));
@@ -1057,7 +1014,6 @@ fn parse_ascii(args: &[String]) -> Result<Ascii> {
         dither: Dither::None,
         loop_count: 0,
         preview: None,
-        preview_frame: 0,
     };
     let mut input: Option<PathBuf> = None;
     let mut i = 0usize;
@@ -1103,9 +1059,6 @@ fn parse_ascii(args: &[String]) -> Result<Ascii> {
             }
             "--preview" => {
                 parsed.preview = Some(PathBuf::from(take(args, &mut i, inline, name)?));
-            }
-            "--preview-frame" => {
-                parsed.preview_frame = number(&take(args, &mut i, inline, name)?, name)?;
             }
             other if other.starts_with('-') => {
                 return Err(Error::invalid(format!("unknown option {other}")));

@@ -55,8 +55,6 @@ pub struct Options {
     pub colors: usize,
     pub dither: Dither,
     pub loop_count: u16,
-    /// The plan frame returned for a preview.
-    pub preview_frame: usize,
 }
 
 /// What the route wrote, plus the first frame for an optional preview.
@@ -91,12 +89,6 @@ pub fn write_animation(input: &Path, out: &Path, options: &Options) -> Result<Re
 
     let fps = options.fps as f64;
     let count = (page::round_half_even(options.duration * fps) as i64).max(2) as usize;
-    if options.preview_frame >= count {
-        return Err(Error::invalid(format!(
-            "--preview-frame {} is outside the {count}-frame plan",
-            options.preview_frame
-        )));
-    }
     let plan = FramePlan::uniform(count, fps)?;
 
     let exe = discover(options.browser.as_deref())?;
@@ -172,7 +164,7 @@ pub fn write_animation(input: &Path, out: &Path, options: &Options) -> Result<Re
             Some(frame) => frame,
             None => page.frame(pts as f64 / 1_000_000.0)?,
         };
-        if index == options.preview_frame {
+        if first.is_none() {
             first = Some(frame.clone());
         }
         stream.push(index as u32, pts, &frame)?;
@@ -515,7 +507,6 @@ mod tests {
             colors: 255,
             dither: Dither::None,
             loop_count: 0,
-            preview_frame: 0,
         }
     }
 

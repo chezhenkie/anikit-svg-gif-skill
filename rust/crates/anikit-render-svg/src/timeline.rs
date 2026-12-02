@@ -34,8 +34,6 @@ pub struct TweenOptions {
     pub dither: Dither,
     pub loop_count: u16,
     pub browser: Option<PathBuf>,
-    /// The plan frame returned for a preview.
-    pub preview_frame: usize,
 }
 
 /// What the tween route wrote. An SVG export has no captured first frame.
@@ -60,14 +58,15 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
         .unwrap_or_else(|| Path::new("."));
     let scene = Scene::parse(&text, base, &name)?;
 
-    let plan = route_plan(&scene)?;
-    if options.preview_frame >= plan.len() {
-        return Err(Error::invalid(format!(
-            "--preview-frame {} is outside the {}-frame plan",
-            options.preview_frame,
-            plan.len()
-        )));
-    }
+    let count = frame_count(scene.duration_us, scene.fps)?;
+    // Pingpong plays the plan forward and back, so its plan spans two durations
+    // and the time map mirrors the second half.
+    let count = if scene.plan.timing().loop_mode == LoopMode::PingPong {
+        count.saturating_mul(2)
+    } else {
+        count
+    };
+    let plan = FramePlan::uniform(count, scene.fps as f64)?;
     let svg = std::fs::read_to_string(&scene.drawing).map_err(|error| {
         Error::io(format!(
             "cannot read drawing {}: {error}",
@@ -162,38 +161,20 @@ pub fn write_tween(timeline: &Path, out: &Path, options: &TweenOptions) -> Resul
     } else {
         None
     };
-    let mut first: Option<Frame> = None;
-    // A sample that repeats the previous one is a hold in the plan: the page
-    // state is the same, so it costs no screenshot and no stored frame, and
-    // the frame before it keeps the delay. The plan is the only motion here,
-    // so equal values mean an equal picture; a raster stage is not consulted.
-    let mut previous = vec![Value::Number(0.0); scene.plan.len()];
-    let mut sampled = false;
+    let mut first: Option<Frame> = kept.clone();
     for index in 0..plan.len() {
-        let pts = plan
-            .presentation_us(index)
-            .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
-        scene.plan.sample_into(pts, &mut values);
-        let hold = sampled && previous == values;
-        if !hold {
-            previous.copy_from_slice(&values);
-            sampled = true;
-        }
-        let wanted = index == options.preview_frame;
-        if hold && !wanted {
-            continue;
-        }
         let captured = if index == 0 { kept.take() } else { None };
         let frame = match captured {
             Some(frame) => frame,
-            None => shoot(&mut page, &scene, &values)?,
+            None => capture_frame(&mut page, &scene, &plan, index, &mut values)?,
         };
-        if wanted {
+        if first.is_none() {
             first = Some(frame.clone());
         }
-        if !hold {
-            stream.push(index as u32, pts, &frame)?;
-        }
+        let pts = plan
+            .presentation_us(index)
+            .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
+        stream.push(index as u32, pts, &frame)?;
     }
     drop(page);
     let summary = stream.finish()?;
@@ -215,16 +196,6 @@ fn frame_count(duration_us: u64, fps: u32) -> Result<usize> {
     Ok((count as usize).max(2))
 }
 
-/// The route's plan: uniform samples, one at each ballistic contact, and the
-/// whole length twice when pingpong plays it forward and back.
-fn route_plan(scene: &Scene) -> Result<FramePlan> {
-    let mut count = frame_count(scene.duration_us, scene.fps)?;
-    if scene.plan.timing().loop_mode == LoopMode::PingPong {
-        count = count.saturating_mul(2);
-    }
-    FramePlan::with_contacts(count, scene.fps as f64, &scene.plan.contacts())
-}
-
 fn capture_frame(
     page: &mut Page,
     scene: &Scene,
@@ -236,11 +207,6 @@ fn capture_frame(
         .presentation_us(index)
         .ok_or_else(|| Error::invalid(format!("frame {index} is outside the plan")))?;
     scene.plan.sample_into(pts, values);
-    shoot(page, scene, values)
-}
-
-/// Write one sampled state into the page and capture it.
-fn shoot(page: &mut Page, scene: &Scene, values: &[Value]) -> Result<Frame> {
     page.evaluate(&frame_script(&scene.targets, values), false)?;
     page.shoot()
 }
@@ -935,7 +901,6 @@ fn parse_binding(item: &Json, path: &str, tracks: &[TrackInfo]) -> Result<Bindin
             "allowColorAdd",
             "weight",
             "keys",
-            "delay",
         ],
         path,
     )?;
@@ -1009,10 +974,6 @@ fn parse_binding(item: &Json, path: &str, tracks: &[TrackInfo]) -> Result<Bindin
             array(value, &weight_path)?,
             &weight_path,
         )?);
-    }
-    if let Some(value) = map.get("delay") {
-        let delay_path = format!("{path}.delay");
-        binding = binding.delay(microseconds(value, &delay_path)?);
     }
     Ok(binding)
 }
@@ -1405,78 +1366,6 @@ mod tests {
     }
 
     #[test]
-    fn a_binding_delay_reaches_the_plan() {
-        let dir = scratch("delay");
-        let text = r##"{
-            "version": 1,
-            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 10},
-            "timing": {"loop": "once", "rate": 1},
-            "tracks": [
-                {"id": "fade", "kind": "svg.opacity", "src": "art.svg#box",
-                 "keys": [{"t": 0, "value": 0.0}, {"t": 1000, "value": 1.0}]}
-            ],
-            "layers": [
-                {"id": "echo", "order": 1,
-                 "bindings": [
-                    {"target": "fade", "op": "replace", "delay": 200,
-                     "keys": [{"t": 0, "value": 0.0}, {"t": 1000, "value": 1.0}]}
-                 ]}
-            ]
-        }"##;
-        let scene = Scene::parse(text, &dir, "scene.json").unwrap();
-        // At 400 ms the binding reads its track at 200 ms, so the replace
-        // shows 0.2 where the base alone would show 0.4.
-        let opacity = |t| {
-            scene
-                .plan
-                .property_value(0, t)
-                .unwrap()
-                .as_opacity()
-                .unwrap()
-        };
-        assert!(
-            (opacity(400_000) - 0.2).abs() < 1e-6,
-            "{}",
-            opacity(400_000)
-        );
-        // Before the delay has passed the track holds its first value.
-        assert!(
-            (opacity(100_000) - 0.0).abs() < 1e-6,
-            "{}",
-            opacity(100_000)
-        );
-        assert!(
-            (opacity(700_000) - 0.5).abs() < 1e-6,
-            "{}",
-            opacity(700_000)
-        );
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn a_negative_binding_delay_is_refused() {
-        let dir = scratch("delay-negative");
-        let text = r##"{
-            "version": 1,
-            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 10},
-            "tracks": [
-                {"id": "fade", "kind": "svg.opacity", "src": "art.svg#box",
-                 "keys": [{"t": 0, "value": 0.5}]}
-            ],
-            "layers": [
-                {"id": "echo", "order": 1,
-                 "bindings": [
-                    {"target": "fade", "op": "add", "delay": -5,
-                     "keys": [{"t": 0, "value": 0.1}]}
-                 ]}
-            ]
-        }"##;
-        let error = Scene::parse(text, &dir, "scene.json").unwrap_err();
-        assert!(error.to_string().contains("delay"), "{error}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
     fn transform_components_inherit_from_the_previous_key() {
         let (dir, scene) = parsed("inherit");
         let Value::Transform(middle) = scene.plan.property_value(0, 400_000).unwrap() else {
@@ -1673,35 +1562,5 @@ mod tests {
         assert_eq!(frame_count(0, 25).unwrap(), 2);
         assert_eq!(frame_count(1_000_000, 10).unwrap(), 10);
         assert_eq!(frame_count(1_450_000, 25).unwrap(), 37);
-    }
-
-    /// A 100 px drop at g 1400 meets the plane at 378 ms, between the 12 fps
-    /// samples at 330 and 420. The route plan puts a frame at 380 and holds it
-    /// for more than one frame, so the contact is drawn.
-    #[test]
-    fn a_ballistic_contact_lands_on_a_plan_frame() {
-        let dir = scratch("contact");
-        let text = r##"{
-            "version": 1,
-            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 12},
-            "tracks": [
-                {"id": "drop", "kind": "svg.stroke-width", "src": "art.svg#box",
-                 "keys": [
-                    {"t": 0, "value": 0,
-                     "motion": {"ballistic": {"plane": 100, "contactHold": 90}}},
-                    {"t": 1000, "value": 100}
-                 ]}
-            ]
-        }"##;
-        let scene = Scene::parse(text, &dir, "scene.json").unwrap();
-        let plan = route_plan(&scene).unwrap();
-        let index = plan
-            .starts()
-            .iter()
-            .position(|start| *start == 380)
-            .unwrap_or_else(|| panic!("no contact sample in {:?}", plan.starts()));
-        assert!(plan.delays()[index] >= 80, "{}", plan.delays()[index]);
-        assert_eq!(plan.total_ms(), 1000);
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }
