@@ -58,6 +58,7 @@ One table, at the head of Part I, each row a quantity, a value and where it come
 |---|---|---|
 | gravity, cartoon | 1400 px/s^2 | the pace the reference was tuned on |
 | gravity, plausible | 981 px/s^2 | earth gravity |
+| gravity modifier | 60, 80, 100, 120 percent of 1400 | four feels, 100 is the default |
 | frame rate | 25 fps, 40 ms | the GIF grid at 480x270 |
 | lowest readable hop | 4 frames, 4.5 px at g 1400 | even flight with the apex on a sample |
 | natural bounce | height ratio 0.35 to 0.55, e 0.59 to 0.74 | the bounce reference |
@@ -72,6 +73,13 @@ One table, at the head of Part I, each row a quantity, a value and where it come
 | friction, polished floor | 0.2 | measured range |
 | friction, ice | 0.05 | measured range |
 | friction, rubber on dry ground | 0.8 | measured range |
+
+## Binary hooks
+
+Two hooks belong with the volume but not in its text, and both are built later.
+
+- The gravity modifier: `--gravity 60|80|100|120` on the tween route, default 100, read as a percent of 1400 and applied to every ballistic segment when the scene is parsed. Four settings only, because a feel is chosen, not dialled; any other value is refused with the four named. At 60 the fall is 840 px/s^2, at 120 it is 1680, so a fall that takes 12 frames at 100 takes about 16 at 60 and 11 at 120. The route prints nothing extra. Not built.
+- The edge frame: section 9's box or polygon stays named in the scene or measured from the first frame until a field is decided. Not built.
 
 ## Part II - the touches
 
