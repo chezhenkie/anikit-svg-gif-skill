@@ -2,6 +2,8 @@
 
 physics based animation with animated feel
 
+![Run 5, second run: literal, short-no-feel redo and redo character](run-5/v2-three-clips.gif)
+
 ## Character redo
 
 ![Run 5, character redo](run-5/v2-short-no-feel-redo-character.gif)
@@ -149,3 +151,5 @@ Lessons:
 ## Status
 
 Run 5 is a real-use feel run, not a benchmark; run 4 remains the [quality benchmark](token-economy-report-run-4.md). The [layout](run-5/scanned-route-sketch.png) is at the run-5 root; the red route is not in the pruned folder. The first run's [prompt](run-5/v1-prompt.md) and [latest clip](run-5/v1-gauntlet-feel-6.gif) are at the run-5 root. The second run's three briefs, [feel-devices](run-5/v2-feel-devices-prompt.txt), [short-no-feel](run-5/v2-short-no-feel-prompt.txt) and [literal](run-5/v2-literal-prompt.txt), and clips, [feel-devices](run-5/v2-feel-devices.gif), [short-no-feel](run-5/v2-short-no-feel.gif) and [literal](run-5/v2-literal.gif), are at the root, with the short-no-feel redo as [prompt](run-5/v2-short-no-feel-redo-prompt.txt) and [clip](run-5/v2-short-no-feel-redo.gif).
+
+![Run 5, scanned route sketch](run-5/scanned-route-sketch.png)
