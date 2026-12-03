@@ -1,5 +1,9 @@
 # 00-overview.md - anikit skill
 
+## Base principles
+
+The skill is physics. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model, never two substances. Simulated motion is derived from the formulae, not from libraries, engines, animation craft rules or other code. The owner's eye is final. The repo was destroyed twice by changes that lost this; do not make it three.
+
 ## Header
 
 - Title: anikit skill - animation output from text frames, image folders, SVG pages and a JSON tween timeline, frames back out of a GIF or APNG, and an animated SVG back into a timeline, in one Rust binary.
@@ -48,7 +52,8 @@ The Rust binary keeps the commands and the visible behaviour, streams frames ins
 10. ASCII only, LF endings, no dates in documents, and the version lives only in agent-skill/SKILL.md.
 11. A GIF or APNG can be read back into frames and timing. Extraction writes one PNG per stored frame and a manifest beside it; the images route reads that manifest and rebuilds the timeline without a frame grid or a transition.
 12. An animated SVG can be read into the canonical timeline. Import samples the five properties at the frame times the tween route will use and records them with linear segments, so a source animation can be edited as keyframes.
-13. Motion is performed, not simulated. A body may anticipate, hang, hurry, refuse a bounce or stop dead on purpose, and a drawn stop that reads as a decision outranks a true decay. Part 10 sets the physics; every beat a move owes is still paid, so a stop before the last bounce, or on a cut, is a defect.
+13. The skill is physics. Every animation is a physics read; a physics-only cut and a feel cut are two readings of the same model, not a simulation plus an animation layer. The maker chooses the reading, and the feel is how the physics reads.
+14. A new ability that simulates motion is derived from pure formulae. Wikipedia and physics-oriented references are the only inputs; libraries, animation engines, other code and animation craft rules are not sources for the simulation. The feel is how the derived physics reads, not a layer on top.
 
 ## Document rules
 

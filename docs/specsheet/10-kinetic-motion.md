@@ -2,7 +2,7 @@
 
 Status: implemented for ballistic and arc motion on scalar tracks. Friction, squash and stretch are not implemented, and a scene that names one is refused until a renderer draws the deformation. Surfaces and deformation are rules for drawn or baked art; the mesh kind is not implemented. Evidence and sources: docs/research/kinetic-motion.md. This part turns that report into rules the crate and the routes must satisfy.
 
-Motion is performed, not simulated. The rules below describe the physics a viewer expects; where the move is read, a body may depart from them on purpose - anticipate longer, hang, hurry, refuse a rebound, stop dead - and the departure outranks the number when it reads as a decision. The bindings are the mechanics, not the intent: the beat is still paid, the contact still made, the face still flat. A move that bends the physics and completes its beats is correct animation; a move that keeps the physics and drops a beat is a defect.
+The skill is physics. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model. The rules below describe the physics a viewer expects and the read that makes it feel: a body may depart from the numbers on purpose - anticipate longer, hang, hurry, refuse a rebound, stop dead - and the departure outranks the number when it reads as a decision. The bindings are the mechanics, not the intent: the beat is still paid, the contact still made, the face still flat. A move that bends the physics and completes its beats is correct animation; a move that keeps the physics and drops a beat is a defect.
 
 ## 10.1 Why these rules
 
