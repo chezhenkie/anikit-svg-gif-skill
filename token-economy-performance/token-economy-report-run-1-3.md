@@ -84,4 +84,4 @@ One correction: the light ball stopped short of its last hops. The fix went back
 
 ## Method
 
-The figures are the provider's own counters, read from `session_message.data` in the OpenCode database in read-only mode. The window size is not recorded in the local configuration, so the report prints tokens, not a share. Sessions, briefs and notes are in `test-tools/sessions.csv`, `test-tools/prompts` and the `run-1` and `run-2` folders.
+The figures are the provider's own counters, read from `session_message.data` in the OpenCode database in read-only mode. The window size is not recorded in the local configuration, so the report prints tokens, not a share. Sessions, briefs and notes are in [test-tools/sessions.csv](test-tools/sessions.csv), [test-tools/prompts](test-tools/prompts/) and the `run-1` and `run-2` folders.

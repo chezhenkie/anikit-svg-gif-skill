@@ -38,4 +38,4 @@ Generated splits: 25,584 output and 134,273 reasoning for the first row; 28,433 
 
 ## Status
 
-Run 5 is a real-use feel run, not a benchmark; run 4 remains the quality benchmark. The layout and the red route are at run-5/gauntlet-feel/. Three prompt variants at the run-5 root, list, short and literal, are prepared and not run.
+Run 5 is a real-use feel run, not a benchmark; run 4 remains the [quality benchmark](token-economy-report-run-4.md). The [layout](run-5/gauntlet-feel/scanned-route-sketch.png) and the [red route](run-5/gauntlet-feel/scanned-route-red-line.png) are at run-5/gauntlet-feel/. The [run-5 prompt](run-5/prompts.md) and three variants at the run-5 root, [list](run-5/list.txt), [short](run-5/short.txt) and [literal](run-5/literal.txt), are prepared and not run.
