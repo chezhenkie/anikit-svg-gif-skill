@@ -2,6 +2,23 @@
 
 physics based animation with animated feel
 
+## Character redo
+
+![Run 5, character redo](run-5/v2-short-no-feel-redo-character.gif)
+
+The character redo keeps the short-no-feel redo stage, route and keys and gives the ball eyes, brows, a mouth and arms. 247 frames, 10.00 s, 800 x 512, 255 colours, 690,951 bytes. The eyes lead and react: wide at the drop, slits and an open mouth in the squeeze, up the ladder, to the brow before the launch, tired on the last rungs. The arms act on the stage: they press the kicker, catch the wall tops, reach up the ladder, swing with the hops and throw wide on the launch. The route, contacts and squeeze are the base; the character layer is new. The clip is waiting on the owner's eye, not ruled.
+
+The [prompt](run-5/v2-short-no-feel-redo-character-prompt.txt) and [clip](run-5/v2-short-no-feel-redo-character.gif) remain; the scene, timeline, build and verification sheets are not in the pruned run folder.
+
+Cost: 24m40s, 71 turns, 71 calls, 206,078 end context, 96,959 generated. The run reused the base rig and keys, so the work was the character rig and its beats, not the stage.
+
+Choices to name:
+
+- The spin dot moved from the ball's top (r 3 at y -4.4) to a rim spot (r 1.1 at orbit 8.8), so the face stays upright and the spot still reads rotation.
+- The face and arms sit inside the squash group and deform with the ball; the arms pose against surfaces without carrying a contact reaction.
+- A mouth was added although the brief named eyes and arms; at 22 px the shut-eye slits read as a second mouth without it.
+- The arms are short by design (7.6 units at r 11), so the up poses put the hands at the temples rather than above the head; the yellow gloves make them read against the red body.
+
 Run 5 is a real-use feel run from the owner's layout, not a benchmark. A ball enters the gauntlet at gate 1, follows the numbered gates, squeezes through the barrier at stage 5, is launched at gate 6, falls to gate 7, returns along the bottom through gate 8 and back to gate 1, and loops. Six versions were built; versions 5 and 6 are accepted.
 
 ![Run 5, first run, version 6](run-5/v1-gauntlet-feel-6.gif)
@@ -26,12 +43,14 @@ The short-no-feel reading was then redone with [v2-short-no-feel-redo-prompt.txt
 
 | version | frames | duration | colours | bytes | result |
 |---|---:|---:|---:|---:|---|
-| [1](run-5/gauntlet-feel/gauntlet-feel.gif) | 119 | 4.96 s | 64 | 335,376 | first clip |
-| [2](run-5/gauntlet-feel/gauntlet-feel-2.gif) | 204 | 8.48 s | 64 | 647,135 | pass-through and stage-5 waltz ruled good |
-| [3](run-5/gauntlet-feel/gauntlet-feel-3.gif) | 240 | 10.96 s | 64 | 849,923 | wrong brief; stopped after 8; evidence |
-| [4](run-5/gauntlet-feel/gauntlet-feel-4.gif) | 228 | 10.56 s | 256 | 901,575 | failed stage 5 and 7 |
-| [5](run-5/gauntlet-feel/gauntlet-feel-5.gif) | 275 | 12.20 s | 255 | 1,300,093 | accepted |
+| 1 | 119 | 4.96 s | 64 | 335,376 | first clip |
+| 2 | 204 | 8.48 s | 64 | 647,135 | pass-through and stage-5 waltz ruled good |
+| 3 | 240 | 10.96 s | 64 | 849,923 | wrong brief; stopped after 8; evidence |
+| 4 | 228 | 10.56 s | 256 | 901,575 | failed stage 5 and 7 |
+| 5 | 275 | 12.20 s | 255 | 1,300,093 | accepted |
 | [6](run-5/v1-gauntlet-feel-6.gif) | 274 | 12.20 s | 255 | 1,193,301 | accepted; six hand-drawn poses |
+
+Versions 1 to 5 are not in the pruned run folder; version 6 and the second-run clips remain.
 
 ## Cost
 
@@ -57,7 +76,7 @@ Generated is output plus reasoning. The feel-devices run reused the first run's 
 
 ## Findings
 
-Every finding from the [debrief](run-5/gauntlet-feel/debrief.md), which stays the record of the run.
+Every finding from the run-5 debrief, which the folder redo removed; this report is now the record.
 
 ### Errors in the instructions
 
@@ -123,10 +142,10 @@ Lessons:
 - Passing in front of scenery is not an error; the launch crossing the stage is a feature.
 - The stage-5 pass over the barrier was a good token-economic choice for version 2; version 5 lands the squeeze inside the gaps.
 - The ball was too big; the slower pace was kept.
-- Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame; the failure record is AGENT-FAILURES-2.md.
+- Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame; the failure record is no longer in the tree.
 - Versions 5 and 6 are accepted; the ball is characterful. Deformation and squeezing need a freeform tool later; the scan-to-vector line-tracing crate is a future idea, not a plan.
 - The owner called the short-no-feel redo brilliant; the other two second-run briefs are repeatability evidence, not new readings.
 
 ## Status
 
-Run 5 is a real-use feel run, not a benchmark; run 4 remains the [quality benchmark](token-economy-report-run-4.md). The [layout](run-5/gauntlet-feel/scanned-route-sketch.png) and the [red route](run-5/gauntlet-feel/scanned-route-red-line.png) are at run-5/gauntlet-feel/. The first run's [prompt](run-5/v1-prompt.md) and [latest clip](run-5/v1-gauntlet-feel-6.gif) are at the run-5 root. The second run's three briefs, [feel-devices](run-5/v2-feel-devices-prompt.txt), [short-no-feel](run-5/v2-short-no-feel-prompt.txt) and [literal](run-5/v2-literal-prompt.txt), and clips, [feel-devices](run-5/v2-feel-devices.gif), [short-no-feel](run-5/v2-short-no-feel.gif) and [literal](run-5/v2-literal.gif), are at the root, with the short-no-feel redo as [prompt](run-5/v2-short-no-feel-redo-prompt.txt) and [clip](run-5/v2-short-no-feel-redo.gif).
+Run 5 is a real-use feel run, not a benchmark; run 4 remains the [quality benchmark](token-economy-report-run-4.md). The [layout](run-5/scanned-route-sketch.png) is at the run-5 root; the red route is not in the pruned folder. The first run's [prompt](run-5/v1-prompt.md) and [latest clip](run-5/v1-gauntlet-feel-6.gif) are at the run-5 root. The second run's three briefs, [feel-devices](run-5/v2-feel-devices-prompt.txt), [short-no-feel](run-5/v2-short-no-feel-prompt.txt) and [literal](run-5/v2-literal-prompt.txt), and clips, [feel-devices](run-5/v2-feel-devices.gif), [short-no-feel](run-5/v2-short-no-feel.gif) and [literal](run-5/v2-literal.gif), are at the root, with the short-no-feel redo as [prompt](run-5/v2-short-no-feel-redo-prompt.txt) and [clip](run-5/v2-short-no-feel-redo.gif).

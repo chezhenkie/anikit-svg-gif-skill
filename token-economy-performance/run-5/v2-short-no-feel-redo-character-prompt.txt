@@ -1,0 +1,16 @@
+Make an animated GIF with the anikit skill. Read C:\Users\lap1user\ocdev\animated-gif-skill-proj\agent-skill\SKILL.md and both references once, then work.
+
+Source material, in this order:
+- The base contact sheet: C:\Users\lap1user\ocdev\animated-gif-skill-proj\token-economy-performance\run-5\gauntlet-feel-v2\short-no-feel-redo-sheet.png. It carries the stage, the route and 60 stored frames of the base clip; read it before any frame.
+- The base stage and rig: short-no-feel-redo-scene.svg, short-no-feel-redo-timeline.json and short-no-feel-redo-build.js, with the clip v2-short-no-feel-redo.gif, all in token-economy-performance\run-5\. Keep that stage, its 800x512 canvas and its reading of the sketch. Reuse the rail geometry and the route keys; do not redraw the stage.
+- The accepted character from the first run: gauntlet-feel\gauntlet-feel-6-sheet.png and gauntlet-feel-6.gif, for the ball's read.
+
+Do not extract frames or open single PNGs to discover the route; the sheet answers it. Crop a beat only when a face, hand or contact needs a closer look.
+
+The ball becomes a real character. Eyes, brows and a mouth carry the emotion; the arms act on the environment. The eyes widen at a drop, narrow in the squeeze, look where the ball is going, lead the anticipation, react at a landing and settle with the body. The arms push off a lip, brace in the squeeze, reach for the next ledge, swing with the hops, pull in through the funnel and throw wide on the launch. No lazy frames; every pose has a job; all-out creativity. The character reads at 800x512; keep the route.
+
+The route: the ball enters at gate 1, takes the chute to 2, the scoop to 3, and hops the steps of the launch-tube ladder up to 4. It drops through the funnel, squeezes the stage-5 slit, passes 5 and drops to the little platform at 6. From the little platform it jumps onto the launch platform and launches out of the screen at the angle that returns it to the ground at stage 7. It rolls the bottom hill, hops the steps of the left return ladder through 8 and back to gate 1, and loops.
+
+Keep maximum feel: anticipation before every hop, a hesitation at every lip, contact holds that read, a launch that reads as a decision. Every stop settles; every push-off is deliberate. Arms and eyes are never decoration.
+
+Keep every working file except the clip in C:\Users\lap1user\ocdev\animated-gif-skill-proj\token-economy-performance\run-5\gauntlet-feel-v2\ named with the prefix short-no-feel-redo-character-. Do not overwrite the redo files. Write the clip to C:\Users\lap1user\ocdev\animated-gif-skill-proj\token-economy-performance\run-5\v2-short-no-feel-redo-character.gif. Verify with one contact sheet of the new clip against the base sheet, plus crops of no more than a few beats. Stop when the output file exists.
