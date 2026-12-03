@@ -6,6 +6,8 @@ Dev test protocol. It is not part of the skill bundle and never ships in `agent-
 
 A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply. The run is naked: it stops when the output file exists, and the brief does not ask for a report.
 
+A brief that names the skill, binary or browser is guided; its cost is a lower bound, not a baseline.
+
 The test is frozen while it runs. No follow-up prompt, no edit to its inputs, the skill or the files it reads, and no kill; every run finishes, even on a wrong brief, and the unintended result is evidence. Record contamination; never repair a run in place.
 
 A debrief is evidence, not law. Weigh every finding against the run-3 benchmark and the repo principles before any change; a finding that only explains one scene does not become a rule. The owner's eye decides at each scene decision, not only at the end, and a sheet supports the look without overruling it.
@@ -67,5 +69,6 @@ The agent decides what a lesson is; write at least one. Each lesson names its ev
 - Quote the criticised line; never paraphrase it.
 - One finding per bullet; do not repeat a finding across sections.
 - Report the run, not the art. The owner judges the animation.
+- The agent animates; it does not write history or litigate rules. Keep the big picture: the read, the owner's eye, the cost.
 - A debrief with no findings still says "None" in both finding sections; silence is not a result.
 - Keep it short enough to act on.

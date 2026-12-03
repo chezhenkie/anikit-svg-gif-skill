@@ -29,7 +29,7 @@ The output extension chooses the format on the four frame routes: `.gif`, `.png`
 
 ## Token budget
 
-One animation is meant to finish in one session. Read this file and both references once, choose one route, run one command per attempt, and run the two checklists. The motion values are in the tables. When no row covers the move, compute it, snap every result to the 10 ms grid, and name the derived values in the closing message; search nothing in the repository.
+One animation finishes in one session: read this file and both references once, choose one route, run one command per attempt, then the two checklists. The tables hold the motion values; outside them, compute, snap to the 10 ms grid and name the derived values; search nothing in the repository.
 
 ## Binary
 
@@ -131,6 +131,7 @@ bin/anikit tween scene.json -o project/scene.svg
 - A transform key may set `translate` `[x, y]`, `rotate` degrees, `scale` (a number or `[x, y]`) and `skew` degrees. A part missing from a key keeps the previous key's value. Scale and rotate pivot on the SVG user-space origin, so draw a tracked element around (0, 0) and carry its position in `translate`; a centred drawing otherwise swings around the corner.
 - `svg.opacity`, `svg.fill` and `svg.stroke` keys carry `value`; `svg.stroke-width` carries a number. Colours are `#rgb` or `#rrggbb`.
 - `easing` is `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `hold`, `{"bezier": [x1, y1, x2, y2]}`, `{"steps": n, "at": "end"}` or `{"spring": {"stiffness": 400, "damping": 30, "mass": 1, "settle": 300}}`.
+- On the tween route a key on every frame makes easing unobservable; spacing is the motion.
 - `svg.opacity` and `svg.stroke-width` keys may take `motion` instead of `easing`: `{"ballistic": {"plane": 0, "restitution": 0.5}}` or `{"arc": {"bend": 0.1, "easing": "ease-in-out"}}`. Transforms cannot use ballistic motion.
 - `timing.loop` is `once`, `cycle` or `pingpong` and maps time, not the GIF repeat count. `rate` may be negative; reverse playback needs `cycle` or `pingpong`, because `once` clamps a reversed time to the start. The repeat count is still `--loop`.
 - A layer adds, multiplies or replaces a track under a time window and a weight: `{"id": "shake", "order": 1, "window": [300, 700], "weight": [{"t": 0, "value": 1}, {"t": 700, "value": 0}], "bindings": [{"target": "mark-move", "op": "add", "keys": [{"t": 0, "translate": [4, 0]}]}]}`. `order` decides application; bindings take `op` (`replace`, `add`, `multiply`, `accumulate`) and, for transforms, `mode` (`append` or `prepend`).
@@ -201,7 +202,6 @@ Frames must share one size and are sorted by name, so number them. `--hold` roun
 ## Limits
 
 - GIF is 8-bit indexed and caps at 256 colors; photos show banding without dithering. Write APNG when truecolor matters.
-- Viewers clamp short delays; keep frame delays at 20 ms or more.
 - Frames stream through the encoder, so memory follows the canvas rather than the frame count.
 - Glyph coverage follows the chosen face; a codepoint the font lacks draws an empty box.
 
