@@ -6,8 +6,6 @@ physics based animation with animated feel
 
 ## Character redo
 
-![Run 5, character redo](run-5/v2-short-no-feel-redo-character.gif)
-
 The character redo keeps the short-no-feel redo stage, route and keys and gives the ball eyes, brows, a mouth and arms. 247 frames, 10.00 s, 800 x 512, 255 colours, 690,951 bytes. The eyes lead and react: wide at the drop, slits and an open mouth in the squeeze, up the ladder, to the brow before the launch, tired on the last rungs. The arms act on the stage: they press the kicker, catch the wall tops, reach up the ladder, swing with the hops and throw wide on the launch. The route, contacts and squeeze are the base; the character layer is new. The clip is waiting on the owner's eye, not ruled.
 
 The [prompt](run-5/v2-short-no-feel-redo-character-prompt.txt) and [clip](run-5/v2-short-no-feel-redo-character.gif) remain; the scene, timeline, build and verification sheets are not in the pruned run folder.
@@ -22,8 +20,6 @@ Choices to name:
 - The arms are short by design (7.6 units at r 11), so the up poses put the hands at the temples rather than above the head; the yellow gloves make them read against the red body.
 
 Run 5 is a real-use feel run from the owner's layout, not a benchmark. A ball enters the gauntlet at gate 1, follows the numbered gates, squeezes through the barrier at stage 5, is launched at gate 6, falls to gate 7, returns along the bottom through gate 8 and back to gate 1, and loops. Six versions were built; versions 5 and 6 are accepted.
-
-![Run 5, first run, version 6](run-5/v1-gauntlet-feel-6.gif)
 
 Version 6 is 274 frames, 12.20 s, 680 x 440, 255 colours and 1,193,301 bytes. The stage-5 squeeze uses six deformed poses redrawn from the owner's eight hand frames; the animation frames use the redrawn poses, not the scans.
 
