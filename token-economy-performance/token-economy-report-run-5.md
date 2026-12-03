@@ -62,6 +62,7 @@ Generated is output plus reasoning. The feel-devices run reused the first run's 
 - The ball was too big; the slower pace was kept.
 - Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame; the failure record is AGENT-FAILURES-2.md.
 - Versions 5 and 6 are accepted; the ball is characterful. Deformation and squeezing need a freeform tool later; the scan-to-vector line-tracing crate is a future idea, not a plan.
+- The owner called the short-no-feel redo brilliant; the other two second-run briefs are repeatability evidence, not new readings.
 
 ## Status
 
