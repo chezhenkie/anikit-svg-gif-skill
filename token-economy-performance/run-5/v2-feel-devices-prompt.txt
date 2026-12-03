@@ -3,4 +3,4 @@ Make an animated GIF with the anikit skill from the owner's layout at {repo}\tok
 
 Brief: a ball enters the gauntlet at gate 1, follows the numbered gates, squeezes through the barrier at stage 5, is launched at gate 6, falls to gate 7, returns along the bottom through gate 8 and back to gate 1, and loops. Make the feel read: anticipation, a wobble, a hesitation, contact holds that read, and a launch that reads as a decision.
 
-Write the clip to {repo}\token-economy-performance\run-5\gauntlet-feel-list.gif. Stop when the output file exists.
+Keep every working file except the clip in {repo}\token-economy-performance\run-5\gauntlet-feel-v2\ named with the prefix feel-devices-. Write the clip to {repo}\token-economy-performance\run-5\v2-feel-devices.gif. Stop when the output file exists.

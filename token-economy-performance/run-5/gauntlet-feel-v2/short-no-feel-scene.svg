@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="512" viewBox="0 0 800 512">
+<style>
+  .railink{fill:none;stroke:#23211d;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+  .railfill{fill:none;stroke:#e2d8c2;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .ink{fill:none;stroke:#23211d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .thin{fill:none;stroke:#23211d;stroke-width:1.6;stroke-linecap:round;opacity:.4}
+  .num{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:16px;fill:#23211d;text-anchor:middle;paint-order:stroke;stroke:#f7f2e7;stroke-width:4px;stroke-linejoin:round}
+  .sign{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:23px;letter-spacing:6px;fill:#23211d;text-anchor:middle}
+</style>
+<defs>
+  <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="9" height="9" fill="#fffdf7"/>
+    <line x1="0" y1="0" x2="0" y2="9" stroke="#23211d" stroke-width="2.2"/>
+  </pattern>
+</defs>
+
+<rect width="800" height="512" fill="#f7f2e7"/>
+<rect x="18" y="16" width="764" height="480" rx="12" fill="none" stroke="#23211d" stroke-width="3"/>
+
+<!-- bottom hill -->
+<path d="M 96 456 C 132 450 176 436 218 424 C 262 434 304 452 332 470 L 332 490 L 96 490 Z" fill="#ece4d1" stroke="#23211d" stroke-width="3.5" stroke-linejoin="round"/>
+<path data-rail="hill" d="M 96 456 C 132 450 176 436 218 424 C 262 434 304 452 332 470" fill="none" stroke="none"/>
+
+<!-- gate 1 ledge -->
+<path data-rail="ledge" class="railink" d="M 94 110 L 218 110"/>
+<path class="railfill" d="M 94 110 L 218 110"/>
+<path d="M 156 111 L 172 133 L 188 111 Z" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="218" cy="110" r="5" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+
+<!-- chute 1 to 2 -->
+<path data-rail="chute1" class="railink" d="M 230 146 C 258 190 288 232 312 268"/>
+<path class="railfill" d="M 230 146 C 258 190 288 232 312 268"/>
+
+<!-- scoop 2 to 3 -->
+<path data-rail="scoop" class="railink" d="M 312 268 C 344 302 386 318 424 312 C 450 308 464 294 474 272"/>
+<path class="railfill" d="M 312 268 C 344 302 386 318 424 312 C 450 308 464 294 474 272"/>
+
+<!-- kicker at gate 3 -->
+<rect x="446" y="275" width="56" height="8" rx="2" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+<path class="ink" stroke-width="2.5" d="M 454 283 L 460 293 L 466 283 L 472 293 L 478 283 L 484 293 L 490 283"/>
+<rect x="446" y="295" width="56" height="4" fill="#e2d8c2" stroke="#23211d" stroke-width="2"/>
+
+<!-- launch tube 3 to 4 -->
+<path class="ink" stroke-width="3.5" d="M 452 258 C 466 210 480 152 494 102"/>
+<path class="ink" stroke-width="3.5" d="M 496 264 C 510 218 522 158 538 112"/>
+<path class="thin" d="M 456 220 L 508 220 M 466 176 L 518 176 M 478 132 L 530 132"/>
+
+<!-- funnel above the barrier -->
+<path class="ink" stroke-width="6" d="M 560 146 L 620 206"/>
+<path class="ink" stroke-width="6" d="M 692 146 L 642 206"/>
+
+<!-- stage 5 barrier -->
+<rect x="600" y="206" width="22" height="94" fill="url(#hatch)" stroke="#23211d" stroke-width="2.5"/>
+<rect x="638" y="206" width="22" height="94" fill="url(#hatch)" stroke="#23211d" stroke-width="2.5"/>
+<rect x="588" y="300" width="34" height="8" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+<rect x="638" y="300" width="34" height="8" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+
+<!-- chute 5 to 6 -->
+<path data-rail="chute56" class="railink" d="M 635 332 C 648 340 663 360 676 384 C 683 404 679 422 670 433"/>
+<path class="railfill" d="M 635 332 C 648 340 663 360 676 384 C 683 404 679 422 670 433"/>
+
+<!-- launch box -->
+<rect x="330" y="448" width="382" height="40" rx="4" fill="#fffdf7" stroke="#23211d" stroke-width="3"/>
+<rect x="618" y="430" width="94" height="8" rx="3" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+<path class="ink" stroke-width="2.5" d="M 640 438 L 646 446 L 652 438 L 658 446 L 664 438 M 668 438 L 674 446 L 680 438 L 686 446 L 692 438 M 696 438 L 702 446 L 708 438"/>
+<text class="sign" x="495" y="477">LAUNCH</text>
+
+<!-- return lift -->
+<path class="ink" stroke-width="4" d="M 52 92 L 52 456"/>
+<path class="ink" stroke-width="4" d="M 94 110 L 94 456"/>
+<path class="thin" d="M 52 430 L 94 430 M 52 403 L 94 403 M 52 376 L 94 376 M 52 349 L 94 349 M 52 322 L 94 322 M 52 295 L 94 295 M 52 268 L 94 268 M 52 241 L 94 241 M 52 214 L 94 214 M 52 187 L 94 187 M 52 160 L 94 160 M 52 133 L 94 133"/>
+<circle cx="52" cy="92" r="4" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+<circle cx="94" cy="110" r="4" fill="#e2d8c2" stroke="#23211d" stroke-width="2.5"/>
+
+<!-- numbered gates -->
+<g><circle cx="124" cy="96" r="18" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="124" y="101.5">1</text></g>
+<g><circle cx="318" cy="256" r="18" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="318" y="261.5">2</text></g>
+<g><circle cx="468" cy="258" r="18" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="468" y="263.5">3</text></g>
+<g><circle cx="513" cy="94" r="18" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="513" y="99.5">4</text></g>
+<g><circle cx="638" cy="316" r="17" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="638" y="321.5">5</text></g>
+<g><circle cx="678" cy="405" r="17" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="678" y="410.5">6</text></g>
+<g><circle cx="188" cy="414" r="17" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="188" y="419.5">7</text></g>
+<g><circle cx="74" cy="264" r="17" fill="none" stroke="#23211d" stroke-width="3"/><text class="num" x="74" y="269.5">8</text></g>
+
+<!-- ball, centred on the origin so rotate and scale pivot on it -->
+<g id="ball">
+  <circle r="11" fill="#d9482f" stroke="#23211d" stroke-width="2.5"/>
+  <circle cx="0" cy="-4.4" r="3" fill="#f2b632" stroke="#23211d" stroke-width="1.3"/>
+</g>
+
+<!-- slit edges in front, so the squeeze is pinched by the barrier -->
+<path class="ink" stroke-width="2" d="M 621 208 L 621 300 M 639 208 L 639 300"/>
+</svg>

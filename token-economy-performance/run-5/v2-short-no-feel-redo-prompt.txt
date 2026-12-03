@@ -1,0 +1,8 @@
+You are a subagent spawned by another session.
+Make an animated GIF with the anikit skill. The base is the short-no-feel reading of the owner's layout: {repo}\token-economy-performance\run-5\gauntlet-feel-v2\short-no-feel-scene.svg, with the route in short-no-feel-timeline.json and short-no-feel-build.js and the clip {repo}\token-economy-performance\run-5\v2-short-no-feel.gif. Keep that stage, its 800x512 canvas and its reading of the sketch; rebuild the motion.
+
+Brief: the ball enters at gate 1, takes the chute to 2, the scoop to 3, and hops the steps of the launch-tube ladder up to 4. It drops through the funnel, squeezes the stage-5 slit, passes 5 and drops to the little platform at 6. From the little platform it jumps onto the launch platform and launches out of the screen at the angle that returns it to the ground at stage 7. It rolls the bottom hill, hops the steps of the left return ladder through 8 and back to gate 1, and loops.
+
+Give it maximum feel: anticipation before every hop, a hesitation at every lip, character in the body, contact holds that read, and a launch that reads as a decision. Every stop settles; every push-off is deliberate.
+
+Keep every working file except the clip in {repo}\token-economy-performance\run-5\gauntlet-feel-v2\ named with the prefix short-no-feel-redo-. Write the clip to {repo}\token-economy-performance\run-5\v2-short-no-feel-redo.gif. Do not overwrite v2-short-no-feel.gif. Stop when the output file exists.
