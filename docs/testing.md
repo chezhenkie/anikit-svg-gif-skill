@@ -6,7 +6,7 @@ Dev test protocol. It is not part of the skill bundle and never ships in `agent-
 
 A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply. The run is naked: it stops when the output file exists, and the brief does not ask for a report.
 
-The test is frozen while it runs. No follow-up prompt, no edit to its inputs, the skill or the files it reads, and no kill unless ordered. Record contamination; never repair a run in place.
+The test is frozen while it runs. No follow-up prompt, no edit to its inputs, the skill or the files it reads, and no kill; every run finishes, even on a wrong brief, and the unintended result is evidence. Record contamination; never repair a run in place.
 
 A debrief is evidence, not law. Weigh every finding against the run-3 benchmark and the repo principles before any change; a finding that only explains one scene does not become a rule. The owner's eye decides at each scene decision, not only at the end, and a sheet supports the look without overruling it.
 
@@ -21,6 +21,10 @@ A miss is fixed in the scene, not in the manual. No rule, field, example or refe
 Read the run's numbers before the follow-up. The debrief question is mandatory after every new capability. A correction is a new run in the same session, measured from its current peak. A finished result is never edited to improve it.
 
 Every run reports its cost: calls, context tokens and wall time, against the previous run of the same job. A run that costs more is a regression until the cause is named. Cost is part of the test, not a separate performance round.
+
+### The owner's ruling
+
+The owner is the final arbiter: the owner watches the clip and decides what is a defect and what is a feature. A debrief finding is evidence, not a verdict. No correction run starts until the owner has reviewed the debrief and the clip and given the correction in their words.
 
 ## Two test sizes
 
@@ -49,6 +53,10 @@ Places where an instruction allowed more than one reading. Quote the line, list 
 ### Pain points
 
 The steps that took longest, longest first. State the attempts and retries, the failed commands and the tool calls, and name the exact step. The cost figures belong in the Cost section.
+
+### Rule bending
+
+Name every physics or motion rule the run bent, the beat where it happened, the reason, and whether the bend makes the clip richer or worse. A bend that reads worse is a defect, not a liberty. The owner's eye decides.
 
 ### Lessons learned
 
