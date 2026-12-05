@@ -1699,7 +1699,7 @@ mod tests {
         assert!(!dir.join("scene.tmp.json").exists());
 
         let err = run(&args(&["import", input.to_str().unwrap(), "--fps", "15"])).unwrap_err();
-        assert!(err.to_string().contains("multiple of 10 ms"));
+        assert!(err.to_string().contains("1, 2, 4, 5, 10, 20, 25 or 50"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
