@@ -109,6 +109,24 @@ pub fn stream_output(
     }
 }
 
+/// Open a GIF stream with a palette the caller already built, so the palette
+/// can cover a whole loop without keeping sample frames.
+pub fn stream_output_palette(
+    path: &Path,
+    palette: Palette,
+    options: StreamOptions,
+) -> Result<OutputStream> {
+    if options.format != OutputFormat::Gif {
+        return Err(Error::invalid("a supplied palette needs GIF output"));
+    }
+    if palette.is_empty() {
+        return Err(Error::invalid("the palette is empty"));
+    }
+    Ok(OutputStream::Gif(gif_stream_palette(
+        path, palette, options,
+    )?))
+}
+
 /// Start a GIF stream from the frames that build the palette.
 fn gif_stream(path: &Path, samples: &[Frame], options: StreamOptions) -> Result<GifStream> {
     let Some(first) = samples.first() else {
@@ -134,6 +152,11 @@ fn gif_stream(path: &Path, samples: &[Frame], options: StreamOptions) -> Result<
     }
 
     let palette = Palette::from_frames(samples, options.colors)?;
+    gif_stream_palette(path, palette, options)
+}
+
+/// Start a GIF stream from a finished palette.
+fn gif_stream_palette(path: &Path, palette: Palette, options: StreamOptions) -> Result<GifStream> {
     let quantizer = Quantizer::new(palette.clone());
     if let Some(parent) = path
         .parent()

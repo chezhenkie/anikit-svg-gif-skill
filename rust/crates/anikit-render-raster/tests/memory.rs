@@ -1,7 +1,7 @@
 //! Peak memory of the images route against input size (part 03.4, part 08.3).
 //!
 //! The route streams its sources, so the peak should follow the canvas and the
-//! twelve palette samples, not the number of frames. These checks compare the
+//! palette histogram, not the number of frames. These checks compare the
 //! high-water mark of a small input with a much larger one.
 
 use std::path::{Path, PathBuf};

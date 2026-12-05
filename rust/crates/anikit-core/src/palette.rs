@@ -21,64 +21,11 @@ impl Palette {
         if frames.is_empty() {
             return Err(Error::invalid("no frames to sample a palette from"));
         }
-        if !(2..=255).contains(&colors) {
-            return Err(Error::invalid(format!(
-                "palette size must be between 2 and 255, got {colors}"
-            )));
-        }
-
-        let mut count = vec![0u32; BIN_COUNT];
-        let mut sums = vec![[0u64; 3]; BIN_COUNT];
+        let mut builder = PaletteBuilder::new();
         for frame in frames {
-            let (pixels, _) = frame.data().as_chunks::<3>();
-            for px in pixels {
-                let bin = bin_index(px[0], px[1], px[2]);
-                count[bin] += 1;
-                sums[bin][0] += px[0] as u64;
-                sums[bin][1] += px[1] as u64;
-                sums[bin][2] += px[2] as u64;
-            }
+            builder.add(frame);
         }
-
-        let mut boxes = vec![Extent {
-            lo: [0, 0, 0],
-            hi: [31, 31, 31],
-        }];
-        while boxes.len() < colors {
-            let mut best: Option<(usize, u32, Extent, Extent)> = None;
-            for (i, ext) in boxes.iter().enumerate() {
-                let Some((left, right)) = split(&count, ext) else {
-                    continue;
-                };
-                let n = count_in(&count, ext);
-                if n > 0 && best.is_none_or(|(_, most, _, _)| n > most) {
-                    best = Some((i, n, left, right));
-                }
-            }
-            let Some((i, _, left, right)) = best else {
-                break;
-            };
-            boxes[i] = left;
-            boxes.push(right);
-        }
-
-        let mut palette = Vec::with_capacity(boxes.len());
-        for ext in &boxes {
-            let (n, sum) = stats(&count, &sums, ext);
-            if n == 0 {
-                continue;
-            }
-            let n = n as u64;
-            palette.push([
-                ((sum[0] + n / 2) / n) as u8,
-                ((sum[1] + n / 2) / n) as u8,
-                ((sum[2] + n / 2) / n) as u8,
-            ]);
-        }
-        if palette.is_empty() {
-            return Err(Error::invalid("palette came out empty"));
-        }
-        Ok(Palette { colors: palette })
+        builder.build(colors)
     }
 
     /// A palette from an explicit list, for tests and for exact fixtures.
@@ -107,6 +54,89 @@ impl Palette {
 impl std::fmt::Debug for Palette {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Palette {} colours", self.colors.len())
+    }
+}
+
+/// A histogram that frames feed one at a time, so a palette can cover a whole
+/// loop without keeping its frames.
+pub struct PaletteBuilder {
+    count: Vec<u32>,
+    sums: Vec<[u64; 3]>,
+}
+
+impl Default for PaletteBuilder {
+    fn default() -> PaletteBuilder {
+        PaletteBuilder::new()
+    }
+}
+
+impl PaletteBuilder {
+    pub fn new() -> PaletteBuilder {
+        PaletteBuilder {
+            count: vec![0u32; BIN_COUNT],
+            sums: vec![[0u64; 3]; BIN_COUNT],
+        }
+    }
+
+    /// Add every pixel of one frame.
+    pub fn add(&mut self, frame: &Frame) {
+        let (pixels, _) = frame.data().as_chunks::<3>();
+        for px in pixels {
+            let bin = bin_index(px[0], px[1], px[2]);
+            self.count[bin] += 1;
+            self.sums[bin][0] += px[0] as u64;
+            self.sums[bin][1] += px[1] as u64;
+            self.sums[bin][2] += px[2] as u64;
+        }
+    }
+
+    /// Cut the histogram into at most `colors` entries.
+    pub fn build(&self, colors: usize) -> Result<Palette> {
+        if !(2..=255).contains(&colors) {
+            return Err(Error::invalid(format!(
+                "palette size must be between 2 and 255, got {colors}"
+            )));
+        }
+
+        let mut boxes = vec![Extent {
+            lo: [0, 0, 0],
+            hi: [31, 31, 31],
+        }];
+        while boxes.len() < colors {
+            let mut best: Option<(usize, u32, Extent, Extent)> = None;
+            for (i, ext) in boxes.iter().enumerate() {
+                let Some((left, right)) = split(&self.count, ext) else {
+                    continue;
+                };
+                let n = count_in(&self.count, ext);
+                if n > 0 && best.is_none_or(|(_, most, _, _)| n > most) {
+                    best = Some((i, n, left, right));
+                }
+            }
+            let Some((i, _, left, right)) = best else {
+                break;
+            };
+            boxes[i] = left;
+            boxes.push(right);
+        }
+
+        let mut palette = Vec::with_capacity(boxes.len());
+        for ext in &boxes {
+            let (n, sum) = stats(&self.count, &self.sums, ext);
+            if n == 0 {
+                continue;
+            }
+            let n = n as u64;
+            palette.push([
+                ((sum[0] + n / 2) / n) as u8,
+                ((sum[1] + n / 2) / n) as u8,
+                ((sum[2] + n / 2) / n) as u8,
+            ]);
+        }
+        if palette.is_empty() {
+            return Err(Error::invalid("palette came out empty"));
+        }
+        Ok(Palette { colors: palette })
     }
 }
 

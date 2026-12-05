@@ -28,8 +28,10 @@ pub use frame::Frame;
 pub use inspect::{OutputInfo, inspect, inspect_apng, inspect_apng_file, inspect_file};
 pub use limits::{MAX_CANVAS, MAX_FRAMES, check_canvas, check_frames};
 pub use output::{OutputFormat, OutputSummary};
-pub use palette::Palette;
+pub use palette::{Palette, PaletteBuilder};
 pub use quantize::{Dither, Quantizer};
-pub use stream::{FrameSink, GifStream, OutputStream, StreamOptions, stream_output};
+pub use stream::{
+    FrameSink, GifStream, OutputStream, StreamOptions, stream_output, stream_output_palette,
+};
 pub use time::{DELAY_UNIT_MS, MIN_DELAY_MS, snap_delay, snap_total};
 pub use writer::temp_path;

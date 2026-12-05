@@ -1,14 +1,14 @@
 //! The stills plan: holds, crossfades and Ken Burns windows, streamed out.
 //!
 //! Sources are decoded one frame at a time and finished frames are never held:
-//! the peak is the canvas, the pair a crossfade blends and the twelve palette
-//! samples. A GIF palette pass reads its sources a second time.
+//! the peak is the canvas, the pair a crossfade blends and the palette
+//! histogram. A GIF palette pass reads its sources a second time.
 
 use std::path::{Path, PathBuf};
 
 use anikit_core::{
-    Dither, Error, Frame, FrameSink, MIN_DELAY_MS, OutputFormat, OutputSummary, Result,
-    StreamOptions, check_canvas, check_frames, stream_output,
+    Dither, Error, Frame, FrameSink, MIN_DELAY_MS, OutputFormat, OutputSummary, PaletteBuilder,
+    Result, StreamOptions, check_canvas, check_frames, stream_output, stream_output_palette,
 };
 use anikit_time::FramePlan;
 
@@ -82,30 +82,35 @@ pub fn write_slideshow(folder: &Path, out: &Path, options: &Options) -> Result<R
         size,
     };
 
-    let mut samples = Vec::new();
-    if format == OutputFormat::Gif {
-        let picks = picks(count);
-        compose(&files, options, &slides, &first, &mut |index, frame, _| {
-            if picks.contains(&index) {
-                samples.push(frame.clone());
+    // The palette pass is GIF only; APNG stores truecolor frames (part 12).
+    // Every distinct frame feeds the histogram once, so a crossfade keeps its
+    // blended colours without keeping the frames.
+    let palette = if format == OutputFormat::Gif {
+        let mut builder = PaletteBuilder::new();
+        compose(&files, options, &slides, &first, &mut |_, frame, push| {
+            if push {
+                builder.add(frame);
             }
             Ok(())
         })?;
-    }
+        Some(builder.build(options.colors)?)
+    } else {
+        None
+    };
 
-    let mut stream = stream_output(
-        out,
-        &samples,
-        StreamOptions {
-            format,
-            width: size.0,
-            height: size.1,
-            loop_count: options.loop_count,
-            colors: options.colors,
-            dither: options.dither,
-            total_ms: plan.total_ms(),
-        },
-    )?;
+    let stream_options = StreamOptions {
+        format,
+        width: size.0,
+        height: size.1,
+        loop_count: options.loop_count,
+        colors: options.colors,
+        dither: options.dither,
+        total_ms: plan.total_ms(),
+    };
+    let mut stream = match palette {
+        Some(palette) => stream_output_palette(out, palette, stream_options)?,
+        None => stream_output(out, &[], stream_options)?,
+    };
 
     let mut first_out: Option<Frame> = None;
     compose(
@@ -129,17 +134,6 @@ pub fn write_slideshow(folder: &Path, out: &Path, options: &Options) -> Result<R
     let summary = stream.finish()?;
     let first = first_out.ok_or_else(|| Error::invalid("no frames were rendered"))?;
     Ok(Rendered { summary, first })
-}
-
-/// The palette sample indices, spread over the plan.
-fn picks(count: usize) -> Vec<usize> {
-    if count <= 12 {
-        (0..count).collect()
-    } else {
-        (0..12)
-            .map(|index| (index as f64 * (count - 1) as f64 / 11.0).round() as usize)
-            .collect()
-    }
 }
 
 /// Decoded stills across a folder, one frame at a time.
@@ -574,6 +568,39 @@ mod tests {
         // Two holds and two blends per image; the plan is fourteen frames.
         assert_eq!(result.summary.frames, 6);
         assert_eq!(result.summary.total_ms, 1400);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_crossfade_keeps_every_blend() {
+        let dir = scratch("crossfade-blends");
+        for (index, colour) in [
+            [255, 0, 0],
+            [0, 255, 0],
+            [0, 0, 255],
+            [255, 255, 0],
+            [255, 0, 255],
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            png(&dir.join(format!("{}.png", index + 1)), 80, 80, colour);
+        }
+        let mut opts = options(Mode::Crossfade);
+        opts.width = 80;
+        opts.height = Some(80);
+        opts.fps = 12;
+        opts.hold = 1.2;
+        opts.transition = 0.5;
+        let out = dir.join("out.gif");
+        let result = write_slideshow(&dir, &out, &opts).unwrap();
+        // Five holds and six blends on each of the five fades: 35 stored from 100 planned.
+        assert_eq!(result.summary.frames, 35);
+        assert_eq!(result.summary.total_ms, 8330);
+        let stored = delays(&out);
+        assert_eq!(stored.len(), 35);
+        assert_eq!(stored.iter().sum::<u32>(), 8330);
+        assert_eq!(stored.iter().filter(|delay| **delay > 100).count(), 5);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
