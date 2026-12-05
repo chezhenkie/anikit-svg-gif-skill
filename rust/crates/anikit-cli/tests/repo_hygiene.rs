@@ -78,6 +78,20 @@ fn text_files_are_ascii_with_lf_endings() {
 }
 
 #[test]
+fn the_windows_resource_names_the_copyright_holder() {
+    let license = std::fs::read_to_string(root().join("LICENSE")).expect("read LICENSE");
+    let holder = license
+        .lines()
+        .find(|line| line.starts_with("Copyright"))
+        .expect("LICENSE has a copyright line")
+        .trim();
+    let build = std::fs::read_to_string(root().join("rust/crates/anikit-cli/build.rs"))
+        .expect("read build.rs");
+    let expected = format!("\\\"LegalCopyright\\\", \\\"{holder}\\\"");
+    assert!(build.contains(&expected), "build.rs lacks {expected}");
+}
+
+#[test]
 fn no_machine_paths_are_tracked() {
     // Rust sources hold paths as test data, so this scan covers the prose and
     // the scripts; ASCII and LF still cover every text file.

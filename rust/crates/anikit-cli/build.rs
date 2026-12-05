@@ -103,7 +103,7 @@ BEGIN\n\
       VALUE \"FileDescription\", \"anikit\"\n\
       VALUE \"FileVersion\", \"{version}\"\n\
       VALUE \"InternalName\", \"anikit\"\n\
-      VALUE \"LegalCopyright\", \"MIT\"\n\
+      VALUE \"LegalCopyright\", \"Copyright (c) 2026 westercoder\"\n\
       VALUE \"OriginalFilename\", \"anikit.exe\"\n\
       VALUE \"ProductName\", \"anikit\"\n\
       VALUE \"ProductVersion\", \"{version}\"\n\
