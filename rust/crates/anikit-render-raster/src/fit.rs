@@ -62,7 +62,30 @@ pub fn contain(still: &Frame, size: (u32, u32), background: [u8; 3]) -> Result<F
 }
 
 /// The 2x base a Ken Burns window crops from, so the window never upscales.
-pub fn zoom_base(still: &Frame, size: (u32, u32), fit: Fit, background: [u8; 3]) -> Result<Frame> {
+///
+/// The source must cover the window the zoom samples, or the still is scaled
+/// up before it is cropped and the Ken Burns move softens.
+pub fn zoom_base(
+    still: &Frame,
+    size: (u32, u32),
+    fit: Fit,
+    background: [u8; 3],
+    zoom: f64,
+) -> Result<Frame> {
+    if !zoom.is_finite() || zoom < 1.0 {
+        return Err(Error::invalid("zoom must be 1.0 or more"));
+    }
+    let window_w = ((size.0 as f64 * 2.0 / zoom).round() as u32).max(1);
+    let window_h = ((size.1 as f64 * 2.0 / zoom).round() as u32).max(1);
+    if still.width() < window_w || still.height() < window_h {
+        return Err(Error::invalid(format!(
+            "kenburns source {} x {} is smaller than the {} x {} zoom window",
+            still.width(),
+            still.height(),
+            window_w,
+            window_h
+        )));
+    }
     let prepared = match fit {
         Fit::Cover => to_rgba(still),
         Fit::Contain => to_rgba(&contain(still, size, background)?),

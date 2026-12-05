@@ -417,6 +417,7 @@ impl Scene<'_> {
                 self.size,
                 self.options.fit,
                 self.options.bg,
+                self.options.zoom,
             )?));
         }
         let frame = match self.options.fit {
@@ -520,6 +521,37 @@ mod tests {
             out.push(frame.delay as u32 * 10);
         }
         out
+    }
+
+    #[test]
+    fn a_kenburns_source_smaller_than_the_window_is_refused() {
+        let dir = scratch("kenburns-small");
+        png(&dir.join("1.png"), 100, 100, [30, 60, 90]);
+        let mut opts = options(Mode::KenBurns);
+        opts.width = 800;
+        opts.height = Some(800);
+        opts.zoom = 1.1;
+        let out = dir.join("out.gif");
+        let err = write_slideshow(&dir, &out, &opts).unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("100 x 100"), "{text}");
+        assert!(text.contains("zoom window"), "{text}");
+        assert!(!out.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_kenburns_source_that_covers_the_window_builds() {
+        let dir = scratch("kenburns-large");
+        png(&dir.join("1.png"), 1600, 900, [30, 60, 90]);
+        let mut opts = options(Mode::KenBurns);
+        opts.width = 800;
+        opts.height = Some(450);
+        opts.zoom = 1.1;
+        let out = dir.join("out.gif");
+        let result = write_slideshow(&dir, &out, &opts).unwrap();
+        assert!(result.summary.frames >= 1);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -643,8 +675,8 @@ mod tests {
     #[test]
     fn kenburns_changes_the_picture_within_a_hold() {
         let dir = scratch("kenburns");
-        gradient_png(&dir.join("1.png"), 40, 20, 0);
-        gradient_png(&dir.join("2.png"), 40, 20, 90);
+        gradient_png(&dir.join("1.png"), 80, 40, 0);
+        gradient_png(&dir.join("2.png"), 80, 40, 90);
         let out = dir.join("out.gif");
         let mut opts = options(Mode::KenBurns);
         opts.zoom = 1.5;
