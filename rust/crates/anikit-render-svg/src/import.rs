@@ -226,9 +226,9 @@ fn validate(input: &Path, out: &Path, options: &ImportOptions) -> Result<()> {
     Ok(())
 }
 
-/// A rate whose delay is a whole unit on the 10 ms grid.
+/// One of the documented import rates; its delay is a whole 10 ms unit.
 fn exact_rate(fps: u32) -> bool {
-    fps > 0 && 1000 % fps == 0 && (1000 / fps).is_multiple_of(10)
+    matches!(fps, 1 | 2 | 4 | 5 | 10 | 20 | 25 | 50)
 }
 
 fn loop_name(mode: LoopMode) -> &'static str {
@@ -1495,14 +1495,14 @@ mod tests {
         };
         let err = write_import(&input, &out, &long).unwrap_err();
         assert!(err.to_string().contains("100000"), "{err}");
-        for fps in [8, 40] {
+        for fps in [8, 15, 40, 100] {
             let options = ImportOptions {
                 fps,
                 ..options.clone()
             };
             let err = write_import(&input, &out, &options).unwrap_err();
             assert!(
-                err.to_string().contains("multiple of 10 ms"),
+                err.to_string().contains("1, 2, 4, 5, 10, 20, 25 or 50"),
                 "fps {fps}: {err}"
             );
         }
