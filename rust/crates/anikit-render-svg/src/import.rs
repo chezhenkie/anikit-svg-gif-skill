@@ -1401,7 +1401,7 @@ mod tests {
             tx: 12.0,
             ty: -4.0,
         };
-        let rebuilt = Transform::from_decomposed(&value.decompose());
+        let rebuilt = value.decompose().transform();
         for (a, b) in [
             (value.m11, rebuilt.m11),
             (value.m12, rebuilt.m12),

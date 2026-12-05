@@ -220,9 +220,9 @@ pub(crate) fn combine(base: Value, layer: Value, op: Op, mode: AddMode) -> Value
                 let value = if op == Op::Accumulate {
                     a.accumulate(&b)
                 } else if mode == AddMode::Prepend {
-                    b.mul(&a)
+                    b.compose(&a)
                 } else {
-                    a.mul(&b)
+                    a.compose(&b)
                 };
                 Value::Transform(value)
             }
@@ -239,9 +239,9 @@ pub(crate) fn combine(base: Value, layer: Value, op: Op, mode: AddMode) -> Value
             (Value::Opacity(a), Value::Opacity(b)) => Value::Opacity(a * b),
             (Value::Transform(a), Value::Transform(b)) => {
                 Value::Transform(if mode == AddMode::Prepend {
-                    b.mul(&a)
+                    b.compose(&a)
                 } else {
-                    a.mul(&b)
+                    a.compose(&b)
                 })
             }
             (Value::Color(a), Value::Color(b)) => Value::Color(Color {
@@ -258,7 +258,7 @@ pub(crate) fn combine(base: Value, layer: Value, op: Op, mode: AddMode) -> Value
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::value::Transform;
+    use crate::value::Pose;
 
     #[test]
     fn colour_add_keeps_the_base_alpha() {
@@ -273,16 +273,16 @@ mod tests {
 
     #[test]
     fn append_and_prepend_put_a_rotation_in_different_frames() {
-        let base = Value::Transform(Transform::translate(10.0, 0.0));
-        let layer = Value::Transform(Transform::rotate(std::f64::consts::FRAC_PI_2));
+        let base = Value::Transform(Pose::translate(10.0, 0.0));
+        let layer = Value::Transform(Pose::rotate(std::f64::consts::FRAC_PI_2));
         let Value::Transform(append) = combine(base, layer, Op::Add, AddMode::Append) else {
             panic!("expected a transform");
         };
         let Value::Transform(prepend) = combine(base, layer, Op::Add, AddMode::Prepend) else {
             panic!("expected a transform");
         };
-        let a = append.apply(0.0, 0.0);
-        let p = prepend.apply(0.0, 0.0);
+        let a = append.transform().apply(0.0, 0.0);
+        let p = prepend.transform().apply(0.0, 0.0);
         assert!((a[0] - 10.0).abs() < 1e-9 && a[1].abs() < 1e-9, "{a:?}");
         assert!(p[0].abs() < 1e-9 && (p[1] - 10.0).abs() < 1e-9, "{p:?}");
     }

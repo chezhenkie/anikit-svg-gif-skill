@@ -25,4 +25,4 @@ pub use raster::{Blend, FitMode, RasterKey, RasterPlan, RasterRef, RasterStep, R
 pub use time::{LoopMode, Timing};
 pub use timeline::{Plan, PreparedProperty, Property, Timeline};
 pub use track::{Ballistic, Curve, Key, Lerp, Motion, Smooth, Track};
-pub use value::{Color, Decomposed, Transform, Value};
+pub use value::{Color, Pose, Transform, Value};

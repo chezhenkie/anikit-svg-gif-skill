@@ -999,13 +999,13 @@ mod tests {
 
     #[test]
     fn monotone_rejects_non_scalars() {
-        use crate::value::{Transform, Value};
+        use crate::value::{Pose, Value};
         let scalar =
             Track::new(vec![Key::new(0, 0.5f32), Key::new(1, 1.0f32)]).smooth(Smooth::Monotone);
         assert!(scalar.prepare().is_ok());
         let bad = Track::new(vec![
-            Key::new(0, Value::Transform(Transform::IDENTITY)),
-            Key::new(1, Value::Transform(Transform::translate(1.0, 0.0))),
+            Key::new(0, Value::Transform(Pose::IDENTITY)),
+            Key::new(1, Value::Transform(Pose::translate(1.0, 0.0))),
         ])
         .smooth(Smooth::Monotone);
         assert!(bad.prepare().is_err());

@@ -5,8 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use anikit_tween::{
     Binding, Color, Command, Ease, Grid, GridKey, GridTrack, Key, Layer, LayerId, LoopMode, Op,
-    Path, PathKey, PathTrack, Plan, Point, PropId, Property, Timeline, Timing, Track, Transform,
-    Value,
+    Path, PathKey, PathTrack, Plan, Point, Pose, PropId, Property, Timeline, Timing, Track, Value,
 };
 
 static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
@@ -66,7 +65,7 @@ fn build_plan() -> Plan {
         .binding(Binding::new(
             PropId::new(0, 2),
             Op::Add,
-            Track::constant(Value::Transform(Transform::translate(3.0, 2.0))),
+            Track::constant(Value::Transform(Pose::translate(3.0, 2.0))),
         ))
         .binding(Binding::new(
             PropId::new(0, 3),
@@ -86,7 +85,7 @@ fn build_plan() -> Plan {
         ))
         .property(Property::new(
             PropId::new(0, 2),
-            Track::constant(Value::Transform(Transform::translate(1.0, 0.0))),
+            Track::constant(Value::Transform(Pose::translate(1.0, 0.0))),
         ))
         .property(Property::new(
             PropId::new(0, 3),

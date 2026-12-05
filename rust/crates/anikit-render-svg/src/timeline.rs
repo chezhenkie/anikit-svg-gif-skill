@@ -15,8 +15,8 @@ use anikit_core::{
 };
 use anikit_time::FramePlan;
 use anikit_tween::{
-    Ballistic, Binding, Color, Decomposed, Ease, Key, Layer, LayerId, LoopMode, Motion, Op, Plan,
-    PropId, Property, Smooth, Spring, StepAt, Timeline, Timing, Track, Transform, Value, Window,
+    Ballistic, Binding, Color, Ease, Key, Layer, LayerId, LoopMode, Motion, Op, Plan, Pose, PropId,
+    Property, Smooth, Spring, StepAt, Timeline, Timing, Track, Value, Window,
 };
 use serde_json::Value as Json;
 
@@ -550,14 +550,7 @@ fn parse_smooth(value: Option<&Json>, path: &str) -> Result<Smooth> {
 }
 
 fn parse_keys(kind: Kind, items: &[Json], path: &str) -> Result<Track<Value>> {
-    let mut components = Decomposed {
-        tx: 0.0,
-        ty: 0.0,
-        rotation: 0.0,
-        scale_x: 1.0,
-        scale_y: 1.0,
-        skew: 0.0,
-    };
+    let mut components = Pose::IDENTITY;
     let mut keys = Vec::with_capacity(items.len());
     for (index, item) in items.iter().enumerate() {
         let at = format!("{path}[{index}]");
@@ -581,7 +574,7 @@ fn parse_keys(kind: Kind, items: &[Json], path: &str) -> Result<Track<Value>> {
     Ok(Track::new(keys))
 }
 
-fn parse_value(kind: Kind, map: &Object, path: &str, components: &mut Decomposed) -> Result<Value> {
+fn parse_value(kind: Kind, map: &Object, path: &str, components: &mut Pose) -> Result<Value> {
     match kind {
         Kind::Transform => {
             if let Some(value) = map.get("translate") {
@@ -600,7 +593,7 @@ fn parse_value(kind: Kind, map: &Object, path: &str, components: &mut Decomposed
             if let Some(value) = map.get("skew") {
                 components.skew = number(value, &format!("{path}.skew"))?.to_radians();
             }
-            Ok(Value::Transform(Transform::from_decomposed(components)))
+            Ok(Value::Transform(*components))
         }
         Kind::Opacity => {
             let at = format!("{path}.value");
@@ -1096,7 +1089,8 @@ fn frame_script(targets: &[Target], values: &[Value]) -> String {
     script.push_str("(() => { const s = window.__anikit.states;");
     for (index, (target, value)) in targets.iter().zip(values).enumerate() {
         match (target.slot, value) {
-            (0, Value::Transform(transform)) => {
+            (0, Value::Transform(pose)) => {
+                let transform = pose.transform();
                 let _ = write!(
                     script,
                     "s[{index}].g.setAttribute('transform','matrix({:.6},{:.6},{:.6},{:.6},{:.6},{:.6})');",
@@ -1332,13 +1326,12 @@ mod tests {
         let Value::Transform(start) = move_value else {
             panic!("expected a transform");
         };
-        assert_eq!(start, Transform::IDENTITY);
+        assert_eq!(start, Pose::IDENTITY);
         let Value::Transform(end) = scene.plan.property_value(0, 1_000_000).unwrap() else {
             panic!("expected a transform");
         };
-        let decomposed = end.decompose();
-        assert!((decomposed.tx - 60.0).abs() < 1e-9);
-        assert!((decomposed.rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
+        assert!((end.tx - 60.0).abs() < 1e-9);
+        assert!((end.rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
         assert!(
             (scene
                 .plan
@@ -1371,13 +1364,46 @@ mod tests {
         let Value::Transform(middle) = scene.plan.property_value(0, 400_000).unwrap() else {
             panic!("expected a transform");
         };
-        assert!((middle.decompose().tx - 20.0).abs() < 1e-9);
-        assert!((middle.decompose().rotation).abs() < 1e-9);
+        assert!((middle.tx - 20.0).abs() < 1e-9);
+        assert!(middle.rotation.abs() < 1e-9);
         let Value::Transform(last) = scene.plan.property_value(0, 1_000_000).unwrap() else {
             panic!("expected a transform");
         };
-        assert!((last.decompose().tx - 60.0).abs() < 1e-9);
-        assert!((last.decompose().rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
+        assert!((last.tx - 60.0).abs() < 1e-9);
+        assert!((last.rotation - std::f64::consts::FRAC_PI_2).abs() < 1e-9);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_rotation_past_half_a_turn_samples_through_the_key() {
+        let text = r##"{
+            "version": 1,
+            "canvas": {"w": 120, "h": 80, "bg": "#ffffff", "fps": 12},
+            "timing": {"loop": "once", "rate": 1},
+            "tracks": [
+                {"id": "turn", "kind": "svg.transform", "src": "art.svg#box",
+                 "keys": [
+                    {"t": 0, "translate": [0, 0], "rotate": 0},
+                    {"t": 1000, "translate": [0, 0], "rotate": 270}
+                 ]}
+            ]
+        }"##;
+        let dir = scratch("turn");
+        let scene = Scene::parse(text, &dir, "scene.json").unwrap();
+        let mut previous = 0.0;
+        for sample in 0..=12u64 {
+            let time = sample * 1_000_000 / 12;
+            let Value::Transform(pose) = scene.plan.property_value(0, time).unwrap() else {
+                panic!("expected a transform");
+            };
+            assert!(
+                pose.rotation >= previous,
+                "{sample} samples {} after {previous}",
+                pose.rotation
+            );
+            previous = pose.rotation;
+        }
+        assert!((previous - 270.0f64.to_radians()).abs() < 1e-9);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

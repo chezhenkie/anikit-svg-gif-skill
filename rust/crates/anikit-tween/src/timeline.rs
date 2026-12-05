@@ -461,7 +461,7 @@ mod tests {
     use super::*;
     use crate::layer::{LayerId, Mask, Op, Window};
     use crate::track::Key;
-    use crate::value::{Color, Transform};
+    use crate::value::{Color, Pose};
     use std::f64::consts::FRAC_PI_2;
 
     const D: u64 = 1_000_000;
@@ -501,8 +501,8 @@ mod tests {
             &[Op::Replace, Op::Add, Op::Multiply, Op::Accumulate],
         );
         check(
-            Value::Transform(Transform::translate(3.0, 4.0)),
-            Value::Transform(Transform::translate(9.0, 9.0)),
+            Value::Transform(Pose::translate(3.0, 4.0)),
+            Value::Transform(Pose::translate(9.0, 9.0)),
             &[Op::Replace, Op::Add, Op::Multiply, Op::Accumulate],
         );
         check(
@@ -549,17 +549,17 @@ mod tests {
 
     #[test]
     fn transform_append_and_prepend_differ() {
-        fn build(prepend: bool, swapped: bool) -> Transform {
+        fn build(prepend: bool, swapped: bool) -> Pose {
             let target = PropId::new(0, 0);
             let mut rotate = Binding::new(
                 target,
                 Op::Add,
-                Track::constant(Value::Transform(Transform::rotate(FRAC_PI_2))),
+                Track::constant(Value::Transform(Pose::rotate(FRAC_PI_2))),
             );
             let mut translate = Binding::new(
                 target,
                 Op::Add,
-                Track::constant(Value::Transform(Transform::translate(20.0, 0.0))),
+                Track::constant(Value::Transform(Pose::translate(20.0, 0.0))),
             );
             if prepend {
                 rotate = rotate.prepend();
@@ -569,7 +569,7 @@ mod tests {
             let timeline = Timeline::new(D, Timing::default())
                 .property(Property::new(
                     target,
-                    Track::constant(Value::Transform(Transform::translate(10.0, 0.0))),
+                    Track::constant(Value::Transform(Pose::translate(10.0, 0.0))),
                 ))
                 .layer(Layer::new(LayerId(1), rotate_order, Track::constant(1.0)).binding(rotate))
                 .layer(
@@ -588,10 +588,16 @@ mod tests {
         let swapped_prepend = build(true, true);
         let close =
             |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).abs() < 1e-9 && (a[1] - b[1]).abs() < 1e-9;
-        assert!(close(append.apply(0.0, 0.0), [10.0, 20.0]));
-        assert!(close(prepend.apply(0.0, 0.0), [20.0, 10.0]));
-        assert!(close(swapped_append.apply(0.0, 0.0), [30.0, 0.0]));
-        assert!(close(swapped_prepend.apply(0.0, 0.0), [0.0, 30.0]));
+        assert!(close(append.transform().apply(0.0, 0.0), [10.0, 20.0]));
+        assert!(close(prepend.transform().apply(0.0, 0.0), [20.0, 10.0]));
+        assert!(close(
+            swapped_append.transform().apply(0.0, 0.0),
+            [30.0, 0.0]
+        ));
+        assert!(close(
+            swapped_prepend.transform().apply(0.0, 0.0),
+            [0.0, 30.0]
+        ));
     }
 
     #[test]
@@ -688,14 +694,14 @@ mod tests {
     #[test]
     fn a_mask_on_a_transform_is_rejected() {
         let timeline = Timeline::new(D, Timing::default())
-            .property(prop(0, Value::Transform(Transform::IDENTITY)))
+            .property(prop(0, Value::Transform(Pose::IDENTITY)))
             .layer(layer(
                 1,
                 1.0,
                 Binding::new(
                     PropId::new(0, 0),
                     Op::Add,
-                    Track::constant(Value::Transform(Transform::translate(1.0, 0.0))),
+                    Track::constant(Value::Transform(Pose::translate(1.0, 0.0))),
                 ),
             ))
             .layer(
@@ -709,7 +715,7 @@ mod tests {
                     .binding(Binding::new(
                         PropId::new(0, 0),
                         Op::Add,
-                        Track::constant(Value::Transform(Transform::translate(1.0, 0.0))),
+                        Track::constant(Value::Transform(Pose::translate(1.0, 0.0))),
                     )),
             );
         let error = timeline.prepare().unwrap_err().to_string();
@@ -826,14 +832,14 @@ mod tests {
     #[test]
     fn a_scaled_transform_cannot_be_added_to() {
         let timeline = Timeline::new(D, Timing::default())
-            .property(prop(0, Value::Transform(Transform::scale(2.0, 2.0))))
+            .property(prop(0, Value::Transform(Pose::scale(2.0, 2.0))))
             .layer(layer(
                 1,
                 1.0,
                 Binding::new(
                     PropId::new(0, 0),
                     Op::Add,
-                    Track::constant(Value::Transform(Transform::translate(1.0, 0.0))),
+                    Track::constant(Value::Transform(Pose::translate(1.0, 0.0))),
                 ),
             ));
         assert!(timeline.prepare().is_err());

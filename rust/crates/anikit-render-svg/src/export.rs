@@ -13,7 +13,7 @@ use std::path::Path;
 
 use anikit_core::{Error, OutputSummary, Result, temp_path};
 use anikit_time::{FramePlan, LoopMode};
-use anikit_tween::{Plan, Transform, Value};
+use anikit_tween::{Plan, Pose, Transform, Value};
 
 use crate::import::parse_transform_list;
 
@@ -155,7 +155,14 @@ fn stylesheet(
 /// authored transform applies first: the export uses timeline * authored.
 fn compose(slot: u16, value: Value, authored: &Transform) -> Value {
     match value {
-        Value::Transform(matrix) if slot == 0 => Value::Transform(matrix.mul(authored)),
+        Value::Transform(pose) if slot == 0 => {
+            let matrix = if *authored == Transform::IDENTITY {
+                pose.transform()
+            } else {
+                pose.transform().mul(authored)
+            };
+            Value::Transform(Pose::from_transform(&matrix))
+        }
         other => other,
     }
 }
@@ -308,7 +315,8 @@ fn selector(element: &str) -> String {
 fn declaration(slot: u16, value: Value) -> Result<String> {
     let mut out = String::with_capacity(64);
     match (slot, value) {
-        (0, Value::Transform(t)) => {
+        (0, Value::Transform(pose)) => {
+            let t = pose.transform();
             let _ = write!(
                 out,
                 "{{transform:matrix({:.6},{:.6},{:.6},{:.6},{:.6},{:.6})}}",
@@ -384,7 +392,7 @@ fn write_and_verify(temp: &Path, out: &Path, bytes: &[u8]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anikit_tween::{Ease, Key, PropId, Property, Smooth, Timeline, Timing, Track, Transform};
+    use anikit_tween::{Ease, Key, Pose, PropId, Property, Smooth, Timeline, Timing, Track};
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -396,8 +404,8 @@ mod tests {
     }
 
     fn plan(loop_mode: LoopMode) -> Plan {
-        let start = Transform::translate(0.0, 0.0);
-        let end = Transform::translate(60.0, 0.0);
+        let start = Pose::translate(0.0, 0.0);
+        let end = Pose::translate(60.0, 0.0);
         let track = Track::new(vec![
             Key::new(0, Value::Transform(start)),
             Key::new(1_000_000, Value::Transform(end)).ease(Ease::Linear),
@@ -564,8 +572,8 @@ mod tests {
     #[test]
     fn two_properties_on_one_element_share_one_rule() {
         let dir = scratch("two");
-        let start = Transform::translate(0.0, 0.0);
-        let end = Transform::translate(10.0, 0.0);
+        let start = Pose::translate(0.0, 0.0);
+        let end = Pose::translate(10.0, 0.0);
         let move_track = Track::new(vec![
             Key::new(0, Value::Transform(start)),
             Key::new(1_000_000, Value::Transform(end)),

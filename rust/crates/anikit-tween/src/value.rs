@@ -109,9 +109,10 @@ pub struct Transform {
     pub ty: f64,
 }
 
-/// A transform split into the parts that interpolate.
+/// A transform split into the parts that interpolate. The rotation is a
+/// scalar, so a turn past half a turn keeps its authored direction.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Decomposed {
+pub struct Pose {
     pub tx: f64,
     pub ty: f64,
     pub rotation: f64,
@@ -120,22 +121,135 @@ pub struct Decomposed {
     pub skew: f64,
 }
 
+impl Pose {
+    pub const IDENTITY: Pose = Pose {
+        tx: 0.0,
+        ty: 0.0,
+        rotation: 0.0,
+        scale_x: 1.0,
+        scale_y: 1.0,
+        skew: 0.0,
+    };
+
+    /// The additive zero, used by spline arithmetic. It is not the identity.
+    pub const ZERO: Pose = Pose {
+        tx: 0.0,
+        ty: 0.0,
+        rotation: 0.0,
+        scale_x: 0.0,
+        scale_y: 0.0,
+        skew: 0.0,
+    };
+
+    pub fn translate(tx: f64, ty: f64) -> Pose {
+        Pose {
+            tx,
+            ty,
+            ..Pose::IDENTITY
+        }
+    }
+
+    pub fn scale(sx: f64, sy: f64) -> Pose {
+        Pose {
+            scale_x: sx,
+            scale_y: sy,
+            ..Pose::IDENTITY
+        }
+    }
+
+    pub fn rotate(radians: f64) -> Pose {
+        Pose {
+            rotation: radians,
+            ..Pose::IDENTITY
+        }
+    }
+
+    pub fn transform(&self) -> Transform {
+        Transform::from_pose(self)
+    }
+
+    /// A matrix split back into parts. An angle beyond half a turn becomes the
+    /// equivalent angle inside (-180, 180].
+    pub fn from_transform(value: &Transform) -> Pose {
+        value.decompose()
+    }
+
+    /// Compose two poses, applying `rhs` first. Rigid poses keep the angle sum,
+    /// so a rotation past half a turn survives a layer.
+    pub fn compose(&self, rhs: &Pose) -> Pose {
+        if *self == Pose::IDENTITY {
+            return *rhs;
+        }
+        if *rhs == Pose::IDENTITY {
+            return *self;
+        }
+        if self.is_add_safe() && rhs.is_add_safe() {
+            let (sin, cos) = self.rotation.sin_cos();
+            return Pose {
+                tx: self.tx + cos * rhs.tx - sin * rhs.ty,
+                ty: self.ty + sin * rhs.tx + cos * rhs.ty,
+                rotation: self.rotation + rhs.rotation,
+                scale_x: 1.0,
+                scale_y: 1.0,
+                skew: 0.0,
+            };
+        }
+        Pose::from_transform(&self.transform().mul(&rhs.transform()))
+    }
+
+    /// Component-wise accumulation: translation and angle add, scale starts at
+    /// one, skew adds.
+    pub fn accumulate(&self, other: &Pose) -> Pose {
+        Pose {
+            tx: self.tx + other.tx,
+            ty: self.ty + other.ty,
+            rotation: self.rotation + other.rotation,
+            scale_x: self.scale_x + other.scale_x - 1.0,
+            scale_y: self.scale_y + other.scale_y - 1.0,
+            skew: self.skew + other.skew,
+        }
+    }
+
+    pub fn is_add_safe(&self) -> bool {
+        (self.scale_x - 1.0).abs() < 1e-9
+            && (self.scale_y - 1.0).abs() < 1e-9
+            && self.skew.abs() < 1e-9
+    }
+
+    pub fn is_finite(&self) -> bool {
+        self.tx.is_finite()
+            && self.ty.is_finite()
+            && self.rotation.is_finite()
+            && self.scale_x.is_finite()
+            && self.scale_y.is_finite()
+            && self.skew.is_finite()
+    }
+
+    /// Interpolate the parts, exact at both ends.
+    pub fn lerp(&self, other: &Pose, t: f64) -> Pose {
+        if t == 0.0 {
+            return *self;
+        }
+        if t == 1.0 {
+            return *other;
+        }
+        Pose {
+            tx: self.tx + (other.tx - self.tx) * t,
+            ty: self.ty + (other.ty - self.ty) * t,
+            rotation: self.rotation + (other.rotation - self.rotation) * t,
+            scale_x: self.scale_x + (other.scale_x - self.scale_x) * t,
+            scale_y: self.scale_y + (other.scale_y - self.scale_y) * t,
+            skew: self.skew + (other.skew - self.skew) * t,
+        }
+    }
+}
+
 impl Transform {
     pub const IDENTITY: Transform = Transform {
         m11: 1.0,
         m12: 0.0,
         m21: 0.0,
         m22: 1.0,
-        tx: 0.0,
-        ty: 0.0,
-    };
-
-    /// The additive zero, used by spline arithmetic. It is not the identity.
-    pub const ZERO: Transform = Transform {
-        m11: 0.0,
-        m12: 0.0,
-        m21: 0.0,
-        m22: 0.0,
         tx: 0.0,
         ty: 0.0,
     };
@@ -188,10 +302,10 @@ impl Transform {
     }
 
     /// Split into translation, rotation, scale and skew.
-    pub fn decompose(&self) -> Decomposed {
+    pub fn decompose(&self) -> Pose {
         let scale_x = self.m11.hypot(self.m12);
         if scale_x == 0.0 {
-            return Decomposed {
+            return Pose {
                 tx: self.tx,
                 ty: self.ty,
                 rotation: 0.0,
@@ -209,7 +323,7 @@ impl Transform {
         } else {
             0.0
         };
-        Decomposed {
+        Pose {
             tx: self.tx,
             ty: self.ty,
             rotation,
@@ -219,7 +333,7 @@ impl Transform {
         }
     }
 
-    pub fn from_decomposed(value: &Decomposed) -> Transform {
+    pub fn from_pose(value: &Pose) -> Transform {
         let (sin, cos) = value.rotation.sin_cos();
         let skew = value.skew.tan();
         Transform {
@@ -231,89 +345,6 @@ impl Transform {
             ty: value.ty,
         }
     }
-
-    /// A translate or rotate transform can be added; one with scale or skew
-    /// cannot, because adding scales would multiply them.
-    pub fn is_add_safe(&self) -> bool {
-        let d = self.decompose();
-        (d.scale_x - 1.0).abs() < 1e-9 && (d.scale_y - 1.0).abs() < 1e-9 && d.skew.abs() < 1e-9
-    }
-
-    /// Component-wise accumulation with one-based scale and zero-based offsets.
-    pub fn accumulate(&self, other: &Transform) -> Transform {
-        let a = self.decompose();
-        let b = other.decompose();
-        Transform::from_decomposed(&Decomposed {
-            tx: a.tx + b.tx,
-            ty: a.ty + b.ty,
-            rotation: a.rotation + b.rotation,
-            scale_x: a.scale_x + b.scale_x - 1.0,
-            scale_y: a.scale_y + b.scale_y - 1.0,
-            skew: a.skew + b.skew,
-        })
-    }
-}
-
-impl Lerp for Transform {
-    fn zero() -> Transform {
-        Transform::ZERO
-    }
-
-    fn add_scaled(&mut self, other: &Transform, k: f64) {
-        self.m11 += other.m11 * k;
-        self.m12 += other.m12 * k;
-        self.m21 += other.m21 * k;
-        self.m22 += other.m22 * k;
-        self.tx += other.tx * k;
-        self.ty += other.ty * k;
-    }
-
-    fn lerp(&self, other: &Transform, t: f64) -> Transform {
-        if t == 0.0 {
-            return *self;
-        }
-        if t == 1.0 {
-            return *other;
-        }
-        let a = self.decompose();
-        let b = other.decompose();
-        Transform::from_decomposed(&Decomposed {
-            tx: a.tx + (b.tx - a.tx) * t,
-            ty: a.ty + (b.ty - a.ty) * t,
-            rotation: a.rotation + (b.rotation - a.rotation) * t,
-            scale_x: a.scale_x + (b.scale_x - a.scale_x) * t,
-            scale_y: a.scale_y + (b.scale_y - a.scale_y) * t,
-            skew: a.skew + (b.skew - a.skew) * t,
-        })
-    }
-
-    fn is_finite(&self) -> bool {
-        self.m11.is_finite()
-            && self.m12.is_finite()
-            && self.m21.is_finite()
-            && self.m22.is_finite()
-            && self.tx.is_finite()
-            && self.ty.is_finite()
-    }
-
-    fn mix(&self, other: &Transform, t: f64) -> Transform {
-        if t == 0.0 {
-            return *self;
-        }
-        if t == 1.0 {
-            return *other;
-        }
-        let a = self.decompose();
-        let b = other.decompose();
-        Transform::from_decomposed(&Decomposed {
-            tx: a.tx + (b.tx - a.tx) * t,
-            ty: a.ty + (b.ty - a.ty) * t,
-            rotation: a.rotation + (b.rotation - a.rotation) * t,
-            scale_x: a.scale_x + (b.scale_x - a.scale_x) * t,
-            scale_y: a.scale_y + (b.scale_y - a.scale_y) * t,
-            skew: a.skew + (b.skew - a.skew) * t,
-        })
-    }
 }
 
 /// The property types the crate evaluates directly.
@@ -321,7 +352,7 @@ impl Lerp for Transform {
 pub enum Value {
     Number(f64),
     Opacity(f32),
-    Transform(Transform),
+    Transform(Pose),
     Color(Color),
 }
 
@@ -349,7 +380,7 @@ impl Value {
         }
     }
 
-    pub fn as_transform(&self) -> Option<Transform> {
+    pub fn as_transform(&self) -> Option<Pose> {
         match self {
             Value::Transform(value) => Some(*value),
             _ => None,
@@ -373,12 +404,12 @@ impl Value {
     }
 
     /// The identity for a layer stack with no base: zero, transparent black or
-    /// the identity matrix, by kind.
+    /// the identity pose, by kind.
     pub fn neutral_like(&self) -> Value {
         match self {
             Value::Number(_) => Value::Number(0.0),
             Value::Opacity(_) => Value::Opacity(0.0),
-            Value::Transform(_) => Value::Transform(Transform::IDENTITY),
+            Value::Transform(_) => Value::Transform(Pose::IDENTITY),
             Value::Color(_) => Value::Color(Color::TRANSPARENT),
         }
     }
@@ -402,7 +433,7 @@ impl Lerp for Value {
         match self {
             Value::Number(_) => Value::Number(0.0),
             Value::Opacity(_) => Value::Opacity(0.0),
-            Value::Transform(_) => Value::Transform(Transform::ZERO),
+            Value::Transform(_) => Value::Transform(Pose::ZERO),
             Value::Color(_) => Value::Color(Color::TRANSPARENT),
         }
     }
@@ -411,7 +442,14 @@ impl Lerp for Value {
         match (self, other) {
             (Value::Number(a), Value::Number(b)) => *a += *b * k,
             (Value::Opacity(a), Value::Opacity(b)) => *a += *b * k as f32,
-            (Value::Transform(a), Value::Transform(b)) => a.add_scaled(b, k),
+            (Value::Transform(a), Value::Transform(b)) => {
+                a.tx += b.tx * k;
+                a.ty += b.ty * k;
+                a.rotation += b.rotation * k;
+                a.scale_x += b.scale_x * k;
+                a.scale_y += b.scale_y * k;
+                a.skew += b.skew * k;
+            }
             (Value::Color(a), Value::Color(b)) => a.add_scaled(b, k),
             _ => {}
         }
@@ -455,7 +493,7 @@ impl Lerp for Value {
         match (self, other) {
             (Value::Number(a), Value::Number(b)) => Value::Number(a.mix(b, t)),
             (Value::Opacity(a), Value::Opacity(b)) => Value::Opacity(a.mix(b, t)),
-            (Value::Transform(a), Value::Transform(b)) => Value::Transform(a.mix(b, t)),
+            (Value::Transform(a), Value::Transform(b)) => Value::Transform(a.lerp(b, t)),
             (Value::Color(a), Value::Color(b)) => Value::Color(a.mix(b, t)),
             _ => *other,
         }
@@ -498,7 +536,7 @@ mod tests {
         let value = Transform::translate(12.0, -3.0)
             .mul(&Transform::rotate(0.7))
             .mul(&Transform::scale(2.0, 0.5));
-        let back = Transform::from_decomposed(&value.decompose());
+        let back = value.decompose().transform();
         assert!(close(back.m11, value.m11, 1e-9));
         assert!(close(back.m12, value.m12, 1e-9));
         assert!(close(back.m21, value.m21, 1e-9));
@@ -518,20 +556,19 @@ mod tests {
 
     #[test]
     fn transform_lerp_is_exact_at_the_ends() {
-        let a = Transform::translate(0.0, 0.0);
-        let b = Transform::rotate(1.2).mul(&Transform::scale(2.0, 2.0));
+        let a = Pose::translate(0.0, 0.0);
+        let b = Pose::rotate(1.2).compose(&Pose::scale(2.0, 2.0));
         assert_eq!(a.lerp(&b, 0.0), a);
         assert_eq!(a.lerp(&b, 1.0), b);
         let middle = a.lerp(&b, 0.5);
-        let d = middle.decompose();
-        assert!(close(d.rotation, 0.6, 1e-9));
-        assert!(close(d.scale_x, 1.5, 1e-9));
+        assert!(close(middle.rotation, 0.6, 1e-9));
+        assert!(close(middle.scale_x, 1.5, 1e-9));
     }
 
     #[test]
     fn transform_lerp_extrapolates_past_the_ends() {
-        let a = Transform::translate(0.0, 0.0);
-        let b = Transform::translate(100.0, 0.0);
+        let a = Pose::translate(0.0, 0.0);
+        let b = Pose::translate(100.0, 0.0);
         let past = a.lerp(&b, 1.05);
         assert!(close(past.tx, 105.0, 1e-9), "{}", past.tx);
         let before = a.lerp(&b, -0.05);
@@ -539,10 +576,63 @@ mod tests {
     }
 
     #[test]
+    fn a_rotation_past_half_a_turn_keeps_its_direction() {
+        for degrees in [270.0f64, 360.0, 450.0] {
+            let track = Track::new(vec![
+                Key::new(0, Value::Transform(Pose::rotate(0.0))),
+                Key::new(
+                    1_000_000,
+                    Value::Transform(Pose::rotate(degrees.to_radians())),
+                ),
+            ]);
+            let curve = track.prepare().unwrap();
+            let mut previous = 0.0;
+            for sample in 0..=12 {
+                let time = sample * 1_000_000 / 12;
+                let Value::Transform(pose) = curve.sample(time) else {
+                    panic!("expected a transform");
+                };
+                assert!(
+                    pose.rotation > previous || sample == 0,
+                    "{degrees}: {sample} samples {} after {previous}",
+                    pose.rotation
+                );
+                previous = pose.rotation;
+            }
+            let Value::Transform(last) = curve.sample(1_000_000) else {
+                panic!("expected a transform");
+            };
+            assert!(close(last.rotation, degrees.to_radians(), 1e-9));
+            if degrees >= 360.0 {
+                let Value::Transform(middle) = curve.sample(500_000) else {
+                    panic!("expected a transform");
+                };
+                let expected = (degrees / 2.0).to_radians();
+                assert!(close(middle.rotation, expected, 1e-9));
+                let matrix = middle.transform();
+                assert!(
+                    close(matrix.m11, expected.cos(), 1e-9),
+                    "{degrees}: the matrix at the midpoint is not the half turn"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_rigid_composition_keeps_a_rotation_past_half_a_turn() {
+        let base = Pose::translate(10.0, 0.0);
+        let layer = Pose::rotate(270.0f64.to_radians());
+        let out = base.compose(&layer);
+        assert!(close(out.rotation, 270.0f64.to_radians(), 1e-9));
+        let [x, y] = out.transform().apply(0.0, 0.0);
+        assert!(close(x, 10.0, 1e-9) && close(y, 0.0, 1e-9));
+    }
+
+    #[test]
     fn add_safety_follows_scale_and_skew() {
-        assert!(Transform::translate(5.0, 2.0).is_add_safe());
-        assert!(Transform::rotate(0.4).is_add_safe());
-        assert!(!Transform::scale(2.0, 1.0).is_add_safe());
+        assert!(Pose::translate(5.0, 2.0).is_add_safe());
+        assert!(Pose::rotate(0.4).is_add_safe());
+        assert!(!Pose::scale(2.0, 1.0).is_add_safe());
     }
 
     #[test]
