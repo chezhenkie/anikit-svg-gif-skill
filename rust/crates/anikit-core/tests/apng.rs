@@ -156,5 +156,9 @@ fn a_corrupt_chunk_is_caught_before_the_file_is_accepted() {
         .expect("image data");
     bytes[at + 8] ^= 0x01;
     assert!(anikit_core::inspect_apng(&bytes).is_err());
+    // The same flip through the file reader, which is the verify path.
+    let corrupt = dir.join("corrupt.png");
+    std::fs::write(&corrupt, &bytes).unwrap();
+    assert!(inspect_apng_file(&corrupt).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }

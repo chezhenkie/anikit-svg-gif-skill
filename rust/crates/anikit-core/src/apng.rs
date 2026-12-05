@@ -385,16 +385,23 @@ fn idat_payload(png: &[u8]) -> Result<Vec<u8>> {
     Ok(payload)
 }
 
+#[cfg(test)]
 pub(crate) fn crc32(bytes: &[u8]) -> u32 {
-    crc32_parts(&[bytes])
+    !crc32_update(0xFFFF_FFFF, bytes)
+}
+
+/// The raw running value, for a checksum over data that arrives in pieces.
+pub(crate) fn crc32_update(mut crc: u32, bytes: &[u8]) -> u32 {
+    for &byte in bytes {
+        crc = (crc >> 8) ^ CRC_TABLE[((crc ^ byte as u32) & 0xFF) as usize];
+    }
+    crc
 }
 
 fn crc32_parts(parts: &[&[u8]]) -> u32 {
     let mut crc = 0xFFFF_FFFFu32;
     for part in parts {
-        for &byte in *part {
-            crc = (crc >> 8) ^ CRC_TABLE[((crc ^ byte as u32) & 0xFF) as usize];
-        }
+        crc = crc32_update(crc, part);
     }
     !crc
 }
