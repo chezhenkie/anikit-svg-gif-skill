@@ -16,6 +16,7 @@ use anikit_time::{FramePlan, LoopMode};
 use anikit_tween::{Plan, Pose, Transform, Value};
 
 use crate::import::parse_transform_list;
+use crate::page;
 
 /// One property and the element id it belongs to, in plan order.
 pub(crate) struct TargetRef<'a> {
@@ -62,11 +63,25 @@ pub(crate) fn write_svg(
     }
     let temp = temp_path(out);
     write_and_verify(&temp, out, exported.as_bytes())?;
+    // The export keeps the drawing's own root size, so the summary reports the
+    // file rather than the timeline canvas.
+    let own = page::svg_size(svg)?;
+    let (summary_width, summary_height) = if own.width_percent || own.height_percent {
+        (width, height)
+    } else {
+        match (own.width, own.height) {
+            (Some(w), Some(h)) => (
+                (page::round_half_even(w) as i64).max(0) as u32,
+                (page::round_half_even(h) as i64).max(0) as u32,
+            ),
+            _ => (width, height),
+        }
+    };
     Ok(OutputSummary {
         frames: frames.len() as u32,
         total_ms,
-        width,
-        height,
+        width: summary_width,
+        height: summary_height,
     })
 }
 
@@ -485,6 +500,30 @@ mod tests {
             ),
             "the timeline is composed left of the authored transform"
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_summary_reports_the_drawings_own_size() {
+        let dir = scratch("own-size");
+        let out = dir.join("out.svg");
+        let drawing = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"200\"><rect id=\"box\" x=\"0\" y=\"0\" width=\"10\" height=\"10\"/></svg>";
+        let summary = write_svg(
+            drawing,
+            &out,
+            &plan(LoopMode::Once),
+            &FramePlan::uniform(2, 2.0).unwrap(),
+            &[TargetRef {
+                element: "box",
+                slot: 0,
+            }],
+            120,
+            80,
+        )
+        .unwrap();
+        assert_eq!((summary.width, summary.height), (300, 200));
+        let text = std::fs::read_to_string(&out).unwrap();
+        assert!(text.contains("width=\"300\" height=\"200\""), "{text}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
