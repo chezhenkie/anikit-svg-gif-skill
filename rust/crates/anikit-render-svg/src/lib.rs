@@ -81,11 +81,11 @@ pub fn write_animation(input: &Path, out: &Path, options: &Options) -> Result<Re
     if width < 8 || height < 8 {
         return Err(Error::invalid("width and height must be at least 8"));
     }
-    check_canvas(width, height)?;
     // The page stays at the logical size; the screenshot and the output carry
     // one pixel per device pixel, so dpr 2 doubles both sides.
     let canvas_width = width.saturating_mul(options.dpr);
     let canvas_height = height.saturating_mul(options.dpr);
+    check_canvas(canvas_width, canvas_height)?;
 
     let fps = options.fps as f64;
     let count = (page::round_half_even(options.duration * fps) as i64).max(2) as usize;
@@ -595,6 +595,11 @@ mod tests {
         assert!(write_animation(&input, &out, &opts).is_err());
         opts = options();
         opts.width = Some(9000);
+        let err = write_animation(&input, &out, &opts).unwrap_err();
+        assert!(err.to_string().contains("8192"), "{err}");
+        opts = options();
+        opts.width = Some(5000);
+        opts.dpr = 2;
         let err = write_animation(&input, &out, &opts).unwrap_err();
         assert!(err.to_string().contains("8192"), "{err}");
         opts = options();

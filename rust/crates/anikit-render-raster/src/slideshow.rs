@@ -292,6 +292,7 @@ pub fn write_timed(
     delays: &[u32],
     options: &Options,
 ) -> Result<Rendered> {
+    check_frames(delays.len() as u64)?;
     if options.width < 8 {
         return Err(Error::invalid("width must be at least 8"));
     }
@@ -554,6 +555,18 @@ mod tests {
         let out = dir.join("out.gif");
         let err = write_timed(&dir, &out, &[100], &options(Mode::Sequence)).unwrap_err();
         assert!(err.to_string().contains("2 images"));
+        assert!(!out.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_timing_manifest_past_the_frame_limit_is_refused() {
+        let dir = scratch("timed-limit");
+        png(&dir.join("1.png"), 8, 8, [255, 0, 0]);
+        let out = dir.join("out.gif");
+        let delays = vec![20u32; 100_001];
+        let err = write_timed(&dir, &out, &delays, &options(Mode::Sequence)).unwrap_err();
+        assert!(err.to_string().contains("100001"), "{err}");
         assert!(!out.exists());
         let _ = std::fs::remove_dir_all(&dir);
     }

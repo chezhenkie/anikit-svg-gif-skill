@@ -289,7 +289,7 @@ fn ascii(args: &[String]) -> Result<()> {
     // Frame starts on the cumulative grid. A frame is pushed when it appears,
     // its delay is the gap to the next push, and the last gap closes the loop.
     let delays: Vec<u32> = frames.iter().map(|frame| frame.delay_ms).collect();
-    let plan = FramePlan::cumulative(&delays);
+    let plan = FramePlan::cumulative(&delays)?;
 
     let options = StreamOptions {
         format,

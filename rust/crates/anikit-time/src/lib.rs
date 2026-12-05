@@ -26,7 +26,7 @@ pub struct FramePlan {
 
 impl FramePlan {
     /// A plan from explicit delays, snapped on the running total.
-    pub fn from_delays(delays: &[u32]) -> FramePlan {
+    pub fn from_delays(delays: &[u32]) -> Result<FramePlan> {
         FramePlan::cumulative(delays)
     }
 
@@ -73,7 +73,8 @@ impl FramePlan {
     ///
     /// Rounding the running total and differencing keeps the error from
     /// accumulating around a loop, which is what the frozen Python does.
-    pub fn cumulative(durations_ms: &[u32]) -> FramePlan {
+    pub fn cumulative(durations_ms: &[u32]) -> Result<FramePlan> {
+        check_frames(durations_ms.len() as u64)?;
         let mut delays = Vec::with_capacity(durations_ms.len());
         let mut starts = Vec::with_capacity(durations_ms.len());
         let mut elapsed = 0u32;
@@ -86,11 +87,11 @@ impl FramePlan {
             delays.push(delay);
             emitted = emitted.saturating_add(delay);
         }
-        FramePlan {
+        Ok(FramePlan {
             delays,
             starts,
             total_ms: emitted,
-        }
+        })
     }
 
     pub fn len(&self) -> usize {
@@ -130,18 +131,18 @@ mod tests {
 
     #[test]
     fn cumulative_rounding_does_not_drift() {
-        let plan = FramePlan::cumulative(&[33, 33, 33]);
+        let plan = FramePlan::cumulative(&[33, 33, 33]).unwrap();
         assert_eq!(plan.delays(), &[30, 40, 30]);
         assert_eq!(plan.starts(), &[0, 30, 70]);
         assert_eq!(plan.total_ms(), 100);
-        let same = FramePlan::from_delays(&[33, 33, 33]);
+        let same = FramePlan::from_delays(&[33, 33, 33]).unwrap();
         assert_eq!(same.delays(), plan.delays());
         assert_eq!(same.total_ms(), plan.total_ms());
     }
 
     #[test]
     fn short_delays_are_raised_to_the_minimum() {
-        let plan = FramePlan::cumulative(&[1, 1, 1]);
+        let plan = FramePlan::cumulative(&[1, 1, 1]).unwrap();
         assert_eq!(plan.delays(), &[20, 20, 20]);
     }
 
@@ -159,6 +160,10 @@ mod tests {
         assert!(FramePlan::uniform(100_000, 50.0).is_ok());
         let err = FramePlan::uniform(100_001, 50.0).unwrap_err();
         assert!(err.to_string().contains("100001"), "{err}");
+        let delays = vec![20u32; 100_001];
+        let err = FramePlan::cumulative(&delays).unwrap_err();
+        assert!(err.to_string().contains("100001"), "{err}");
+        assert!(FramePlan::cumulative(&delays[..100_000]).is_ok());
     }
 
     #[test]
@@ -182,7 +187,7 @@ mod tests {
 
     #[test]
     fn a_total_at_the_top_of_the_range_does_not_wrap() {
-        let plan = FramePlan::cumulative(&[u32::MAX, u32::MAX]);
+        let plan = FramePlan::cumulative(&[u32::MAX, u32::MAX]).unwrap();
         assert_eq!(plan.len(), 2);
         assert_eq!(plan.delays()[0], 4_294_967_290);
         assert_eq!(plan.total_ms(), u32::MAX);
