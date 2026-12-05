@@ -5,6 +5,7 @@
 //! cost of a full supersample per pixel.
 
 use crate::outline::Contour;
+use anikit_core::{Error, Result};
 
 const SUBSAMPLES: u32 = 8;
 
@@ -31,7 +32,8 @@ impl Mask {
 }
 
 /// Rasterise closed polygons into a mask, or None when they enclose no area.
-pub fn rasterize(contours: &[Contour]) -> Option<Mask> {
+/// A mask larger than the canvas is refused before it is allocated.
+pub fn rasterize(contours: &[Contour], max_width: u32, max_height: u32) -> Result<Option<Mask>> {
     let mut edges = Vec::new();
     let mut min_x = f32::INFINITY;
     let mut min_y = f32::INFINITY;
@@ -60,13 +62,18 @@ pub fn rasterize(contours: &[Contour]) -> Option<Mask> {
         }
     }
     if edges.is_empty() {
-        return None;
+        return Ok(None);
     }
 
     let left = min_x.floor() as i32;
     let top = min_y.floor() as i32;
     let width = (max_x.ceil() as i32 - left).max(1) as u32;
     let height = (max_y.ceil() as i32 - top).max(1) as u32;
+    if width > max_width || height > max_height {
+        return Err(Error::invalid(format!(
+            "glyph mask {width} x {height} is larger than the {max_width} x {max_height} canvas"
+        )));
+    }
     let mut alpha = vec![0u8; width as usize * height as usize];
     let mut row = vec![0f32; width as usize];
     let mut crossings: Vec<(f32, i32)> = Vec::new();
@@ -108,13 +115,13 @@ pub fn rasterize(contours: &[Contour]) -> Option<Mask> {
         }
     }
 
-    Some(Mask {
+    Ok(Some(Mask {
         left,
         top,
         width,
         height,
         alpha,
-    })
+    }))
 }
 
 fn add_span(row: &mut [f32], from: f32, to: f32, left: i32) {
@@ -149,7 +156,9 @@ mod tests {
 
     #[test]
     fn a_square_pixel_gets_full_coverage() {
-        let mask = rasterize(&[square(0.0, 0.0, 4.0, 4.0)]).unwrap();
+        let mask = rasterize(&[square(0.0, 0.0, 4.0, 4.0)], 64, 64)
+            .unwrap()
+            .unwrap();
         assert_eq!((mask.left, mask.top), (0, 0));
         assert_eq!((mask.width, mask.height), (4, 4));
         assert!(mask.alpha.iter().all(|a| *a == 255));
@@ -157,7 +166,9 @@ mod tests {
 
     #[test]
     fn half_a_pixel_gets_half_coverage() {
-        let mask = rasterize(&[square(0.0, 0.0, 4.5, 4.0)]).unwrap();
+        let mask = rasterize(&[square(0.0, 0.0, 4.5, 4.0)], 64, 64)
+            .unwrap()
+            .unwrap();
         for y in 0..4 {
             assert_eq!(mask.alpha_at(4, y), 128);
             assert_eq!(mask.alpha_at(0, y), 255);
@@ -170,14 +181,25 @@ mod tests {
             square(0.0, 0.0, 8.0, 8.0),
             square(2.0, 2.0, 6.0, 6.0).into_iter().rev().collect(),
         ];
-        let mask = rasterize(&contours).unwrap();
+        let mask = rasterize(&contours, 64, 64).unwrap().unwrap();
         assert_eq!(mask.alpha_at(4, 4), 0);
         assert_eq!(mask.alpha_at(0, 0), 255);
     }
 
     #[test]
+    fn a_mask_larger_than_the_canvas_is_refused() {
+        let err = rasterize(&[square(0.0, 0.0, 100.0, 100.0)], 32, 32).unwrap_err();
+        assert!(err.to_string().contains("100 x 100"), "{err}");
+        assert!(err.to_string().contains("32 x 32"), "{err}");
+    }
+
+    #[test]
     fn empty_input_has_no_mask() {
-        assert!(rasterize(&[]).is_none());
-        assert!(rasterize(&[vec![[0.0, 0.0], [1.0, 0.0]]]).is_none());
+        assert!(rasterize(&[], 64, 64).unwrap().is_none());
+        assert!(
+            rasterize(&[vec![[0.0, 0.0], [1.0, 0.0]]], 64, 64)
+                .unwrap()
+                .is_none()
+        );
     }
 }

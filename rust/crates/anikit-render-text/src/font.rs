@@ -177,7 +177,7 @@ impl Face {
                 self.glyph_index(*ch)
                     .and_then(|g| self.advance_units(g))
                     .map(|w| w == width)
-                    .unwrap_or(true)
+                    .unwrap_or(false)
             }),
             None => false,
         }
@@ -526,7 +526,9 @@ fn cmap12_lookup(data: &[u8], at: usize, ch: char) -> Option<u16> {
             low = mid + 1;
         } else {
             let first = be_u32(data, record + 8)?;
-            return u16::try_from(first + (code - start)).ok();
+            let offset = code.checked_sub(start)?;
+            let glyph = first.checked_add(offset)?;
+            return u16::try_from(glyph).ok();
         }
     }
     None
@@ -689,6 +691,16 @@ mod tests {
         let err = add_point(i32::MAX, 1, 7).unwrap_err();
         assert!(err.to_string().contains("glyph 7"), "{err}");
         assert_eq!(add_point(-5, 5, 7).unwrap(), 0);
+    }
+
+    #[test]
+    fn a_wrapping_cmap_range_is_refused() {
+        let mut data = vec![0u8; 28];
+        data[12..16].copy_from_slice(&1u32.to_be_bytes());
+        data[16..20].copy_from_slice(&0x20u32.to_be_bytes());
+        data[20..24].copy_from_slice(&u32::MAX.to_be_bytes());
+        data[24..28].copy_from_slice(&0xFFFF_FFF0u32.to_be_bytes());
+        assert_eq!(cmap12_lookup(&data, 0, 'A'), None);
     }
 
     #[test]

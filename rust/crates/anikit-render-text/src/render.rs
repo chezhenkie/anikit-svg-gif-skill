@@ -126,7 +126,7 @@ impl<'a> TextRenderer<'a> {
                     continue;
                 }
                 let pen_x = layout.column_x(column, advance);
-                if let Some(mask) = self.mask_for(cell.ch)? {
+                if let Some(mask) = self.mask_for(cell.ch, layout.width, layout.height)? {
                     blit(&mut image, mask, pen_x, baseline, cell.fg);
                 }
             }
@@ -134,11 +134,11 @@ impl<'a> TextRenderer<'a> {
         Ok(image)
     }
 
-    fn mask_for(&mut self, ch: char) -> Result<Option<&Mask>> {
+    fn mask_for(&mut self, ch: char, max_width: u32, max_height: u32) -> Result<Option<&Mask>> {
         let gid = self.face.glyph_index(ch).unwrap_or(0);
         if !self.masks.contains_key(&gid) {
             let mask = outline::flatten(self.face, gid, self.metrics.size_px)
-                .map(|contours| raster::rasterize(&contours))?;
+                .and_then(|contours| raster::rasterize(&contours, max_width, max_height))?;
             self.masks.insert(gid, mask);
         }
         Ok(self.masks.get(&gid).and_then(|mask| mask.as_ref()))
