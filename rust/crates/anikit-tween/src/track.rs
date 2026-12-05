@@ -401,6 +401,16 @@ impl<T: Lerp> Track<T> {
                     let plan = BallisticPlan::prepare(ballistic, start).map_err(|error| {
                         Error::invalid(format!("{name}: key at {}: {error}", from.t_us))
                     })?;
+                    if let Some(contact) = plan.contacts.first().copied()
+                        && contact > span
+                    {
+                        return Err(Error::invalid(format!(
+                            "{name}: ballistic segment at {} ends at {} ms but its flight reaches the plane at {} ms",
+                            from.t_us,
+                            to.t_us / 1000,
+                            (contact + 999) / 1000
+                        )));
+                    }
                     // The flight ends on the plane, so the next key must carry
                     // that value; otherwise the last microsecond jumps.
                     let landing = to.value.scalar().ok_or_else(|| {
@@ -1112,6 +1122,32 @@ mod tests {
         .prepare()
         .unwrap_err();
         assert!(err.to_string().contains("contactHold"), "{err}");
+    }
+
+    #[test]
+    fn a_ballistic_segment_shorter_than_its_flight_is_refused() {
+        let drop = Ballistic::drop(100.0);
+        let err = number_track(vec![
+            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
+            Key::new(100_000, 100.0),
+        ])
+        .prepare()
+        .unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("100 ms"), "{text}");
+        assert!(text.contains("378 ms"), "{text}");
+    }
+
+    #[test]
+    fn a_ballistic_key_inside_the_contact_hold_lands_on_the_plane() {
+        let drop = Ballistic::drop(100.0);
+        let curve = number_track(vec![
+            Key::new(0, 0.0).motion(Motion::Ballistic(drop)),
+            Key::new(400_000, 100.0),
+        ])
+        .prepare()
+        .unwrap();
+        assert_eq!(curve.sample(400_000), 100.0);
     }
 
     #[test]
