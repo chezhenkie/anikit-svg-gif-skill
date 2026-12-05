@@ -38,7 +38,7 @@ Either mode can be dialled during review: "less animation, more physics" or the 
 
 ## The balance
 
-The benchmark is the five run-3 clips: 01 roll down ramp, 02 wall to ground, 05 ramp up and down, 06 curve launch and 07 zigzag walls. 03 soft drop and 04 heavy vs light are excluded, and the run-4 grid shows the same five in physics, middle and feel. Physics and feel in one read is the gate.
+The benchmark is the five run-3 clips: [01 roll down ramp](../token-economy-performance/run-3/01-roll-down-ramp/roll-down-ramp.gif), [02 wall to ground](../token-economy-performance/run-3/02-wall-to-ground/wall-to-ground.gif), [05 ramp up and down](../token-economy-performance/run-3/05-ramp-up-down/ramp-up-down.gif), [06 curve launch](../token-economy-performance/run-3/06-curve-launch/curve-launch.gif) and [07 zigzag walls](../token-economy-performance/run-3/07-zigzag-walls/zigzag-walls.gif). 03 soft drop and 04 heavy vs light are excluded, and the [run-4 grid](../token-economy-performance/run-4/run-4-trio.gif) shows the same five in physics, middle and feel. Physics and feel in one read is the gate.
 
 The four shown after the restore, 02, 05, 06 and 07, scored A+ on the physics, the feel and the balance; the owner called them a perfect base to exaggerate the animation or change the physical properties for another round.
 

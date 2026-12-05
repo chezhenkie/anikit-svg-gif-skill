@@ -14,7 +14,7 @@ A debrief is evidence, not law. Weigh every finding against the run-3 benchmark 
 
 ## The gate
 
-A run passes only on the clips in [motion-modes.md](motion-modes.md): the five run-3 clips and the run-4 trio grid. Play the whole clip before calling it finished: first frame, last frame, the seam and the loop count. A frame count, a passing test or a contact sheet does not stand in for the look, and a loop that plays twice and stops when the target loops is a failure.
+A run passes only on the clips in [motion-modes.md](motion-modes.md): the five run-3 clips and the run-4 trio grid. The clips are [01 roll down ramp](../token-economy-performance/run-3/01-roll-down-ramp/roll-down-ramp.gif), [02 wall to ground](../token-economy-performance/run-3/02-wall-to-ground/wall-to-ground.gif), [05 ramp up and down](../token-economy-performance/run-3/05-ramp-up-down/ramp-up-down.gif), [06 curve launch](../token-economy-performance/run-3/06-curve-launch/curve-launch.gif), [07 zigzag walls](../token-economy-performance/run-3/07-zigzag-walls/zigzag-walls.gif) and the [run-4 trio grid](../token-economy-performance/run-4/run-4-trio.gif). Play the whole clip before calling it finished: first frame, last frame, the seam and the loop count. A frame count, a passing test or a contact sheet does not stand in for the look, and a loop that plays twice and stops when the target loops is a failure.
 
 A miss is fixed in the scene, not in the manual. No rule, field, example or reference is added to cover a miss until the clip reproduces the benchmark.
 
