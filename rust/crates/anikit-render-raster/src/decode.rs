@@ -8,7 +8,7 @@ use std::fs::File;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 
-use anikit_core::{Error, Frame, Result};
+use anikit_core::{Error, Frame, MAX_CANVAS, Result};
 use image::{AnimationDecoder, DynamicImage, ImageFormat, RgbaImage};
 
 const EXTENSIONS: [&str; 8] = ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff", "gif"];
@@ -152,11 +152,29 @@ impl Frames {
             }
         }
 
+        let (source_width, source_height) = source_size(path)?;
+        if source_width > MAX_CANVAS || source_height > MAX_CANVAS {
+            return Err(Error::invalid(format!(
+                "source {} is {source_width} x {source_height}, larger than the {MAX_CANVAS} px limit",
+                path.display()
+            )));
+        }
         let image = reader.decode().map_err(|err| decode_error(path, err))?;
         let frame = matte(rotate(image, orientation).to_rgba8(), background)?;
         frames.inner = Inner::Still(Some(frame));
         Ok(frames)
     }
+}
+
+/// The dimensions in a still's header, without decoding its pixels.
+fn source_size(path: &Path) -> Result<(u32, u32)> {
+    let reader = image::ImageReader::open(path)
+        .map_err(|err| Error::io(format!("cannot read {}: {err}", path.display())))?
+        .with_guessed_format()
+        .map_err(|err| Error::io(format!("cannot read {}: {err}", path.display())))?;
+    reader
+        .into_dimensions()
+        .map_err(|err| decode_error(path, err))
 }
 
 impl Iterator for Frames {

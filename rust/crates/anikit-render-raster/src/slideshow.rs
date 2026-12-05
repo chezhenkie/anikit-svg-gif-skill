@@ -669,6 +669,31 @@ mod tests {
     }
 
     #[test]
+    fn an_oversized_source_is_refused_before_decode() {
+        let dir = scratch("oversized");
+        let image = RgbaImage::new(9000, 1);
+        image.save(dir.join("huge.png")).unwrap();
+        let out = dir.join("out.gif");
+        let err = write_slideshow(&dir, &out, &options(Mode::Sequence)).unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("9000"), "{text}");
+        assert!(text.contains("8192"), "{text}");
+        assert!(!out.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_large_but_valid_source_still_builds() {
+        let dir = scratch("large-valid");
+        let image = RgbaImage::from_pixel(4000, 1000, Rgba([10, 20, 30, 255]));
+        image.save(dir.join("wide.png")).unwrap();
+        let out = dir.join("out.gif");
+        let result = write_slideshow(&dir, &out, &options(Mode::Sequence)).unwrap();
+        assert_eq!(result.summary.frames, 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn a_missing_folder_fails() {
         let dir = scratch("missing");
         let err = write_slideshow(
