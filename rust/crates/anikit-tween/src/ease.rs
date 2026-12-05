@@ -156,8 +156,8 @@ impl EasePlan {
         matches!(self.kind, EaseKind::Hold)
     }
 
-    /// The residual distance and speed of a spring at its settle time, in
-    /// normalised value units. None for any other easing.
+    /// The residual distance and speed of a spring where the sampler snaps to
+    /// the end value, in normalised value units. None for any other easing.
     pub fn spring_rest(&self) -> Option<SpringRest> {
         match &self.kind {
             EaseKind::Spring(spring) => Some(spring.rest()),
@@ -166,7 +166,7 @@ impl EasePlan {
     }
 }
 
-/// What a spring has left to travel at its settle time, and the thresholds it
+/// What a spring has left to travel at its snap point, and the thresholds it
 /// must meet there. Multiply distance and speed by the segment's travel in
 /// value units before comparing.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -453,8 +453,11 @@ impl SpringPlan {
     }
 
     fn rest(&self) -> SpringRest {
-        let value = self.value_at(self.settle_s);
-        let speed = self.speed_at(self.settle_s);
+        // The sampler snaps to 1 at the settle, or at the segment end when the
+        // settle is capped later; measure the curve where the snap happens.
+        let t = self.span_s.min(self.settle_s);
+        let value = self.value_at(t);
+        let speed = self.speed_at(t);
         SpringRest {
             distance: (1.0 - value).abs(),
             speed: speed.abs(),
@@ -643,11 +646,13 @@ mod tests {
         let capped = Ease::Spring(Spring::new(100.0, 10.0, 1.0, 1_500_000))
             .prepare(span)
             .unwrap();
+        // The rest check looks at the segment end, so the capped horizon and a
+        // settle beyond it measure the same point.
         assert_eq!(long.spring_rest(), capped.spring_rest());
         let exact = Ease::Spring(Spring::new(100.0, 10.0, 1.0, 1_000_000))
             .prepare(span)
             .unwrap();
-        assert_ne!(exact.spring_rest(), long.spring_rest());
+        assert_eq!(exact.spring_rest(), long.spring_rest());
         let zero = Ease::Spring(Spring::new(100.0, 10.0, 1.0, 0));
         assert!(zero.prepare(span).is_err());
     }

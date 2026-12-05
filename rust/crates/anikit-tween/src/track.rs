@@ -408,7 +408,7 @@ impl<T: Lerp> Track<T> {
                             "{name}: ballistic segment at {} ends at {} ms but its flight reaches the plane at {} ms",
                             from.t_us,
                             to.t_us / 1000,
-                            (contact + 999) / 1000
+                            (contact.div_ceil(1000))
                         )));
                     }
                     // The flight ends on the plane, so the next key must carry
@@ -1041,6 +1041,32 @@ mod tests {
         let curve = track.prepare().unwrap();
         assert_eq!(curve.sample(0), 0.0);
         assert_eq!(curve.sample(1_000_000), 1.0);
+    }
+
+    #[test]
+    fn a_spring_moving_at_the_segment_end_is_refused() {
+        // At 1.5 times the segment the curve would be inside the thresholds,
+        // but the segment ends while it is still moving.
+        let spring = Spring::new(100.0, 10.0, 1.0, 3_000_000);
+        let err = number_track(vec![
+            Key::new(0, 0.0).ease(Ease::Spring(spring)),
+            Key::new(1_000_000, 100.0),
+        ])
+        .prepare()
+        .unwrap_err();
+        assert!(err.to_string().contains("still moving"), "{err}");
+    }
+
+    #[test]
+    fn a_spring_at_rest_by_the_segment_end_passes() {
+        let spring = Spring::new(400.0, 40.0, 1.0, 1_000_000);
+        let curve = number_track(vec![
+            Key::new(0, 0.0).ease(Ease::Spring(spring)),
+            Key::new(1_000_000, 100.0),
+        ])
+        .prepare()
+        .unwrap();
+        assert_eq!(curve.sample(1_000_000), 100.0);
     }
 
     #[test]
