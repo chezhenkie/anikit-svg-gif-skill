@@ -1,5 +1,5 @@
 # anikit
-##*allowing small and local models to punch above their weight. physics based 2D animation maker, converter and agent skill*
+## *allowing small and local models to punch above their weight. physics based 2D animation maker, converter and agent skill*
 physics based animation with animated feel
 
 
