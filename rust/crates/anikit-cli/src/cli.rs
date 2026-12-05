@@ -59,8 +59,8 @@ images options:
   --zoom FACTOR       kenburns end zoom (default 1.10)
   --fit MODE          cover or contain (default cover)
   --bg COLOUR         pad colour for contain (default #000000)
-  --timing PATH       per-frame delays from an extract manifest; --fps,
-                      --hold, --transition and --zoom are refused
+  --timing PATH       per-frame delays from an extract manifest; --mode,
+                      --fps, --hold, --transition and --zoom are refused
   --colors N          palette size, 2 to 255 (default 255)
   --dither MODE       none or floyd (default none)
   --loop N            play count, 0 loops forever (default 0, or the manifest)
@@ -113,6 +113,7 @@ struct Images {
     width_given: bool,
     height: Option<u32>,
     mode: Mode,
+    mode_given: bool,
     fps: u32,
     fps_given: bool,
     hold: f64,
@@ -358,6 +359,9 @@ fn images(args: &[String]) -> Result<()> {
         if args.zoom_given {
             refused.push("--zoom");
         }
+        if args.mode_given {
+            refused.push("--mode");
+        }
         if !refused.is_empty() {
             return Err(Error::invalid(format!(
                 "{} cannot apply with --timing; the manifest holds the frame delays",
@@ -448,6 +452,7 @@ fn parse_images(args: &[String]) -> Result<Images> {
         width_given: false,
         height: None,
         mode: Mode::Crossfade,
+        mode_given: false,
         fps: 12,
         fps_given: false,
         hold: 1.2,
@@ -486,6 +491,7 @@ fn parse_images(args: &[String]) -> Result<Images> {
             }
             "--mode" => {
                 parsed.mode = parse_mode(&take(args, &mut i, inline, name)?)?;
+                parsed.mode_given = true;
             }
             "--fps" => {
                 parsed.fps = number(&take(args, &mut i, inline, name)?, name)?;
@@ -1746,6 +1752,7 @@ mod tests {
             ["--hold", "0.1"],
             ["--transition", "0.1"],
             ["--zoom", "0.1"],
+            ["--mode", "sequence"],
         ] {
             let err = run(&args(&[
                 "images",
