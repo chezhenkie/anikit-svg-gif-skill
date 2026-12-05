@@ -124,7 +124,7 @@ pub fn extract(input: &Path, folder: &Path, background: [u8; 3]) -> Result<Extra
     let temp = folder.with_file_name(format!("{name}.tmp"));
     if temp.exists() {
         return Err(Error::invalid(format!(
-            "temp folder already exists: {}",
+            "a stale temp folder from an interrupted run is at {}; remove it and retry",
             temp.display()
         )));
     }
@@ -948,6 +948,19 @@ mod tests {
         fs::create_dir(&folder).unwrap();
         let err = extract(&source, &folder, [0, 0, 0]).unwrap_err();
         assert!(err.to_string().contains("already exists"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_stale_temp_folder_is_named() {
+        let dir = scratch("stale-temp");
+        let source = dir.join("source.apng");
+        apng_source(&source);
+        fs::create_dir(dir.join("frames.tmp")).unwrap();
+        let err = extract(&source, &dir.join("frames"), [0, 0, 0]).unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("frames.tmp"), "{text}");
+        assert!(text.contains("remove"), "{text}");
         let _ = fs::remove_dir_all(&dir);
     }
 

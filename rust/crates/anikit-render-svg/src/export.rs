@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use anikit_core::{Error, OutputSummary, Result, temp_path};
+use anikit_core::{Error, OutputSummary, Result, temp_path, write_temp};
 use anikit_time::{FramePlan, LoopMode};
 use anikit_tween::{Plan, Pose, Transform, Value};
 
@@ -390,7 +390,7 @@ fn percent(t_us: u64, total_ms: u32) -> String {
 /// Write the temp file, read it back, then move it into place.
 fn write_and_verify(temp: &Path, out: &Path, bytes: &[u8]) -> Result<()> {
     let result = (|| -> Result<()> {
-        std::fs::write(temp, bytes)?;
+        write_temp(temp, bytes)?;
         let read = std::fs::read(temp)?;
         if read != bytes {
             return Err(Error::verify("the exported SVG read back differently"));

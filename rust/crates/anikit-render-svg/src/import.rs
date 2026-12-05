@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
 
-use anikit_core::{Error, Result, check_canvas, check_frames, temp_path};
+use anikit_core::{Error, Result, check_canvas, check_frames, temp_path, write_temp};
 use anikit_time::LoopMode;
 use anikit_tween::Transform;
 use serde_json::{Map, Value as Json, json};
@@ -762,7 +762,7 @@ fn write_and_verify(out: &Path, bytes: &[u8]) -> Result<()> {
     }
     let temp = temp_path(out);
     let result = (|| -> Result<()> {
-        std::fs::write(&temp, bytes)?;
+        write_temp(&temp, bytes)?;
         let back = std::fs::read(&temp)?;
         if back != bytes {
             return Err(Error::verify("the scene read back differently"));

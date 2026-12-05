@@ -34,7 +34,7 @@ The frame count is not known when `acTL` is written. The writer reserves it, str
 
 Before the rename the writer reads the temp file back and checks the signature, every chunk checksum, the header size and colour type, the `acTL` count against the number of frame controls, the sequence numbers, the summed delays and the trailer. A mismatch is a `FAIL` and leaves no output.
 
-A dropped stream removes its temp file, as the GIF stream does. The temp name is `<stem>.tmp.<ext>`, for example `out.tmp.png`.
+A dropped stream removes its temp file, as the GIF stream does. The temp name is `<stem>.tmp.<pid>.<seq>.<hex>.<ext>`, for example `out.tmp.812.0.1a2b3c4d.png`.
 
 ## 12.3 SVG export
 

@@ -33,7 +33,7 @@ Flags on all routes: `-o` or `--out`, `--colors` 2 to 255 (default 255), `--dith
 - Palette: up to 12 frames spread evenly across the loop, all frames when there are 12 or fewer, stacked into one image and quantised by median cut to `--colors`. Every frame is mapped onto that one palette.
 - Delays: each delay is `round(cumulative_ms / 10) * 10`, at least 20 ms, and the emitted value is the difference from the previous total, so rounding error cannot accumulate. Frame rate is capped at 50.
 - Merge: identical consecutive frames collapse into one frame whose delay is the sum.
-- Write: disposal method 1, the requested loop count, optimisation off, temp file `<stem>.tmp.gif` beside the target. On any failure the temp file is removed.
+- Write: disposal method 1, the requested loop count, optimisation off, a fresh temp file beside the target named `<stem>.tmp.<pid>.<seq>.<hex>.<ext>` and created exclusively. On any failure the temp file is removed.
 - Verify: the file is reopened, frames counted, durations summed and dimensions compared. A duration difference above 10 ms fails. Only after that is the temp file renamed over the target.
 
 ## 1.3 Error contract

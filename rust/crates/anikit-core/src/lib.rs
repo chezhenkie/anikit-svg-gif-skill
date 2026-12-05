@@ -34,4 +34,4 @@ pub use stream::{
     FrameSink, GifStream, OutputStream, StreamOptions, stream_output, stream_output_palette,
 };
 pub use time::{DELAY_UNIT_MS, MIN_DELAY_MS, snap_delay, snap_total};
-pub use writer::temp_path;
+pub use writer::{create_temp, temp_path, write_temp};

@@ -14,7 +14,7 @@ Status: implemented. The extract route reads a GIF or APNG back into numbered PN
 - Every PNG is full canvas and 8-bit RGB. Transparent source pixels are matted onto `--bg`, which defaults to `#000000`, so the frames are opaque like every other frame in the pipeline (09, row 10).
 - No option other than `--bg` applies. `--colors`, `--dither`, `--loop`, `--preview` and `--font` are not options of this route, and a frame format is not selected because the route writes no animation.
 - The summary line is `<folder>  N frames, X.XX s, W x H`, the same shape as the other routes, with the folder name in place of the file name.
-- The whole folder is assembled under `<folder>.tmp`, verified, and renamed. A failed run removes the temp folder and leaves neither the target folder nor a partial frame.
+- The whole folder is assembled under `<folder>.tmp`, verified, and renamed. A failed run removes the temp folder and leaves neither the target folder nor a partial frame. A temp folder left by a killed run is reported with its path and must be removed by hand.
 
 Readback is part of the write, not a separate command. Each PNG is decoded again as it is written and compared with the frame that produced it, and the manifest is compared byte for byte, so a corrupt file or a mismatched count stops the rename.
 
@@ -87,7 +87,7 @@ The extract route reports, with one `FAIL` line, exit 1 and no folder:
 
 - the input is missing, or its extension is not `.gif`, `.png` or `.apng`;
 - the input cannot be read or decoded, or is not an animation;
-- the output folder or its temp folder already exists;
+- the output folder exists, or a stale temp folder from an interrupted run is in the way; the error names that folder;
 - a frame or the manifest fails its readback.
 
 The images route with `--timing` reports, with one `FAIL` line and no output:

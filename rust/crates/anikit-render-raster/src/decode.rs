@@ -40,6 +40,10 @@ pub fn scan_folder(folder: &Path, skip: &Path) -> Result<Vec<PathBuf>> {
         if name.starts_with('.') {
             continue;
         }
+        // A temp name from this tool, live or stale, is never an input image.
+        if name.contains(".tmp.") {
+            continue;
+        }
         let image_file = path
             .extension()
             .and_then(|ext| ext.to_str())

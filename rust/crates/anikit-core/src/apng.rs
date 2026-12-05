@@ -11,7 +11,7 @@ use std::io::{BufWriter, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use crate::output::OutputSummary;
-use crate::writer::{temp_path, verify_and_rename};
+use crate::writer::{create_temp, temp_path, verify_and_rename};
 use crate::{Error, Frame, OutputFormat, Result};
 
 const SIGNATURE: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
@@ -84,7 +84,7 @@ pub fn stream_apng(
         std::fs::create_dir_all(parent)?;
     }
     let temp = temp_path(path);
-    let file = File::create(&temp)?;
+    let file = create_temp(&temp)?;
     let guard = TempGuard::new(temp.clone());
     let mut out = BufWriter::new(file);
 

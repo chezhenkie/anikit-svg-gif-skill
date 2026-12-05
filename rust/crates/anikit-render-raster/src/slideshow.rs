@@ -523,6 +523,18 @@ mod tests {
     }
 
     #[test]
+    fn a_leftover_temp_file_is_not_an_input_image() {
+        let dir = scratch("temp-leftover");
+        png(&dir.join("1.png"), 8, 8, [255, 0, 0]);
+        png(&dir.join("2.png"), 8, 8, [0, 0, 255]);
+        std::fs::write(dir.join("out.tmp.gif"), b"not an image").unwrap();
+        let out = dir.join("out.gif");
+        let result = write_slideshow(&dir, &out, &options(Mode::Sequence)).unwrap();
+        assert_eq!(result.summary.frames, 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn timed_stills_hold_for_their_recorded_delays() {
         let dir = scratch("timed");
         png(&dir.join("1.png"), 8, 8, [255, 0, 0]);

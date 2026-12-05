@@ -18,7 +18,7 @@ use crate::output::{OutputFormat, OutputSummary};
 use crate::palette::Palette;
 use crate::quantize::{Dither, Quantizer};
 use crate::time::{MIN_DELAY_MS, snap_total};
-use crate::writer::{temp_path, verify_and_rename};
+use crate::writer::{create_temp, temp_path, verify_and_rename};
 use crate::{Error, Frame, Result};
 
 /// Everything the stream needs that is not a frame or a time.
@@ -165,7 +165,7 @@ fn gif_stream_palette(path: &Path, palette: Palette, options: StreamOptions) -> 
         std::fs::create_dir_all(parent)?;
     }
     let temp = temp_path(path);
-    let file = File::create(&temp)?;
+    let file = create_temp(&temp)?;
     let encoder = match GifEncoder::new(
         BufWriter::new(file),
         options.width,

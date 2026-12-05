@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::Path;
 
-use anikit_core::{Error, Frame, Result};
+use anikit_core::{Error, Frame, Result, temp_path, write_temp};
 
 /// Write one frame as an 8-bit RGB PNG.
 pub fn write_png(path: &Path, frame: &Frame) -> Result<()> {
@@ -35,8 +35,20 @@ pub fn write_png(path: &Path, frame: &Frame) -> Result<()> {
         fs::create_dir_all(parent)
             .map_err(|err| Error::io(format!("cannot create {}: {err}", parent.display())))?;
     }
-    fs::write(path, &png)
-        .map_err(|err| Error::io(format!("cannot write {}: {err}", path.display())))
+    let temp = temp_path(path);
+    let result = write_temp(&temp, &png).and_then(|_| {
+        let back = fs::read(&temp)
+            .map_err(|err| Error::io(format!("cannot read {}: {err}", temp.display())))?;
+        if back != png {
+            return Err(Error::verify("the preview read back differently"));
+        }
+        fs::rename(&temp, path)
+            .map_err(|err| Error::io(format!("cannot rename {}: {err}", temp.display())))
+    });
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result
 }
 
 fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
@@ -114,8 +126,51 @@ static CRC_TABLE: [u32; 256] = make_crc_table();
 mod tests {
     use super::*;
 
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../target/test-tmp/png")
+            .join(name);
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn temps(dir: &Path) -> Vec<String> {
+        fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .filter(|name| name.contains(".tmp."))
+            .collect()
+    }
+
     fn read_be(data: &[u8], at: usize) -> u32 {
         u32::from_be_bytes([data[at], data[at + 1], data[at + 2], data[at + 3]])
+    }
+
+    #[test]
+    fn a_preview_replaces_the_old_file_and_leaves_no_temp() {
+        let dir = scratch("preview-atomic");
+        let path = dir.join("still.png");
+        let frame = Frame::new(2, 2).unwrap();
+        write_png(&path, &frame).unwrap();
+        let first = fs::read(&path).unwrap();
+        write_png(&path, &frame).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), first);
+        assert!(temps(&dir).is_empty(), "{:?}", temps(&dir));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_failed_preview_leaves_no_temp() {
+        let dir = scratch("preview-failure");
+        let path = dir.join("still.png");
+        fs::create_dir(&path).unwrap();
+        let err = write_png(&path, &Frame::new(2, 2).unwrap()).unwrap_err();
+        assert!(err.to_string().contains("rename"), "{err}");
+        assert!(path.is_dir());
+        assert!(temps(&dir).is_empty(), "{:?}", temps(&dir));
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

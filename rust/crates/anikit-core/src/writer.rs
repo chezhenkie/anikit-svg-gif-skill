@@ -2,6 +2,7 @@
 //! the readback check that runs before the temp file replaces it.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::inspect::{inspect_apng_file, inspect_file};
 use crate::output::{OutputFormat, OutputSummary};
@@ -43,12 +44,43 @@ pub(crate) fn verify_and_rename(
     Ok(())
 }
 
-/// The temp file beside the target, e.g. `out.tmp.gif`.
+/// A unique temp file beside the target: the stem, `tmp`, the process id, a
+/// sequence and a subsecond hex value, e.g. `out.tmp.1234.0.1a2b3c4d.gif`.
 pub fn temp_path(path: &Path) -> PathBuf {
     let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("out");
     let extension = path.extension().and_then(|s| s.to_str()).unwrap_or("gif");
-    path.with_file_name(format!("{stem}.tmp.{extension}"))
+    let pid = std::process::id();
+    let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|time| time.subsec_nanos())
+        .unwrap_or(0);
+    path.with_file_name(format!(
+        "{stem}.tmp.{pid}.{sequence}.{nanos:08x}.{extension}"
+    ))
 }
+
+/// Create a temp file that must not already exist, so two writers cannot share
+/// one name.
+pub fn create_temp(path: &Path) -> Result<std::fs::File> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|err| Error::io(format!("cannot create {}: {err}", path.display())))
+}
+
+/// Write bytes to a fresh temp file.
+pub fn write_temp(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::Write;
+    let mut file = create_temp(path)?;
+    file.write_all(bytes)
+        .map_err(|err| Error::io(format!("cannot write {}: {err}", path.display())))?;
+    file.flush()
+        .map_err(|err| Error::io(format!("cannot write {}: {err}", path.display())))
+}
+
+static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 #[cfg(test)]
 mod tests {
@@ -88,6 +120,26 @@ mod tests {
         assert!(target.exists());
         assert!(!temp.exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_existing_temp_name_is_not_reused() {
+        let dir = scratch("writer-exclusive");
+        let temp = dir.join("held.tmp.gif");
+        write_temp(&temp, b"first").unwrap();
+        assert!(write_temp(&temp, b"second").is_err());
+        assert_eq!(std::fs::read(&temp).unwrap(), b"first");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn two_temp_names_for_one_target_differ() {
+        let target = Path::new("out.gif");
+        let first = temp_path(target);
+        let second = temp_path(target);
+        assert_ne!(first, second);
+        assert!(first.to_string_lossy().contains(".tmp."));
+        assert_eq!(first.extension().and_then(|ext| ext.to_str()), Some("gif"));
     }
 
     #[test]
