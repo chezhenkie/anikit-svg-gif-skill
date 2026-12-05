@@ -136,6 +136,12 @@ fn on_path(path: &std::ffi::OsStr) -> Option<PathBuf> {
             if candidate.is_file() {
                 return Some(candidate);
             }
+            if cfg!(windows) {
+                let exe = dir.join(format!("{name}.exe"));
+                if exe.is_file() {
+                    return Some(exe);
+                }
+            }
         }
     }
     None
@@ -184,11 +190,22 @@ fn installed() -> Vec<PathBuf> {
 
 /// Why one launch attempt produced no browser.
 enum Launch {
-    /// The process ended before it opened its port. A kernel that refuses the
-    /// sandbox reports itself this way.
+    /// The kernel refused the sandbox; a second attempt without it may run.
+    Sandbox(Error),
+    /// The process ended for another reason before it opened its port.
     Exited(Error),
     /// A spawn error, a timeout or an unreadable child.
     Failed(Error),
+}
+
+/// Whether the browser's own stderr reports a sandbox or namespace refusal.
+fn sandbox_refusal(log: &Path) -> bool {
+    let text = std::fs::read_to_string(log)
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    ["sandbox", "namespace", "apparmor"]
+        .iter()
+        .any(|marker| text.contains(marker))
 }
 
 /// The flags for one attempt, other than the profile path.
@@ -224,15 +241,15 @@ pub struct Browser {
 impl Browser {
     /// Start the browser headless and wait for its debugging port.
     ///
-    /// The first attempt keeps Chromium's sandbox. A kernel that restricts
-    /// unprivileged user namespaces makes the browser exit before it opens the
-    /// port, and only then is the attempt repeated without the sandbox. Any
-    /// other failure is a race for resources, which a second attempt with a
-    /// fresh profile covers, as before.
+    /// The first attempt keeps Chromium's sandbox. Only a reported sandbox or
+    /// namespace refusal is repeated without it; any other early exit fails
+    /// with the status instead of dropping the sandbox. A spawn error or a
+    /// timeout is retried once with a fresh profile, as before.
     pub fn launch(exe: &Path) -> Result<Browser> {
         match Self::start(exe, true) {
             Ok(browser) => Ok(browser),
-            Err(Launch::Exited(first)) => Self::start(exe, false).map_err(|_| first),
+            Err(Launch::Sandbox(first)) => Self::start(exe, false).map_err(|_| first),
+            Err(Launch::Exited(first)) => Err(first),
             Err(Launch::Failed(first)) => {
                 std::thread::sleep(Duration::from_millis(500));
                 Self::start(exe, true).map_err(|_| first)
@@ -285,10 +302,15 @@ impl Browser {
             }
             match self.child.try_wait() {
                 Ok(Some(status)) => {
-                    return Err(Launch::Exited(Error::io(format!(
+                    let error = Error::io(format!(
                         "browser exited with {status} before opening a debugging port{}",
                         log_note(&self.log)
-                    ))));
+                    ));
+                    return Err(if sandbox_refusal(&self.log) {
+                        Launch::Sandbox(error)
+                    } else {
+                        Launch::Exited(error)
+                    });
                 }
                 Ok(None) => {}
                 Err(err) => return Err(Launch::Failed(err.into())),
@@ -450,6 +472,41 @@ mod tests {
         assert_eq!(on_path(&path), Some(dir.join("brave-browser")));
         std::fs::write(dir.join("chromium"), b"").unwrap();
         assert_eq!(on_path(&path), Some(dir.join("chromium")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_windows_browser_exe_on_path_is_found() {
+        let dir = std::env::temp_dir().join(format!("anikit-path-exe-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("chromium.exe"), b"").unwrap();
+        let path = dir.clone().into_os_string();
+        assert_eq!(on_path(&path), Some(dir.join("chromium.exe")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_a_sandbox_refusal_drops_the_sandbox() {
+        let dir = std::env::temp_dir().join(format!("anikit-sandbox-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let sandbox = dir.join("sandbox.log");
+        std::fs::write(
+            &sandbox,
+            "The SUID sandbox helper binary was found, but is not configured correctly",
+        )
+        .unwrap();
+        assert!(sandbox_refusal(&sandbox));
+        let missing = dir.join("missing.log");
+        std::fs::write(
+            &missing,
+            "error while loading shared libraries: libnss3.so: cannot open shared object file",
+        )
+        .unwrap();
+        assert!(!sandbox_refusal(&missing));
+        assert!(!sandbox_refusal(&dir.join("absent.log")));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
