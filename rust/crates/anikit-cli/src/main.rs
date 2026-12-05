@@ -10,7 +10,16 @@ mod browser_support;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args = Vec::new();
+    for arg in std::env::args_os().skip(1) {
+        match arg.into_string() {
+            Ok(arg) => args.push(arg),
+            Err(arg) => {
+                eprintln!("FAIL the argument {arg:?} is not valid UTF-8");
+                return ExitCode::from(1);
+            }
+        }
+    }
     match cli::run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
