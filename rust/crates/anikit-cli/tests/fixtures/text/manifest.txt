@@ -1,6 +1,5 @@
 route=text
 input=frames.txt
-reference=reference.gif
 font=DejaVuSansMono.ttf
 font_version=2.37
 size_px=28

@@ -22,8 +22,8 @@ There is no render-web crate. The browser runs the page's HTML, CSS and JavaScri
 
 ```text
 cli           -> render-text, render-raster, render-svg, tween, time, core
-render-text   -> tween, time, core
-render-raster -> tween, time, core
+render-text   -> core
+render-raster -> time, core
 render-svg    -> tween, time, core
 tween         -> time, core
 time          -> core

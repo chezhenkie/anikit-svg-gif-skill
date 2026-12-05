@@ -7,5 +7,3 @@ description = "Glyph grids and ANSI colours for the text route"
 
 [dependencies]
 anikit-core.workspace = true
-anikit-time.workspace = true
-anikit-tween.workspace = true

@@ -10,24 +10,26 @@ Crate flow, seven packages and one binary.
  | render-text |        | render-raster|       | render-svg  |
  +------+------+        +------+-------+       +------+------+
         |                      |                      |
+        |                      |               +------+------+
+        |                      |               | anikit-tween|
+        |                      |               +------+------+
+        |                      |                      |
         +----------------------+----------------------+
                                |
                         +------+------+
-                        | anikit-tween|
+                        | anikit-time |
                         +------+------+
                                |
-                 +-------------+-------------+
-                 |                           |
-          +------+------+             +------+------+
-          | anikit-time |------------>| anikit-core |
-          +-------------+             +-------------+
+                        +------+------+
+                        | anikit-core |
+                        +------+------+
 
 Edges, in full:
 
   anikit-cli           -> anikit-render-text, anikit-render-raster, anikit-render-svg,
                           anikit-tween, anikit-time, anikit-core
-  anikit-render-text   -> anikit-tween, anikit-time, anikit-core
-  anikit-render-raster -> anikit-tween, anikit-time, anikit-core
+  anikit-render-text   -> anikit-core
+  anikit-render-raster -> anikit-time, anikit-core
   anikit-render-svg    -> anikit-tween, anikit-time, anikit-core
   anikit-tween         -> anikit-time, anikit-core
   anikit-time          -> anikit-core

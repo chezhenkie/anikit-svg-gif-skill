@@ -8,7 +8,6 @@ description = "Image decoding, animation extraction, fit, Ken Burns, crossfade a
 [dependencies]
 anikit-core.workspace = true
 anikit-time.workspace = true
-anikit-tween.workspace = true
 # Decoders are a large correctness surface; these crates are pure Rust and
 # build into the static binary (09, row 18).
 image = { version = "0.25", default-features = false, features = [

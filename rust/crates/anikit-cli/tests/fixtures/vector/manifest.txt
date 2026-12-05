@@ -1,6 +1,5 @@
 route=vector
 input=input/animation.svg
-reference=reference.gif
 preset=none
 fps=10
 duration_s=1

@@ -1,6 +1,5 @@
 route=images
 input=input
-reference=reference.gif
 mode=crossfade
 fit=cover
 fps=12

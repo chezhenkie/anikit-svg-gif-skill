@@ -1,6 +1,5 @@
 route=tween
 input=input/scene.json
-reference=reference.gif
 fps=10
 duration_s=1
 tracks=3
