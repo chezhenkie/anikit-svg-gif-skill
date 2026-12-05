@@ -1,6 +1,7 @@
 # anikit
-
+##*allowing small and local models to punch above their weight. 2D animation maker-converter and agent skill*
 physics based animation with animated feel
+
 
 An animation maker and converter for GIF, APNG and SVG. It builds an animation from text frames, an image folder, an SVG or HTML animation, or a JSON timeline over a static SVG, and it converts back: an animated SVG becomes a timeline, a GIF or APNG becomes frames with their delays.
 
