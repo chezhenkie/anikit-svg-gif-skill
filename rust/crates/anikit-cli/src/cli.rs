@@ -256,7 +256,7 @@ fn ascii(args: &[String]) -> Result<()> {
     let face: &Face = if let Some(path) = &args.font {
         owned = Some(Face::from_path(path)?);
         owned.as_ref().expect("face was just set")
-    } else if let Some(path) = env_font() {
+    } else if let Some(path) = env_font()? {
         owned = Some(Face::from_path(&path)?);
         owned.as_ref().expect("face was just set")
     } else {
@@ -1131,10 +1131,21 @@ fn parse_color(text: &str) -> Result<[u8; 3]> {
     Ok(rgb)
 }
 
-fn env_font() -> Option<PathBuf> {
-    let value = std::env::var_os("ANIM_GIF_FONT")?;
-    let path = PathBuf::from(value);
-    path.is_file().then_some(path)
+fn env_font() -> Result<Option<PathBuf>> {
+    let value = std::env::var_os("ANIM_GIF_FONT").map(PathBuf::from);
+    checked_font(value)
+}
+
+/// A font override that names a file, or a clear failure when it does not.
+fn checked_font(value: Option<PathBuf>) -> Result<Option<PathBuf>> {
+    match value {
+        Some(path) if path.is_file() => Ok(Some(path)),
+        Some(path) => Err(Error::invalid(format!(
+            "ANIM_GIF_FONT does not exist: {}",
+            path.display()
+        ))),
+        None => Ok(None),
+    }
 }
 
 #[cfg(test)]
@@ -1405,6 +1416,7 @@ mod tests {
         assert!(NOTICES.contains("MIT License"));
         assert!(NOTICES.contains("  png 0.18.1:"));
         assert!(NOTICES.contains("  kamadak-exif 0.6.2: BSD-2-Clause"));
+        assert!(NOTICES.contains("references/LICENSE-DejaVu.txt"));
         run(&args(&["--licences"])).unwrap();
     }
 
@@ -1707,6 +1719,18 @@ mod tests {
         let err = run(&args(&["import", input.to_str().unwrap(), "--fps", "15"])).unwrap_err();
         assert!(err.to_string().contains("1, 2, 4, 5, 10, 20, 25 or 50"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_mistyped_font_override_is_refused() {
+        assert!(checked_font(None).unwrap().is_none());
+        let err = checked_font(Some(PathBuf::from("no-such-font.ttf"))).unwrap_err();
+        assert!(err.to_string().contains("ANIM_GIF_FONT"), "{err}");
+        let existing = std::env::current_exe().unwrap();
+        assert_eq!(
+            checked_font(Some(existing.clone())).unwrap(),
+            Some(existing)
+        );
     }
 
     #[test]

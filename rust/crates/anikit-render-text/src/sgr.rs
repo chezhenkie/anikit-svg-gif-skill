@@ -163,6 +163,30 @@ fn strip_csi(line: &str) -> String {
     out
 }
 
+/// Whether a character occupies two terminal cells under East Asian width.
+/// The text grid is one cell per character, so these are refused by the route.
+pub(crate) fn is_wide(ch: char) -> bool {
+    matches!(ch as u32,
+        0x1100..=0x115F
+        | 0x2329..=0x232A
+        | 0x2E80..=0x303E
+        | 0x3041..=0x33FF
+        | 0x3400..=0x4DBF
+        | 0x4E00..=0x9FFF
+        | 0xA000..=0xA4CF
+        | 0xA960..=0xA97F
+        | 0xAC00..=0xD7A3
+        | 0xF900..=0xFAFF
+        | 0xFE10..=0xFE19
+        | 0xFE30..=0xFE6F
+        | 0xFF00..=0xFF60
+        | 0xFFE0..=0xFFE6
+        | 0x1F300..=0x1F64F
+        | 0x1F900..=0x1F9FF
+        | 0x20000..=0x2FFFD
+        | 0x30000..=0x3FFFD)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -228,8 +252,16 @@ mod tests {
     }
 
     #[test]
-    fn wide_characters_are_single_cells() {
+    fn block_and_box_characters_are_single_cells() {
         let cells = parse_line("\u{2588}\u{2500}", FG);
         assert_eq!(cells.len(), 2);
+    }
+
+    #[test]
+    fn east_asian_characters_are_wide() {
+        assert!(is_wide('\u{6c49}'));
+        assert!(is_wide('\u{3042}'));
+        assert!(!is_wide('\u{2588}'));
+        assert!(!is_wide('M'));
     }
 }

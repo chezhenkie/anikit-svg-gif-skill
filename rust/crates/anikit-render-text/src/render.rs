@@ -8,6 +8,7 @@ use crate::TextFrame;
 use crate::font::{Face, Metrics};
 use crate::outline;
 use crate::raster::{self, Mask};
+use crate::sgr;
 
 /// Where the text grid sits inside the output frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,9 +41,20 @@ pub fn layout(
 ) -> Result<Layout> {
     let mut cols = 0usize;
     let mut rows = 0usize;
-    for frame in frames {
+    for (frame_index, frame) in frames.iter().enumerate() {
         rows = rows.max(frame.lines.len());
-        for line in &frame.lines {
+        for (row, line) in frame.lines.iter().enumerate() {
+            for (column, cell) in line.iter().enumerate() {
+                if sgr::is_wide(cell.ch) {
+                    return Err(Error::invalid(format!(
+                        "wide character {:?} in frame {}, line {}, column {}; the grid is one cell per character",
+                        cell.ch,
+                        frame_index + 1,
+                        row + 1,
+                        column + 1
+                    )));
+                }
+            }
             cols = cols.max(line.len());
         }
     }
@@ -205,6 +217,15 @@ mod tests {
         let layout = layout(&frames, metrics(), None).unwrap();
         assert_eq!((layout.width, layout.height), (170, 99));
         assert_eq!((layout.cols, layout.rows), (10, 3));
+    }
+
+    #[test]
+    fn a_wide_character_is_refused_with_its_position() {
+        let frames = vec![frame_of(&["ab", "\u{6c49}"], 100)];
+        let err = layout(&frames, metrics(), None).unwrap_err();
+        let text = err.to_string();
+        assert!(text.contains("line 2"), "{text}");
+        assert!(text.contains("column 1"), "{text}");
     }
 
     #[test]

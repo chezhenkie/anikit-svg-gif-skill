@@ -1,8 +1,8 @@
 //! Repository hygiene: ASCII text, LF endings, no machine paths, resolved links.
 //!
 //! Part 08 lists these checks as part of the Rust gate once `tools/check.py`
-//! is gone. The font licence under `anikit-render-text/assets` is third-party
-//! text and is left out of the ASCII scan.
+//! is gone. The font licence, under `anikit-render-text/assets` and in the
+//! skill bundle, is third-party text and is left out of the ASCII scan.
 
 use std::path::{Path, PathBuf};
 
@@ -27,7 +27,10 @@ fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
         }
         if path.is_dir() {
             collect(&path, files);
-        } else if is_text(&name) && !path.components().any(|part| part.as_os_str() == "assets") {
+        } else if is_text(&name)
+            && name != "LICENSE-DejaVu.txt"
+            && !path.components().any(|part| part.as_os_str() == "assets")
+        {
             files.push(path);
         }
     }
