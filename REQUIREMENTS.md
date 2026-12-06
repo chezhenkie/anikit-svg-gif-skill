@@ -53,7 +53,7 @@ Every crate is pure Rust and the shipped assets are static where the platform ne
 
 Output is written under a temporary name beside the target, read back and renamed, so the output directory must be writable and an existing file is replaced. Extract assembles `<folder>.tmp` beside the target folder and renames it; the target folder must not exist when the run starts.
 
-Frames stream: the GIF path holds one frame, the APNG path one RGB frame and one compressed frame. The suite asserts under 2 MiB of growth across 1000 frames at 480x270.
+Frames stream: the GIF palette pass holds up to 12 sample frames at the canvas size before the stream starts, then the stream holds one frame; the APNG path holds one RGB frame and one compressed frame. The suite asserts under 2 MiB of growth across 1000 frames at 480x270.
 
 ## Limits
 
