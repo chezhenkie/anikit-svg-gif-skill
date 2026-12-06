@@ -53,7 +53,9 @@ Every crate is pure Rust and the shipped assets are static where the platform ne
 
 Output is written under a temporary name beside the target, read back and renamed, so the output directory must be writable and an existing file is replaced. Extract assembles `<folder>.tmp` beside the target folder and renames it; the target folder must not exist when the run starts.
 
-Frames stream: the GIF palette pass holds up to 12 sample frames at the canvas size before the stream starts, then the stream holds one frame; the APNG path holds one RGB frame and one compressed frame. The suite asserts under 2 MiB of growth across 1000 frames at 480x270.
+Frames stream: the GIF palette pass holds up to 12 sample frames of the output canvas before the stream starts, whatever the source size, then the stream holds one frame; the APNG path holds one RGB frame and one compressed frame. The suite asserts under 2 MiB of growth across 1000 frames at 480x270.
+
+Import holds one sample per target per frame while it builds the tracks, about 72 bytes each. The 100,000-frame limit bounds the count; at 100 targets and 10,000 frames the samples are about 72 MB, and the track keys add a second copy. The import default is 2 seconds, so this needs a very long interval, not a normal import.
 
 ## Limits
 
