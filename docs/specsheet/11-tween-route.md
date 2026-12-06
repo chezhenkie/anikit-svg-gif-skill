@@ -184,7 +184,7 @@ The browser and its temporary profile are removed on success and on failure. The
 
 - Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, and each rejected shape reports the place.
 - `anikit-cli/tests/tween_fixture.rs` runs a scene with three base tracks and a windowed add layer over a 120x80 drawing, compares frame count, delays, size and per-frame pixel hashes, checks that the box moved and faded, and runs the scene twice for byte equality. A second scene checks that `svg.stroke` and `svg.stroke-width` reach the page: a border changes from thin black to thick red.
-- The fixture has no frozen Python reference; the first Rust run is recorded in its manifest, because this route did not exist before the port.
+- The fixture has no earlier reference; the first Rust run is recorded in its manifest.
 - A scene that names a missing element fails with the id in stderr, exits 1 and leaves no output. The test is skipped when no browser is installed, like the vector fixture.
 - An SVG export of the fixture needs no browser, contains its keyframes and no script, and plays through the vector route with the box moving across the captured frames.
 

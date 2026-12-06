@@ -72,7 +72,7 @@ impl FramePlan {
     /// Delays from requested durations, rounded on cumulative time.
     ///
     /// Rounding the running total and differencing keeps the error from
-    /// accumulating around a loop, which is what the frozen Python does.
+    /// accumulating around a loop.
     pub fn cumulative(durations_ms: &[u32]) -> Result<FramePlan> {
         check_frames(durations_ms.len() as u64)?;
         let mut delays = Vec::with_capacity(durations_ms.len());

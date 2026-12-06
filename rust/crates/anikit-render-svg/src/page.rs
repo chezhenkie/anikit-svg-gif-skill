@@ -2,7 +2,7 @@
 //!
 //! An SVG is wrapped in a page at the requested viewport; an HTML page is
 //! opened as it is and only gains the background style. Presets add one
-//! keyframe rule and one class, which is what the frozen Python does.
+//! keyframe rule and one class.
 
 use anikit_core::{Error, Result};
 
@@ -176,7 +176,7 @@ fn length(value: &str) -> Option<(f64, bool)> {
     Some((pixels, false))
 }
 
-/// A number as the frozen Python reads it: digits, then an optional fraction.
+/// A number: digits, then an optional fraction.
 /// The returned count is the bytes it used.
 fn number_at(value: &str) -> Option<(f64, usize)> {
     let text = value.trim_start();
@@ -201,7 +201,7 @@ fn number_at(value: &str) -> Option<(f64, usize)> {
     text[..end].parse().ok().map(|value| (value, end))
 }
 
-/// Python's round: halves go to the even side.
+/// Halves go to the even side.
 pub fn round_half_even(value: f64) -> f64 {
     let floor = value.floor();
     if (value - floor - 0.5).abs() < 1e-9 {

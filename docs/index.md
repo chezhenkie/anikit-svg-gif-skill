@@ -31,7 +31,7 @@ The same two scenes in both modes, side by side: [Performed and simulated motion
 ## Reading order
 
 1. [Specsheet overview](specsheet/00-overview.md): the rules, and the list of parts.
-2. [Behaviour baseline](specsheet/01-behaviour-baseline.md): what the frozen Python did, and what the binary reproduces.
+2. [Behaviour baseline](specsheet/01-behaviour-baseline.md): the routes, flags and core rules the binary implements.
 3. [Crate split](specsheet/02-crate-split.md) and [frame flow](specsheet/03-frame-flow.md): how the Rust workspace is shaped.
 4. Parts 04 to 07: the tween crate, from time and keys to layers.
 5. [Tween route](specsheet/11-tween-route.md): how a JSON timeline becomes the fourth route.
@@ -52,7 +52,7 @@ The same two scenes in both modes, side by side: [Performed and simulated motion
 | [tween-composition](research/tween-composition.md) | layers, weights, composite operations |
 | [kinetic-motion](research/kinetic-motion.md) | craft rules, gravity and weight, bounce decay, springs, defaults |
 | [keyframe-tween-animation-info](research/keyframe-tween-animation-info.md) | methods table and schema sketch that started the tween work |
-| [multi-conversion-formats-info](research/multi-conversion-formats-info.md) | format matrix and the conversion directions that follow the port |
+| [multi-conversion-formats-info](research/multi-conversion-formats-info.md) | format matrix and the conversion directions the binary supports |
 | [python-to-rust-refactor-pitfalls](research/python-to-rust-refactor-pitfalls.md) | porting pitfalls and the merge checklist |
 
 ## Checks

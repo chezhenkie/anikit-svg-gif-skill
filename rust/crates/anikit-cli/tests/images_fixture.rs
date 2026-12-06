@@ -1,7 +1,7 @@
-//! Structural comparison against the frozen Python images fixture.
+//! Structural comparison against the recorded images fixture.
 //!
 //! Part 08 records frame count, delays, size and pixel hashes. The route is
-//! compared on everything except the hashes: the port resamples with its own
+//! compared on everything except the hashes: the binary resamples with its own
 //! Lanczos pass and palette, so pixels differ by design (09, row 18).
 
 use std::collections::HashMap;
@@ -26,7 +26,7 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-/// One recorded frame: its delay, the Python hash and the Rust baseline hash.
+/// One recorded frame: its delay, the reference hash and the Rust baseline hash.
 type Recorded = (u32, String, String);
 
 fn manifest() -> (HashMap<String, String>, Vec<Recorded>) {

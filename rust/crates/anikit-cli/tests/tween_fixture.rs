@@ -1,7 +1,7 @@
 //! Structural comparison against the recorded tween fixture.
 //!
-//! Part 08 records frame count, delays, size and pixel hashes. This route did
-//! not exist before the port, so the reference is the first Rust run: flat art
+//! Part 08 records frame count, delays, size and pixel hashes. This route has
+//! no earlier reference, so the first Rust run is the record: flat art
 //! at whole-pixel positions makes the hashes stable across browser builds. The
 //! box centre separates a missed sample from a moved palette.
 

@@ -1,7 +1,7 @@
-//! Structural comparison against the frozen Python fixture.
+//! Structural comparison against the recorded text fixture.
 //!
 //! Part 08 compares a route by frame count, delays, size and pixel hashes.
-//! The text route compares everything except the hashes: the port draws the
+//! The text route compares everything except the hashes: the binary draws the
 //! same face without hinting, so its pixels differ by design (09, row 11).
 
 use std::collections::HashMap;
@@ -26,7 +26,7 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-/// One recorded frame: its delay, the Python hash and the Rust baseline hash.
+/// One recorded frame: its delay, the reference hash and the Rust baseline hash.
 type Recorded = (u32, String, String);
 
 fn manifest() -> (HashMap<String, String>, Vec<Recorded>) {

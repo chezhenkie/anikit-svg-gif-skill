@@ -1,7 +1,7 @@
-//! Structural comparison against the frozen Python vector fixture.
+//! Structural comparison against the recorded vector fixture.
 //!
 //! Part 08 records frame count, delays, size and pixel hashes. The reference was
-//! captured in Chromium 146 through Playwright; the port reproduces those exact
+//! captured in Chromium 146 through Playwright; the binary reproduces those exact
 //! pixels in later builds, so the hashes are compared as well as the structure.
 //! The block positions make a failure readable: they separate a missed seek
 //! from a moved palette.

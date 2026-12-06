@@ -10,7 +10,7 @@ height=180
 frame_count=12
 total_ms=2250
 colors_requested=255
-note=pixel hashes are the Python reference; the port resamples with its own Lanczos and palette; rust hashes reblessed for the full-loop palette histogram (all distinct frames, not 12 picks)
+note=pixel hashes are the reference record; the binary resamples with its own Lanczos and palette; rust hashes reblessed for the full-loop palette histogram (all distinct frames, not 12 picks)
 frame 0 delay_ms=500 hash=545b229f4844c36c43f777e0452bf461a3d6519aa82c3b5442a625f41a96eb8d rust_hash=818d2e83ee0a4392
 frame 1 delay_ms=80 hash=2a589d38aba5867bfff8d6bda98d9a93c749412a3885b687aedded07847f8bfb rust_hash=563b7b8fce32e214
 frame 2 delay_ms=90 hash=0c8fde555282afa91b26ba6b07ff2b0ec891260aa75fc0b6867c7d4172d960db rust_hash=37551e812d725775

@@ -46,7 +46,7 @@ The same graph as a picture: docs/ascii-crate-flow.txt.
 
 ## 2.4 Binary and subcommands
 
-One binary, `anikit` (`anikit.exe` on Windows), because the routes share the core and a second executable would duplicate the writer and the error contract. The text, images and vector subcommands carry the three Python routes under the names `ascii`, `images` and `vector`; `tween`, `import` and `extract` are new in the Rust binary.
+One binary, `anikit` (`anikit.exe` on Windows), because the routes share the core and a second executable would duplicate the writer and the error contract. The text, images and vector subcommands are named `ascii`, `images` and `vector`; `tween`, `import` and `extract` are the newer routes.
 
 The binary is produced by the `anikit-cli` package; the other packages are libraries and ship no executable. The skill's invocation table in README.md is updated in the same change that introduces the binary.
 

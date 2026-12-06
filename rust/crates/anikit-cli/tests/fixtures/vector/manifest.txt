@@ -10,7 +10,7 @@ frame_count=10
 total_ms=1000
 colors_requested=255
 browser=Chromium 146.0.7680.71
-note=pixel hashes are the Python reference; the port reproduces them in later Chromium builds
+note=pixel hashes are the reference record; the binary reproduces them in later Chromium builds
 frame 0 delay_ms=100 red_x=17.5 blue_x=101.5 hash=f0d2c799f3f2ab7332ddff01950839c33265501a78d19e0dc1443ce74f02141f
 frame 1 delay_ms=100 red_x=23.5 blue_x=95.5 hash=8dd2ab70750232a49c387b76f1f48de43dcfcb6042ebecf60e739ec0a89d2adf
 frame 2 delay_ms=100 red_x=29.5 blue_x=89.5 hash=47962ab2fd9e4b6bd1a7315ef0ddbd92ca9bc8fc61e3f42eebd7cee90d925524

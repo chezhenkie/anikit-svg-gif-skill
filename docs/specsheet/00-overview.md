@@ -9,9 +9,9 @@ The skill is physics based animation with animated feel. Every animation is a ph
 - Title: anikit skill - animation output from text frames, image folders, SVG pages and a JSON tween timeline, frames back out of a GIF or APNG, and an animated SVG back into a timeline, in one Rust binary.
 - Purpose: the reference for the skill and its binary: the six routes, the shared frame writer for GIF and APNG, the SVG export and import, the frame flow, and the tween crate that carries keyframes and layers. Specsheet and code together describe the system.
 - Stakeholders: the person and the agent invoking the skill, users of the public repository, and the runtime the vector and tween routes need: an installed Chromium based browser.
-- Status: one Rust binary ships six routes and three animation output formats. The Python payload is deleted; it stays at tag python-freeze as a reference for behaviour, not an authority. The Rust workspace carries core, time, all four render routes and the tween crate; the tween crate implements parts 04 to 07 for number, opacity, transform and colour, and carries the path, raster and grid plans of part 06, with a correspondence fallback for paths whose command counts differ. The tween route is the crate's first consumer and renders an SVG drawing from the canonical JSON timeline; it also exports that timeline as an animated SVG. The extract route runs the other way: it reads a GIF or APNG back into numbered PNG frames and a timing manifest, and the images route rebuilds the timeline from that manifest. The import route closes the loop from an animated SVG to the canonical timeline, so the vector route can feed the tween engine.
+- Status: one Rust binary ships six routes and three animation output formats. The Rust workspace carries core, time, all four render routes and the tween crate; the tween crate implements parts 04 to 07 for number, opacity, transform and colour, and carries the path, raster and grid plans of part 06, with a correspondence fallback for paths whose command counts differ. The tween route is the crate's first consumer and renders an SVG drawing from the canonical JSON timeline; it also exports that timeline as an animated SVG. The extract route runs the other way: it reads a GIF or APNG back into numbered PNG frames and a timing manifest, and the images route rebuilds the timeline from that manifest. The import route closes the loop from an animated SVG to the canonical timeline, so the vector route can feed the tween engine.
 - Related documents: README.md (install and invocation), CHANGELOG.md (change list), docs/index.md (human manual), docs/research/ (evidence and analysis), LICENSE.
-- Evidence pin: behaviour claims cite the frozen payload at tag python-freeze (files under agent-skill/bin) and the Rust sources under rust/; measurements cite docs/research/. Cites name files, not commits.
+- Evidence pin: behaviour claims cite the Rust sources under rust/; measurements cite docs/research/. Cites name files, not commits.
 
 ## Short description
 
@@ -23,14 +23,14 @@ The Rust binary keeps the commands and the visible behaviour, streams frames ins
 
 | part | covers |
 |---|---|
-| [01-behaviour-baseline.md](01-behaviour-baseline.md) | what the frozen Python does: routes, flags, GIF core rules, error contract, and what the port must match |
+| [01-behaviour-baseline.md](01-behaviour-baseline.md) | the routes, flags, GIF core rules, error contract and limits the binary implements |
 | [02-crate-split.md](02-crate-split.md) | the Rust crates, the dependency direction, and what each boundary owns |
 | [03-frame-flow.md](03-frame-flow.md) | streaming frames against a palette pass, the sink contract, disposal, memory budget |
 | [04-tween-model.md](04-tween-model.md) | time, tracks, keys, easing ownership, duplicates, loop modes, canonical input |
 | [05-tween-evaluation.md](05-tween-evaluation.md) | bezier solving, springs, splines, precision and the cost of one sample |
 | [06-tween-properties.md](06-tween-properties.md) | property types, prepare against sample, paths, raster, ASCII grids |
 | [07-tween-composition.md](07-tween-composition.md) | layers, weights, composite operations, per-type add rules, masks |
-| [08-fixtures-and-gate.md](08-fixtures-and-gate.md) | fixture export, structural checks, the gate, and the order Python files are deleted |
+| [08-fixtures-and-gate.md](08-fixtures-and-gate.md) | fixture export, structural checks and the gate |
 | [09-decisions.md](09-decisions.md) | one row per open question, with the lean and the status |
 | [10-kinetic-motion.md](10-kinetic-motion.md) | motion that reads as physical: contact holds, weight cues, bounce decay, springs against beziers, surfaces, deformation, defaults |
 | [11-tween-route.md](11-tween-route.md) | the tween route: JSON grammar, element state, frame count, errors and tests |
@@ -48,7 +48,7 @@ The Rust binary keeps the commands and the visible behaviour, streams frames ins
 6. Frames stream. The animation is never held as a list of finished frames.
 7. Tween is a crate of its own. Renderers may depend on it, it depends on no renderer, and no renderer depends on another.
 8. Time in the tween crate is integer microseconds, converted once. Floats appear only while preparing tables and weights.
-9. The frozen Python is a reference for behaviour. Once a route is specified here, its Rust tests define correctness and the Python file is deleted.
+9. Once a route is specified here, its Rust tests define correctness.
 10. ASCII only, LF endings, no dates in documents, and the version lives only in agent-skill/SKILL.md.
 11. A GIF or APNG can be read back into frames and timing. Extraction writes one PNG per stored frame and a manifest beside it; the images route reads that manifest and rebuilds the timeline without a frame grid or a transition.
 12. An animated SVG can be read into the canonical timeline. Import samples the five properties at the frame times the tween route will use and records them with linear segments, so a source animation can be edited as keyframes.
