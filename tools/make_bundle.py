@@ -36,6 +36,7 @@ def main():
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(skill / "SKILL.md", "anikit/SKILL.md")
         z.write(skill / "INSTALL.md", "anikit/INSTALL.md")
+        z.write(skill / "LICENSE", "anikit/LICENSE")
         z.write(binary, "anikit/bin/" + name)
         for ref in sorted((skill / "references").iterdir()):
             if ref.is_file():

@@ -82,10 +82,10 @@ Read this section before sand, water, a pour, pile, avalanche, splash, wave, dro
 
 Sand and water are bulk shapes, not particles: at 100 px/m a grain is 0.01 to 0.05 px and a droplet 0.2 to 0.5 px, so draw the silhouette and texture it.
 
-- Sand: a pour is a 2 to 4 px ribbon tapering 20 to 40 percent, with 24 to 40 dots of 1, 1.5 and 2 px at 60/30/10. A pile is a triangle, 2:3 rise to run (base three times the height) when dry, 1:1 damp, 1:2 saturated, and its height grows as sqrt(t). An avalanche starts 2 to 3 degrees above repose, moves the face 2 to 4 px over 2 to 3 frames, then holds the new slope. A pour is monotone, so play it once or start from a seeded pile; it cannot loop by itself.
+- Sand: a pour is a 2 to 4 px ribbon tapering 20 to 40 percent, with 24 to 40 dots of 1, 1.5 and 2 px at 60/30/10. A pile is a triangle, 2:3 rise to run (base 1.5 times the height) when dry, 1:1 damp, 1:2 saturated, and its height grows as sqrt(t). An avalanche starts 2 to 3 degrees above repose, moves the face 2 to 4 px over 2 to 3 frames, then holds the new slope. A pour is monotone, so play it once or start from a seeded pile; it cannot loop by itself.
 - Water: a splash runs crown, jet, droplets, rings. The crown is one held pose at 25 fps and one 80 or 90 ms frame at 12; the jet is held 1 to 2 frames; 5 to 20 droplets leave staggered 1 to 2 frames; two or three 1 px rings fade as r^-0.5. A wave band is three or four strips with staggered phase, not one sine.
 - Copies: two or three extra copies at 40 to 60 percent opacity, with the main element at full, spaced by the per-frame travel, or one copy at 12 fps. Stagger them 40, 80 or 120 ms at 25 fps and 80, 170 or 250 ms at 12. The timeline has no copy field, so each copy is its own track and element.
-- Palette: material colours must be exact entries; dither only areas over 4 px; the palette keeps at most 12 samples, so include a 1 to 2 frame crown or dent in the picks. APNG when colour matters.
+- Palette: material colours must be exact entries; dither only areas over 4 px. The images route builds one palette from every distinct frame, so a short colour event survives; the vector and tween captures sample a spread of 12 frames, so keep a colour event at 3 frames or more. APNG when colour matters.
 
 ## Deformation
 
@@ -110,4 +110,4 @@ Run this checklist before reporting, alongside the format validation checklist i
 - Nothing is still moving at the loop point; the only rest is the settled supported pose at the seam, it holds 3 frames or more, and a seam hold counts twice.
 - The frame budget holds: 2 s at 25 fps is 50 sampled frames before merging; the stored count is lower.
 
-Full specification: docs/specsheet/10-kinetic-motion.md in the source repository.
+The tables above are the specification; this file ships with the skill and is the authority.

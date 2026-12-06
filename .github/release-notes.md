@@ -18,6 +18,8 @@ unzip anikit-skill-*-linux-x86_64.zip
 mv anikit ~/.config/opencode/skills/anikit
 ```
 
+Every release carries `SHA256SUMS`, one SHA-256 per asset. Check a download with `sha256sum -c SHA256SUMS --ignore-missing` in the folder that holds the asset, or on Windows compare `Get-FileHash <asset> -Algorithm SHA256` with its line.
+
 On Windows use the `windows-x86_64` pattern and `Expand-Archive`. The folder name must match the `name` in `SKILL.md`.
 
 ## Requirements

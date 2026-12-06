@@ -2,8 +2,9 @@ anikit third-party notices
 
 The anikit binaries link the crates listed below. Each crate is used
 under the licence expression named beside it, and the full texts of
-every licence named here follow the list. The bundled DejaVu Sans Mono
-face carries its own licence file beside it in the source tree.
+every licence named here follow the list. The DejaVu Sans Mono face is
+covered by references/LICENSE-DejaVu.txt in the skill bundle, and the
+skill itself by LICENSE.
 
 Crates:
   adler2 2.0.1: 0BSD OR MIT OR Apache-2.0

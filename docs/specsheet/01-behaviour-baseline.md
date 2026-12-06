@@ -12,7 +12,7 @@ Three routes in the baseline, one shared core, one output type (GIF). The Rust b
 | images | a folder of images, sorted by name | pics_gif.py / anikit images |
 | vector | an .svg or .html file, captured in a browser | svg_gif.py / anikit vector |
 
-Text route flags: `--font`, `--size` (default 28), `--fg` (default `#e6edf6`), `--bg` (default `#0a0d12`), `--delay` (default 100 ms), `--width` and `--height` for a fixed canvas with the grid centred. The port draws with an embedded face, so `--font` is an override rather than the only way to get stable metrics (09, row 11).
+Text route flags: `--font` (or `ANIM_GIF_FONT`), `--size` (default 28), `--fg` (default `#e6edf6`), `--bg` (default `#0a0d12`), `--delay` (default 100 ms), `--width` and `--height` for a fixed canvas with the grid centred. The port draws with an embedded face, so `--font` is an override rather than the only way to get stable metrics (09, row 11).
 
 Text input format: frames separated by a line containing only `---`, optionally with a delay in milliseconds (`--- 250`). A directory contributes one frame per .txt file, sorted by name. ANSI SGR sequences for 16 colours, 256 colours and truecolor set the glyph colour per cell; other CSI sequences are stripped. A tab advances to the next multiple of four columns.
 
@@ -50,4 +50,4 @@ May change: the implementation language, memory use (streaming replaces the fram
 
 Known defect: an animated GIF or animated WebP source contributes only its first frame, with no message. The port's behaviour is decided in 09, row 9.
 
-Known defect: an explicit `--font` path that does not exist is ignored and the next candidate is used. The port fails instead, because a silently different face changes the grid and the frame size.
+Known defect: an explicit `--font` path that does not exist is ignored and the next candidate is used. The port fails instead, for the flag and for `ANIM_GIF_FONT`, because a silently different face changes the grid and the frame size.

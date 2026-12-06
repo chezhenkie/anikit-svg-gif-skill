@@ -37,7 +37,7 @@ The route has been tested with Chrome 146, ungoogled-chromium 156 and the Chrome
 
 ## Fonts
 
-The ascii route carries DejaVu Sans Mono 2.37 in the binary, so a host needs no installed font. `--font PATH` or `ANIM_GIF_FONT` replaces it; a named file that does not exist fails the run, and no system font is searched. Other routes draw no text and need no fonts.
+The ascii route carries DejaVu Sans Mono 2.37 in the binary, so a host needs no installed font. `--font PATH` replaces it and fails when the file is missing; `ANIM_GIF_FONT` does the same when set, and a mistyped value fails rather than falling back. No system font is searched. Other routes draw no text and need no fonts.
 
 ## Nothing else
 

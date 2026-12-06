@@ -1,6 +1,6 @@
 # Binary
 
-The release page also carries a skill bundle that already contains this binary at `bin/anikit` (`bin/anikit.exe` on Windows). The manual download below is for a clone or a single binary.
+The release page also carries a skill bundle that already contains this binary at `bin/anikit` (`bin/anikit.exe` on Windows). The manual download below is for a clone or a single binary. The bundle carries `LICENSE` for the skill and `references/LICENSE-DejaVu.txt` for the embedded face; a single binary carries the crate notices in `--licences`.
 
 This folder holds the `anikit` binary for the host, copied from a release asset:
 
@@ -17,4 +17,8 @@ A fresh clone has no binary in this folder. If there is none for the host, the p
 ```sh
 gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
 chmod +x agent-skill/bin/anikit
+gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
 ```
+
+On Windows compare `Get-FileHash agent-skill/bin/anikit.exe -Algorithm SHA256` with the `anikit-windows-x86_64.exe` line in `SHA256SUMS`.

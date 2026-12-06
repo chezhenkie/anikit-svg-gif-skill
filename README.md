@@ -83,10 +83,12 @@ The loose binaries on the release page are the manual route. A binary is only th
 ```sh
 git clone https://github.com/chezhenkie/anikit-svg-gif-skill.git
 gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
+gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
 chmod +x agent-skill/bin/anikit
 ```
 
-On Windows use `--pattern anikit-windows-x86_64.exe --output agent-skill/bin/anikit.exe`, or `anikit-windows-arm.exe` on a Windows arm host. The assets are also on the releases page.
+On Windows use `--pattern anikit-windows-x86_64.exe --output agent-skill/bin/anikit.exe`, or `anikit-windows-arm.exe` on a Windows arm host. The assets are also on the releases page. `SHA256SUMS` carries one SHA-256 per asset; on Windows compare `Get-FileHash agent-skill/bin/anikit.exe -Algorithm SHA256` with its line.
 
 ```powershell
 Copy-Item -Recurse anikit-svg-gif-skill/agent-skill "$HOME/.config/opencode/skills/anikit"

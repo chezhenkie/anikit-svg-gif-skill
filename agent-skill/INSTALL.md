@@ -1,6 +1,6 @@
 # anikit skill
 
-This folder is the complete skill: SKILL.md, this file, the references and one anikit binary in bin. The bundle name carries the platform.
+This folder is the complete skill: SKILL.md, this file, the references and one anikit binary in bin, with LICENSE for the skill and references/LICENSE-DejaVu.txt for the embedded face. The bundle name carries the platform.
 
 ## Install
 

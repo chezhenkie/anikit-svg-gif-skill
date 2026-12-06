@@ -61,8 +61,8 @@ Read this section before the images route with EXIF, mixed sizes, transparency, 
 - Apply EXIF orientation before cropping. Phone photos are routinely sideways without it.
 - Fit every image to one canvas: cover crops, contain pads on a background color. Mixing sizes is not possible in one GIF frame sequence.
 - Ken Burns zoom needs a source larger than the target. Build a 2x base once, crop a window per frame and resize down; upscaling the target itself loses detail.
-- Holds, transitions and the loop seam all consume frames. A five-image reel at 12 fps with 1.2 s holds and 0.5 s fades is about 200 frames.
-- Hundreds of photos at 800 px will exhaust memory and produce an unusable file. Cut count, width or fps first.
+- Holds, transitions and the loop seam all consume frames. A five-image reel at 12 fps with 1.2 s holds and 0.5 s fades plans 100 frames and stores about 35: five holds and the thirty blends.
+- Frames stream, so memory follows the canvas and the palette, not the photo count. Hundreds of photos at 800 px grow the time and the file, and the file is often unusable. Cut count, width or fps first.
 
 ## SVG and HTML
 
@@ -76,13 +76,14 @@ Read this section before vector, tween, SVG export or import, and when the page 
 - `devicePixelRatio` 2 doubles captured pixels for crisper text; the GIF is twice as large.
 - JavaScript is not the limit; a seekable timeline is. The browser runs the page's scripts, inline or from a file, with no Node, and a script may start CSS or WAAPI animations. A canvas or WebGL surface, or a script that writes positions by hand every frame, has no timeline to position, so it needs a frame hook that renders at a requested time, or pre-rendered frames.
 - External web fonts and network assets make capture slow and non-deterministic. Inline them when possible.
+- The drawing is trusted input: its scripts run in the browser with the host's network reach, so a drawing can send what it carries to a remote host. Use artwork you trust; a drawing cannot read other local files.
 
 ## Scaling and size
 
 Read this section before choosing canvas dimensions, downscaling or a host file-size cap, and before deciding whether to cut fps or dimensions.
 
 - Render at the target size. If downscaling, resize each frame with LANCZOS; resizing the finished GIF does not work.
-- Keep ASCII cells at least 8x16 px so glyph strokes survive quantization.
+- Keep ASCII cells at least 8x16 px so glyph strokes survive quantization; the embedded face reaches that floor at 14 px, so 13 px is below it.
 - Reduce the frame count before the dimensions when text must stay sharp. Reduce the dimensions before the frame count when motion is the point.
 - Check the output size against the host. Chat and README embeds often cap around 5-10 MB.
 

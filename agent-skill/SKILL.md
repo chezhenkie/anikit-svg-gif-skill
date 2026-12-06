@@ -58,7 +58,7 @@ bin/anikit ascii frames/ -o project/loader.gif --preview project/loader.png
 ```
 
 - The bundled face is DejaVu Sans Mono, covering Basic Latin, box drawing and block elements. `--font` or `ANIM_GIF_FONT` replaces it with another monospace TrueType file; a missing `--font` path fails.
-- A cell is about 0.62 by 1.22 times `--size`: at 13 px it is 8 by 15.9 px, so 480x270 holds 60 by 17 cells. Measure once when the face or the canvas changes.
+- A cell is about 0.62 by 1.22 times `--size`: at 14 px it is 8 by 16, the smallest size that meets the 8x16 cell floor; at 13 px it is 8 by 15. A 480x270 canvas holds 60 by 16 cells at 14 px, or 60 by 18 at 13 px. Measure once when the face or the canvas changes.
 - `--width` and `--height` fix the canvas and center the text grid. Give both, or neither.
 - `--fg` and `--bg` default to light text on a near-black canvas.
 - `--delay` is the default frame delay; separator delays override it per frame.
@@ -92,13 +92,14 @@ bin/anikit vector page.html -o project/page.gif --width 960 --height 540 --durat
 ```
 
 - Without `--animate`, the SVG or page must already animate through SMIL, CSS or the Web Animations API. Static drawings need a preset.
-- `--duration` rescales the drawing's own timeline: frame i is sampled at i / fps and the page clock is stretched to fit. The SVG's own `dur` and `--duration` must agree, or every number rescales silently.
+- `--duration` sets the sampled interval: frame i is sampled at i / fps, up to `--duration`. It does not stretch the drawing's own timeline, so the SVG's `dur` or the CSS period must match or divide `--duration`.
 - Every CSS, SMIL and WAAPI period must divide `--duration`, or the last frame differs from the first. Compare the first and last extracted frames before declaring a loop.
 - For exact deformation or contact timing, use one SMIL key per sample with `calcMode="linear"`; the browser seeks those keys exactly.
 - Presets: `rotate`, `pulse`, `fade`, applied to the svg root or to `--selector`.
 - `--width` and `--height` default to the SVG `width`/`height` or `viewBox`.
 - `--dpr 2` captures at twice the viewport, for sharper text; the GIF is then twice the pixel size.
 - JavaScript is part of the page and needs no Node: the browser runs it, inline or from a `.js` file next to the page. A script that creates Web Animations with `element.animate` is captured like any other WAAPI animation.
+- The artwork is trusted input. Its scripts run in the browser with the host's network reach; a drawing cannot read other local files, but it can send what it carries to a remote host. Use drawings you trust.
 - A script that redraws a canvas or moves elements by hand on every animation frame has no timeline to seek. Use CSS, WAAPI or SMIL, or pre-render frames and use the image route.
 
 ## Tween route
@@ -177,7 +178,7 @@ bin/anikit images project/frames -o project/rebuilt.gif --timing project/frames/
 - `--dither none` is correct for flat art and text; `floyd` helps gradients and photos.
 - `--loop 0` loops forever; any other value repeats that many times. On APNG it is the play count; an SVG export ignores it.
 - `--preview PATH` writes a PNG still of the first frame. It is refused when the output is `.svg`.
-- `--timing PATH` on the images route rebuilds the delays of an `extract` manifest and refuses `--fps`, `--hold`, `--transition` and `--zoom`.
+- `--timing PATH` on the images route rebuilds the delays of an `extract` manifest and refuses `--mode`, `--fps`, `--hold`, `--transition` and `--zoom`.
 - Output is deterministic for the same input, settings and binary.
 
 ## Custom frames
@@ -203,7 +204,8 @@ Frames must share one size and are sorted by name, so number them. `--hold` roun
 
 - GIF is 8-bit indexed and caps at 256 colors; photos show banding without dithering. Write APNG when truecolor matters.
 - Frames stream through the encoder, so memory follows the canvas rather than the frame count.
-- Glyph coverage follows the chosen face; a codepoint the font lacks draws an empty box.
+- Glyph coverage follows the chosen face; a codepoint the face lacks draws its .notdef glyph, which is an empty box in the bundled DejaVu. A custom face missing a width reference warns once that it is not monospace.
+- The grid is one cell per character. A wide (East Asian) character is refused with its line and column; keep art to narrow characters, box drawing and block elements.
 
 Read [references/animated-gif-considerations.md](references/animated-gif-considerations.md) for the format constraints and the reasoning behind these defaults.
 
@@ -213,5 +215,7 @@ Read [references/animated-gif-considerations.md](references/animated-gif-conside
 - `references/animated-gif-considerations.md` - mandatory format rules: palette, dither, delay floor, loop seam, scaling, alternatives, validation checklist.
 - `references/kinetic-motion.md` - mandatory motion rules: spacing, contact holds, weight, bounce decay, spring and curve choice, defaults, sand and water, deformation, what the timeline refuses, checklist.
 - `references/contact-face.png` - the contact-face diagram: floor, wall, ceiling and angled surface, free, contact and recovering. Look at it before drawing a contact, a bounce or a deformation on any shape.
+- `references/LICENSE-DejaVu.txt` - the DejaVu Sans Mono licence for the embedded face.
+- `LICENSE` - the MIT licence for the skill.
 
 Source and release binaries: https://github.com/chezhenkie/anikit-svg-gif-skill
