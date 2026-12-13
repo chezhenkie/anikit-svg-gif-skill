@@ -1,6 +1,6 @@
 # 01-behaviour-baseline
 
-Status: this part records the behaviour the Rust binary implements. A rule marked as a defect is not a decision; the binary may correct it, and the correction is stated in 09 first. The tween and import routes, the APNG and SVG outputs, and the extract route are additions to this baseline, specified in parts 11 to 14.
+Status: this part records the behaviour the Rust binary implements; settled decisions are in 09. The tween and import routes, the APNG and SVG outputs, and the extract route are additions to this baseline, specified in parts 11 to 14.
 
 ## 1.1 Routes and flags
 
@@ -8,9 +8,9 @@ Three routes in the baseline, one shared core, one output type (GIF). The Rust b
 
 | route | input | entry point |
 |---|---|---|
-| text | a text file with frames, or a folder of .txt files | ascii_gif.py / anikit ascii |
-| images | a folder of images, sorted by name | pics_gif.py / anikit images |
-| vector | an .svg or .html file, captured in a browser | svg_gif.py / anikit vector |
+| text | a text file with frames, or a folder of .txt files | anikit ascii |
+| images | a folder of images, sorted by name | anikit images |
+| vector | an .svg or .html file, captured in a browser | anikit vector |
 
 Text route flags: `--font` (or `ANIM_GIF_FONT`), `--size` (default 28), `--fg` (default `#e6edf6`), `--bg` (default `#0a0d12`), `--delay` (default 100 ms), `--width` and `--height` for a fixed canvas with the grid centred. The binary draws with an embedded face, so `--font` is an override rather than the only way to get stable metrics (09, row 11).
 
@@ -42,12 +42,6 @@ Flags on all routes: `-o` or `--out`, `--colors` 2 to 255 (default 255), `--dith
 - Every route raises the same error type, so the message shape is uniform across routes.
 - Covered cases: missing input, empty folder, no .txt frames, invalid colour, colours outside 2 to 255, frame and duration count mismatch, frame size mismatch, unknown mode or dither, frame rate of zero or less, no usable browser, and a written file that fails verification.
 
-## 1.4 Port obligations
+## 1.4 Current behaviour
 
-Must match: flag names, defaults and validation; the text frame format and SGR handling; image ordering and EXIF rotation; the three image modes; the vector presets; palette sampling; delay arithmetic; merge; atomic write and verification; the error shape; the preview frame.
-
-May change: the implementation language, memory use (streaming replaces the frame list), font discovery internals, browser discovery internals, and the wording of messages as long as the contract holds.
-
-Known defect: an animated GIF or animated WebP source contributes only its first frame, with no message. The binary's behaviour is decided in 09, row 9.
-
-Known defect: an explicit `--font` path that does not exist is ignored and the next candidate is used. The binary fails instead, for the flag and for `ANIM_GIF_FONT`, because a silently different face changes the grid and the frame size.
+The Rust binary is the behaviour record. The settled points from the earlier port baseline are decided in 09: row 9 (every frame of an animated GIF or WebP source is expanded into the sequence, and the source delays are ignored) and row 11 (an explicit `--font` or `ANIM_GIF_FONT` path that does not exist fails, because a silently different face changes the grid and the frame size).

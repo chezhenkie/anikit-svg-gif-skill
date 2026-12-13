@@ -14,7 +14,7 @@ Status: implemented, including the fixed-input test that pins the arithmetic on 
 
 A spring is accepted only with a settle time, because the crate must know when the value stops changing to end the segment. The route defaults the field to 400 ms when it is absent and refuses zero.
 
-Contact holds, weight cues, bounce decay and the motion defaults are in part 10; this part covers the arithmetic those rules are built on.
+Contact holds, weight cues, bounce decay and the motion defaults are in `agent-skill/references/kinetic-motion.md`; this part covers the arithmetic those rules are built on.
 
 ## 5.2 Bezier solving
 

@@ -1,5 +1,7 @@
 # Tween sampler and GIF sink: performance and memory
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 ## Scope
 
 Notes for a Rust crate that samples keyframe animation one frame at a time and feeds a GIF encoder. The Python implementation in `agent-skill/bin/gifkit.py` builds a list of every RGB frame and then a second list of every indexed frame before writing (`write_gif`); that is the memory shape to avoid. Covered: frame flow, memory, per-stage cost, existing implementations, work avoidance, parallelism, allocation hygiene and benchmarks.

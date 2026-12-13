@@ -1,5 +1,7 @@
 # Pitfalls when refactoring from Python to Rust
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 Python's runtime hides a lot of work; Rust exposes it. If you port code 1:1 you lose many of those hidden optimizations and the Rust version can end up slower or incorrect. This doc lists the traps, with fixes.
 
 Scope: command line tools ported from CPython 3.13 or newer to stable Rust. The examples assume a tool that reads text and binary files, writes one output artifact and prints a short summary. Sections 1 to 7 apply to any port. Sections 8 to 11 apply when the tool parses text, decodes untrusted bytes and ships as a CLI. Section 12 is a merge gate. Measurements are illustrative unless a source is linked.

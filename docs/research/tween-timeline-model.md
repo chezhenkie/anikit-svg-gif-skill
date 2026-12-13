@@ -1,5 +1,7 @@
 # Tween timeline model
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 Research notes on the time semantics a Rust frame sampler needs before it can read Lottie, CSS/WAAPI, SMIL, GSAP or Rive. Not a specification.
 
 ## Scope

@@ -1,5 +1,7 @@
 # Tween composition: layers, weights and composite operations
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 ## Purpose
 
 A sampler returning one value per track cannot express a shake added to a base, a pulse multiplied into a scale, or an effect that fades in. This note specifies the layer stack above `tween-timeline-model.md`: operations, per-type arithmetic, ordering, masks, cost and tests, with one clip per property costing the same as today.

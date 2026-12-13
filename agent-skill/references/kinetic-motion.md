@@ -29,9 +29,9 @@ The figure shows a floor, a wall, a ceiling and an angled surface, each as free,
 
 ## Curves
 
-Read this section before any overshoot, arc, spring-versus-bezier choice, spring damping, frequency or settle, or bezier handle, and before claiming the 6 px cap.
+Read this section before any overshoot, arc, spring-versus-bezier choice, spring damping, frequency or settle, or bezier handle.
 
-8. Overshoot is measured from the evaluated curve, not written into a control point: with the second handle at 1, y1 1.05 gives 0.04 percent and y1 1.4 gives about 5.3 percent. The 6 px cap is not implemented; it applies to every property at the furthest point of the element, so keep travel small. Where the cap and the 8 to 12 percent light-body figure disagree, the cap governs: a move longer than 75 px takes 6 px, not the percentage.
+8. Overshoot is measured from the evaluated curve, not written into a control point: with the second handle at 1, y1 1.05 gives 0.04 percent and y1 1.4 gives about 5.3 percent. The percentages in the defaults are starting values; the evaluated overshoot is what reads, and the outcome decides.
 9. Springs are for reactions (landing, settle, follow-through, interruption); beziers are for choreography (entrance, exit, camera, loop). A spring retargets a value, a bezier hits a mark. Damping 0.4 to 0.55 is playful, 0.6 to 0.75 confident, 0.8 to 0.95 crisp, 1.0 and above never overshoots. Frequency 8 to 12 rad/s is heavy, 15 to 25 normal, 30 to 40 snappy. An arc with bend 0.1 bows a 100 px move by 5 px. One gravity per scene: 1400 px/s^2 for a cartoon read, 981 for a plausible one.
 
 ## Chains and finish
@@ -72,7 +72,7 @@ Parallax: a layer twice as far as the foreground moves half as far; use 0.2 to 0
 Read this section before using or requesting friction, squash, stretch, smear, gain, mesh, particles, spatial masks, path keys or raster keys.
 
 - `friction`, `squash`, `stretch`: refused on a ballistic key.
-- `smear`, `gain`, a chain binding delay and a contact time between frames: no field exists. A 6 px overshoot cap: not implemented.
+- `smear`, `gain`, a chain binding delay and a contact time between frames: no field exists.
 - Path morphs, raster keys, ASCII grids, spatial masks: refused on the tween route.
 - Particles, per-vertex meshes, simulation: not implemented.
 
@@ -105,7 +105,7 @@ Run this checklist before reporting, alongside the format validation checklist i
 - Every contact face is flat along the contact normal, and a bounce restores it between contacts.
 - Bounce heights decay, and the last bounce is small enough to read as a stop.
 - A stop that leaves the physics early is allowed when it reads as chosen and every beat is paid; a stop before the last bounce is still a defect.
-- Overshoot stays within 6 px of travel, measured at the furthest point; today keep the travel small.
+- Overshoot is measured from the evaluated curve and reads at the intended size.
 - Copies are staggered by at least one frame, and the loop divides by copies times stagger.
 - Nothing is still moving at the loop point; the only rest is the settled supported pose at the seam, it holds 3 frames or more, and a seam hold counts twice.
 - The frame budget holds: 2 s at 25 fps is 50 sampled frames before merging; the stored count is lower.

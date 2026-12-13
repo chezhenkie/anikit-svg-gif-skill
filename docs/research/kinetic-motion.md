@@ -1,5 +1,7 @@
 # Kinetic motion: craft rules, numbers and segment types
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 ## Purpose
 
 The tween crate interpolates; this note is about making the result read as physical: how far a thing moves between frames, how long a contact lasts, how a bounce decays, how a chain lags, and which spring values become fields.

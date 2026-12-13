@@ -1,5 +1,7 @@
 # Tween property types
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 ## Scope
 
 What an animation carries, how each type interpolates, and what it costs per frame. Figures are per output frame, single core, scalar Rust without SIMD, u8 RGBA, measured at 1920x1080 with a probe built here; 640x360 has 1/9 the pixels.

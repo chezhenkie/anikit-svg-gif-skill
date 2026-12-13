@@ -1,5 +1,7 @@
 # Keyframe tween and interpolation research
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 Research notes on generating animation from keyframes. Not a specification.
 
 ## 1. Methods table

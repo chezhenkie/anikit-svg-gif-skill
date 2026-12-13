@@ -1,5 +1,7 @@
 # Tween maths, easing solvers and the cost of one evaluation
 
+Status: superseded evidence. Not binding and not a source of rules. Kept as evidence of measurements and prior art at the time it was written; names of deleted code in the body are historical. Current rules live in agent-skill/SKILL.md and its references, and current behaviour in docs/specsheet/ and the Rust sources.
+
 ## Scope
 
 The future `tween` crate takes a validated timeline and returns one value per animated property at a requested time. This note covers the arithmetic: bezier solvers as shipped, spring closed form versus integration, steps and `linear()`, interpolation per value domain, splines beyond two keys, and time precision. Method names are in `docs/research/keyframe-tween-animation-info.md`; costs are measured in Node unless marked est.
