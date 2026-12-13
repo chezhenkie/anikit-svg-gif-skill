@@ -1,16 +1,16 @@
 # Run 3: motion capabilities
 
-Seven briefs, one session each, no performance timing and no notes file. Each brief was the job, the output path and one stop condition. The owner judged every clip by eye; the debrief then asked each session for its decisions, the rules it bent, the unclear instructions and the checks it skipped. Figures are the end-of-run context counter, which equalled the peak in every run.
+Seven briefs, one session each, no performance timing and no notes file. Each brief was the job, the output path and one stop condition. The owner judged every clip by eye; the debrief then asked each session for its decisions, the rules it bent, the unclear instructions and the checks it skipped.
 
-| job | brief | calls | context tokens | verdict |
-|---|---|---:|---:|---|
-| 01 | a ball rolls from rest down a ramp and along the floor to a stop | 39 | 89,429 | holds |
-| 02 | a ball is thrown at a wall, bounces off, lands and settles | 21 | 99,428 | holds |
-| 03 | a soft rubber ball is dropped and squashes on each landing | 41 | 80,510 | holds |
-| 04 | an iron ball and a plastic ball dropped together, weight in the motion | 45 | 96,430 | plastic wrong, iron holds |
-| 05 | a ball rolls down a ramp, across, up a second ramp and back | 32 | 82,538 | holds |
-| 06 | a ball rolls off a curved chute, flies and lands twice | 59 | 147,214 | holds |
-| 07 | a ball bounces between two walls at an angle and settles | 66 | 144,656 | holds |
+| job | brief | verdict |
+|---|---|---|
+| 01 | a ball rolls from rest down a ramp and along the floor to a stop | holds |
+| 02 | a ball is thrown at a wall, bounces off, lands and settles | holds |
+| 03 | a soft rubber ball is dropped and squashes on each landing | holds |
+| 04 | an iron ball and a plastic ball dropped together, weight in the motion | plastic wrong, iron holds |
+| 05 | a ball rolls down a ramp, across, up a second ramp and back | holds |
+| 06 | a ball rolls off a curved chute, flies and lands twice | holds |
+| 07 | a ball bounces between two walls at an angle and settles | holds |
 
 ## 01 roll down a ramp
 
@@ -34,7 +34,7 @@ Bent: the seam is a cut from the settled pose to the apex, because the brief ask
 
 `04-heavy-vs-light/heavy-vs-light.gif`, 2.52 s. Both balls fall identically and land together; the iron takes an 80 ms contact, a 5 percent squash and one 10 px hop; the plastic takes a 12 percent squash and four decaying bounces.
 
-Bent: squash is a non-uniform scale, so the contact face is an arc, not flat; the iron sits outside the physical restitution band by design; no anticipation, because a dropped ball has none. The requested ending was wrong: the plastic stopped at 4.5 px, short of its last hops. Correction `heavy-vs-light-2.gif` adds a 2.24 px and a 1.12 px hop; 17 calls, 38,982 tokens added on a 98,464 peak. The owner judged the result correct.
+Bent: squash is a non-uniform scale, so the contact face is an arc, not flat; the iron sits outside the physical restitution band by design; no anticipation, because a dropped ball has none. The requested ending was wrong: the plastic stopped at 4.5 px, short of its last hops. Correction `heavy-vs-light-2.gif` adds a 2.24 px and a 1.12 px hop. The owner judged the result correct.
 
 ## 05 ramp up and back
 

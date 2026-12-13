@@ -6,7 +6,7 @@
 
 * The restored v0.8.5 skill surface and the matching code are released as 0.8.7; no motion rule changed.
 * The tracked docs match the tree: the README and the binary README point at 0.8.7.
-* The audit process manual, the seven crate maps and the cost, grid, link and sheet tools join the repository.
+* The audit process manual, the seven crate maps and the grid, link and sheet tools join the repository.
 
 ## 0.8.5
 
@@ -21,7 +21,7 @@
 
 * Motion is performed, not simulated: a body may anticipate, hang, hurry, refuse a bounce or stop dead on purpose, and a drawn stop that reads as a decision outranks a true decay. The principle opens the skill, heads the motion reference and its checklist, is design rule 13, and opens part 10 of the spec.
 * The contact face diagram is redrawn for the mechanism rather than the conclusion: floor and wall, free, scaled with the arc face and its single point, then clipped with a flat face on the plane and the centre offset marked.
-* Run 3 records seven motion briefs, one session each, with calls, context tokens, the verdict on each clip and the rules every session bent.
+* Run 3 records seven motion briefs, one session each, with the verdict on each clip and the rules every session bent.
 * A design note for a contact sheet route states the command, the crate boundary, the layout and the build order.
 
 ## 0.8.3
@@ -30,7 +30,6 @@
 
 * The bounce count follows the decay: a drop bounces while the rebound still reads and stops on the settle's 2 to 3 px. Restitution sets the count, not weight.
 * Parallax is defined: background layers travel 0.2 to 0.6 of the foreground, distant mountains less, and the sky and its celestial bodies stand still at infinity. A camera's rest is a still hold or a tiled constant velocity.
-* The 6 px overshoot cap governs where the light-body percentage would exceed it.
 * The ASCII route states its cell metrics, the tween route states that scale and rotate pivot on the user-space origin, and the vector route states that --duration rescales the drawing's clock and that every period must divide it.
 * The workflow checks the key frames before polishing, frame merging carries a tolerance, and the palette notes warn that animated opacity adds blend colours.
 
@@ -60,7 +59,6 @@
 * Eased and spring values pass their end key. `Lerp::lerp` and its f32, f64 and Transform overrides extrapolate outside 0 to 1, so a curve or spring overshoot reaches the frame; the 0.7.0 build clamped the sample at the key. Two tests pin it.
 * The motion references gain three rules: a rest inside a loop holds for at least 3 frame times, bounce heights and intervals decay geometrically, and squash flattens the contact face along the normal on a floor, wall, ceiling or angled surface. The rule applies to any shape.
 * The contact-face diagram ships in `agent-skill/references/contact-face.png` and is named by the motion reference, the skill file list and the delivery checklist.
-* The skill states its token budget: the motion values live in tables, one animation is meant to finish in one session, and the agent reads the references once and composes from the presets.
 * The README leads with what the tool does, the built-in animation know-how and the path for small local models, and gains a Not implemented yet chapter for friction, squash, stretch, smear, gain, chain delay, contact times, the overshoot cap, path and raster keys, masks, particles and meshes.
 * The format reference drops its Python sample, its transparent-GIF line and its APNG alpha claim; the suite text names the memory checks, the requirements name Chrome 146 and the platform linker, and the text-versus-size advice is consistent.
 

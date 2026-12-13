@@ -283,7 +283,7 @@
 <main>
 
   <h1>run 4: physics based animation with animated feel</h1>
-  <p class="sub">Five scenes, each in a pure physics cut, the accepted middle and an exaggerated feel cut; one grid, and the ten runs behind it.</p>
+  <p class="sub">Five scenes, each in a pure physics cut, the accepted middle and an exaggerated feel cut; one grid.</p>
 
   <section>
     <div class="head">
@@ -292,38 +292,6 @@
     <p class="note">Pure simulation on the left, the accepted middle in the centre, extra feel on the right; the grid plays all fifteen and holds each cell at its last frame.</p>
     <a href="run-4-trio.gif"><img src="run-4-trio.gif" alt="Five scenes in three modes: pure simulation, middle, extra feel" style="width:100%;height:auto;border:1px solid var(--line)"></a>
     <p class="note" style="margin:10px 0 0">The file is 1812 x 1494 and opens at full size on click.</p>
-  </section>
-
-  <section>
-    <div class="head">
-      <h2>cost: ten runs</h2>
-    </div>
-    <p class="note">End context is the last request's input plus cache read; generated is output plus reasoning. Wall includes the parallel wave and the false rate limit.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:13px">
-      <thead>
-        <tr style="text-align:left;border-bottom:1px solid var(--page-line)">
-          <th style="padding:8px 10px 8px 0;font-weight:600">run</th>
-          <th style="padding:8px 10px 8px 0;font-weight:600">wall</th>
-          <th style="padding:8px 10px 8px 0;font-weight:600">model turns</th>
-          <th style="padding:8px 10px 8px 0;font-weight:600">tool calls</th>
-          <th style="padding:8px 10px 8px 0;font-weight:600">end context</th>
-          <th style="padding:8px 0;font-weight:600">generated</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">01 physics</td><td style="padding:8px 10px 8px 0">18m39s</td><td style="padding:8px 10px 8px 0">39</td><td style="padding:8px 10px 8px 0">51</td><td style="padding:8px 10px 8px 0">148,890</td><td style="padding:8px 0">92,402</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">01 feel</td><td style="padding:8px 10px 8px 0">30m47s</td><td style="padding:8px 10px 8px 0">70</td><td style="padding:8px 10px 8px 0">75</td><td style="padding:8px 10px 8px 0">197,969</td><td style="padding:8px 0">154,188</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">02 physics</td><td style="padding:8px 10px 8px 0">17m51s</td><td style="padding:8px 10px 8px 0">71</td><td style="padding:8px 10px 8px 0">85</td><td style="padding:8px 10px 8px 0">126,805</td><td style="padding:8px 0">78,211</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">02 feel</td><td style="padding:8px 10px 8px 0">16m06s</td><td style="padding:8px 10px 8px 0">36</td><td style="padding:8px 10px 8px 0">41</td><td style="padding:8px 10px 8px 0">107,033</td><td style="padding:8px 0">71,893</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">05 physics</td><td style="padding:8px 10px 8px 0">22m29s</td><td style="padding:8px 10px 8px 0">92</td><td style="padding:8px 10px 8px 0">106</td><td style="padding:8px 10px 8px 0">160,844</td><td style="padding:8px 0">94,775</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">05 feel</td><td style="padding:8px 10px 8px 0">33m05s</td><td style="padding:8px 10px 8px 0">130</td><td style="padding:8px 10px 8px 0">129</td><td style="padding:8px 10px 8px 0">221,046</td><td style="padding:8px 0">144,950</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">06 physics</td><td style="padding:8px 10px 8px 0">22m22s</td><td style="padding:8px 10px 8px 0">65</td><td style="padding:8px 10px 8px 0">90</td><td style="padding:8px 10px 8px 0">189,538</td><td style="padding:8px 0">120,092</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">06 feel</td><td style="padding:8px 10px 8px 0">27m06s</td><td style="padding:8px 10px 8px 0">93</td><td style="padding:8px 10px 8px 0">107</td><td style="padding:8px 10px 8px 0">174,625</td><td style="padding:8px 0">122,131</td></tr>
-        <tr style="border-bottom:1px solid var(--page-line)"><td style="padding:8px 10px 8px 0;white-space:nowrap">07 physics</td><td style="padding:8px 10px 8px 0">16m24s</td><td style="padding:8px 10px 8px 0">72</td><td style="padding:8px 10px 8px 0">76</td><td style="padding:8px 10px 8px 0">139,158</td><td style="padding:8px 0">62,119</td></tr>
-        <tr><td style="padding:8px 10px 8px 0;white-space:nowrap">07 feel</td><td style="padding:8px 10px 8px 0">25m19s</td><td style="padding:8px 10px 8px 0">69</td><td style="padding:8px 10px 8px 0">76</td><td style="padding:8px 10px 8px 0">196,739</td><td style="padding:8px 0">141,587</td></tr>
-      </tbody>
-    </table>
-    <p class="note" style="margin:12px 0 0">The feel runs cost more than the physics runs in every scene: 16 to 33 minutes against 16 to 22, and up to 221k end context against 189k. The 05 feel is the most expressive and the most expensive at 33m05s.</p>
   </section>
 
   <footer>The middle for 01 is the run-4 base; the other middles are the run-3 clips.</footer>

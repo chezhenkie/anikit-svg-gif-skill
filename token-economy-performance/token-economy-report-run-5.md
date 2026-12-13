@@ -1,4 +1,4 @@
-# Token economy: run 5
+# Run 5
 
 physics based animation with animated feel
 
@@ -10,7 +10,7 @@ The character redo keeps the short-no-feel redo stage, route and keys and gives 
 
 The [prompt](run-5/v2-short-no-feel-redo-character-prompt.txt) and [clip](run-5/v2-short-no-feel-redo-character.gif) remain; the scene, timeline, build and verification sheets are not in the pruned run folder.
 
-Cost: 24m40s, 71 turns, 71 calls, 206,078 end context, 96,959 generated. The run reused the base rig and keys, so the work was the character rig and its beats, not the stage.
+The run reused the base rig and keys, so the work was the character rig and its beats, not the stage.
 
 Choices to name:
 
@@ -50,36 +50,14 @@ The short-no-feel reading was then redone with [v2-short-no-feel-redo-prompt.txt
 
 Versions 1 to 5 are not in the pruned run folder; version 6 and the second-run clips remain.
 
-## Cost
-
-| run | wall | model turns | tool calls | end context | generated |
-|---|---:|---:|---:|---:|---:|
-| 5 gauntlet feel | 24m24s | 56 | 85 | 198,283 | 159,857 |
-| 5 v5/v6 | 55m11s | 70 | 77 | 312,960 | 233,431 |
-
-Generated splits: 25,584 output and 134,273 reasoning for the first row; 28,433 output and 204,998 reasoning for the v5/v6 build. The table carries the two rows the debrief records; the review versions 2 to 4 have no separate cost.
-
-## Second run cost
-
-Four fresh sessions: three briefs and the short-no-feel redo:
-
-| run | wall | model turns | tool calls | end context | generated |
-|---|---:|---:|---:|---:|---:|
-| v2 feel-devices | 5m52s | 29 | 41 | 66,797 | 23,313 |
-| v2 short-no-feel | 23m51s | 47 | 67 | 213,979 | 148,865 |
-| v2 literal | 17m32s | 54 | 59 | 137,820 | 88,768 |
-| v2 short-no-feel redo | 21m00s | 65 | 81 | 246,575 | 176,704 |
-
-Generated is output plus reasoning. The feel-devices run reused the first run's scene, so its cost is a lower bound. The jump from 5m52s to 23m51s is the new 800x512 stage and route that short-no-feel drew, not the 6.96 s clip; literal reused the stage and sat between at 17m32s. On the owner's eye, v6 and literal are almost the same through the end, with the final launch the visible difference and the endings close; literal's new timeline is repeatability, not a new reading. Only short-no-feel reads the sketch differently. The redo keeps that reading with maximum feel: 21m00s, 246,575 end context and 176,704 generated, the most expensive of the second run.
-
 ## Findings
 
 Every finding from the run-5 debrief, which the folder redo removed; this report is now the record.
 
 ### Errors in the instructions
 
-- `references/animated-gif-considerations.md` says "Check large areas in the rendered frames before cutting the colour count." The 26 px red ball is not a large area: at `--colors 16` and `--colors 32` the global table held no red and the ball rendered (73,38,31) against a source of #e04a2c; at 64 the table kept (213,78,42). Two extra renders and two GCT dumps, about six minutes. A small moving accent can be dropped by median cut, and the large-area check does not catch it.
-- `docs/testing.md` says "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery, its cost is a lower bound and it cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
+- `references/animated-gif-considerations.md` says "Check large areas in the rendered frames before cutting the colour count." The 26 px red ball is not a large area: at `--colors 16` and `--colors 32` the global table held no red and the ball rendered (73,38,31) against a source of #e04a2c; at 64 the table kept (213,78,42). Two extra renders and two GCT dumps. A small moving accent can be dropped by median cut, and the large-area check does not catch it.
+- `docs/testing.md` says "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery and cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
 
 ### Vagueness and ambiguity
 
@@ -116,7 +94,7 @@ Every finding from the run-5 debrief, which the folder redo removed; this report
 - Check the moving accent in the rendered palette. Evidence: the ball at (73,38,31) at 16 and 32 colours, (213,78,42) at 64. Change: after the first render, sample the accent's pixel and the global table; if the hue is missing, raise the count or paint a static accent of the same hue.
 - On the tween route, with every key on the grid, easing is unobservable. Evidence: 119 stored frames, every key at 40 ms, all linear, the curve rules unused. Change: author the spacing; spend no time on curves unless a key is off-grid or the fps is lower.
 - Inspect the exit frames against the top stage. Evidence: frame 118 sat on the canopy until the band was shortened; the launch still crosses the lip between frames. Change: check the last three frames before the render and keep the launch column clear of solid art.
-- A prompt that names the skill, binary and browser is not a naked run. Evidence: `docs/testing.md` against `run-5-prompts.md`. Change: mark such runs as guided and use their cost as a lower bound, not a baseline.
+- A prompt that names the skill, binary and browser is not a naked run. Evidence: `docs/testing.md` against `run-5-prompts.md`. Change: mark such runs as guided, not as a baseline.
 - A layout's off-line numbered gates are stage, not route. Evidence: 7 and 8 have no incoming path and the launch is fed from 6. Change: read the feeds before inventing a route; ask only if the brief insists on every number.
 
 ### Versions 5 and 6
@@ -137,8 +115,8 @@ Lessons:
 
 ## Rulings
 
-- Passing in front of scenery is not an error: the launch column has no clear shaft, and pushing through the pad, the U lip, the gate-4 lip and the canopy was the practical, token- and time-saving choice for a shot that reads in three frames. Passing is not the default; where the beat wants precision, the body slips through the gap.
-- The stage-5 pass over the barrier was a good token-economic choice for version 2; version 5 lands the squeeze inside the gaps.
+- Passing in front of scenery is not an error: the launch column has no clear shaft, and pushing through the pad, the U lip, the gate-4 lip and the canopy was the practical choice for a shot that reads in three frames. Passing is not the default; where the beat wants precision, the body slips through the gap.
+- The stage-5 pass over the barrier was ruled good for version 2; version 5 lands the squeeze inside the gaps.
 - The ball was too big; the slower pace was kept.
 - Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame; the failure record is no longer in the tree.
 - Versions 5 and 6 are accepted; the ball is characterful. Deformation and squeezing need a freeform tool later; the scan-to-vector line-tracing crate is a future idea, not a plan.
