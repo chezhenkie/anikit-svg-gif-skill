@@ -1,14 +1,14 @@
 # Runs 1 to 3
 
-Two rounds of the same five briefs: run 1 before the motion rules were corrected, run 2 after. A run is one brief in a new session, with no earlier work and no project context beyond the skill.
+Runs 1 and 2 use the same five briefs: run 1 has the two-bounce cap and no parallax definition, and run 2 has bounce decay and the parallax rule. A run is one brief in a new session, with no earlier work and no project context beyond the skill.
 
-A third round, run 3, tests motion: seven briefs on rolling, wall bounces, deformation and weight, one session each, judged by eye. It is not comparable with the two rounds above and is reported on its own below.
+A third round, run 3, tests motion: seven briefs on rolling, wall bounces, deformation and weight, one session each. It is not comparable with the two rounds above and is reported on its own below.
 
 *These are the longest route through the skill: the agent invents the concept, works out the animation and renders it, with no creative input, no script and no existing materials. That is a maximum use case. Cheaper tests with a supplied brief, and tests with supplied art or frames, come next.*
 
 ## Corrections
 
-A few of the twelve animations needed a correction after review, sent as one sentence back into the session that made them: the frog's return hop in run 1, the pan background's parallax, the rain's direction and speed in run 2, and the moon's motion.
+The corrected clips are the frog's return hop in run 1, the pan background's parallax, the rain's direction and speed in run 2, and the moon's motion.
 
 ## What the runs produced
 
@@ -32,7 +32,7 @@ A few of the twelve animations needed a correction after review, sent as one sen
 
 Seven motion briefs, one session each, no notes file. Briefs, verdicts, the rules each session bent and the gaps the round exposed are in [run-3/results.md](run-3/results.md).
 
-One correction: the light ball stopped short of its last hops. The fix went back into the same session as one sentence. The corrected clip is `heavy-vs-light-2.gif`.
+The light ball stopped short of its last hops; `heavy-vs-light-2.gif` adds the missing hops.
 
 | | | |
 |:---:|:---:|:---:|

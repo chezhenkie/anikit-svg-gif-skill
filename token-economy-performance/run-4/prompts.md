@@ -18,7 +18,7 @@ Write the clip to {repo}\scratch\repair\01-roll-down-ramp\roll-down-ramp.gif. Do
 ## 01 base correction
 
 ```text
-The correction for 01: the clip is a bit boring and needs feel at the start. Redo it in this session. The ball starts above the ramp at the start position, falls onto the ramp, takes one small bounce, then rolls down and along the floor to the stop as before. Keep the target's stage, ball, palette and seam read. Write a new clip to {repo}\scratch\repair\01-roll-down-ramp\roll-down-ramp-2.gif and do not overwrite roll-down-ramp.gif. Stop when the new file exists. Your final message is one line: path, frames, duration.
+The clip is a bit boring and needs feel at the start. Redo it in this session. The ball starts above the ramp at the start position, falls onto the ramp, takes one small bounce, then rolls down and along the floor to the stop as before. Keep the target's stage, ball, palette and seam read. Write a new clip to {repo}\scratch\repair\01-roll-down-ramp\roll-down-ramp-2.gif and do not overwrite roll-down-ramp.gif. Stop when the new file exists. Your final message is one line: path, frames, duration.
 ```
 
 ## 01 physics

@@ -24,7 +24,7 @@ The steps that took longest, longest first. State the attempts and retries, the 
 
 ## Rule bending
 
-Name every physics or motion rule the run bent, the beat where it happened, the reason, and whether the bend makes the clip richer or worse. A bend that reads worse is a defect, not a liberty. The reviewer's eye decides.
+Name every physics or motion rule the run bent, the beat where it happened, the reason, and whether the bend makes the clip richer or worse. A bend that reads worse is a defect, not a liberty.
 
 ## Lessons learned
 
@@ -34,7 +34,7 @@ The agent decides what a lesson is; write at least one. Each lesson names its ev
 
 - Quote the criticised line; never paraphrase it.
 - One finding per bullet; do not repeat a finding across sections.
-- Report the run, not the art. The reviewer judges the animation.
-- The agent animates; it does not write history or litigate rules. Keep the big picture: the read and the reviewer's eye.
+- Report the run, not the art.
+- The agent animates; it does not write history or litigate rules. Keep the big picture: the read.
 - A debrief with no findings still says "None" in both finding sections; silence is not a result.
 - Keep it short enough to act on.

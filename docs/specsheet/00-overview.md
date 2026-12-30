@@ -2,7 +2,7 @@
 
 ## Base principles
 
-The skill is physics based animation with animated feel. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model, never two substances. Simulated motion is derived from the formulae, not from libraries, engines, animation craft rules or other code. The reviewer's eye is final.
+The skill is physics based animation with animated feel. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model, never two substances. Simulated motion is derived from the formulae, not from libraries, engines, animation craft rules or other code.
 
 ## Header
 
