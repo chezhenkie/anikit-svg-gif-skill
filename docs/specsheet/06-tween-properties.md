@@ -41,7 +41,7 @@ Raster is the only per-frame hotspot. Measured at 1080p: crossfade 4.3 ms, bilin
 
 The crate therefore plans raster work and the renderer performs it. A prepared raster plan states source, fit, crop, zoom and blend for each key, and the renderer executes it against a decoded image cache. The crate never decodes and never resamples.
 
-A mesh warp is out of the first version (09, row 6). It needs hand-placed correspondences that the keyframe format does not carry, and it costs about 20 ms per 1080p frame.
+A mesh warp is not implemented (09, row 6). It needs hand-placed correspondences that the keyframe format does not carry, and it costs about 20 ms per 1080p frame.
 
 ## 6.5 ASCII grids
 

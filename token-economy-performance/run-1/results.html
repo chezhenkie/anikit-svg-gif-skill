@@ -321,21 +321,10 @@ pre code{background:none;color:inherit;border:0;padding:0}
     <h1>Run 1</h1>
   </header>
   <main>
-<p>Measured before the skill edits: the bounce count capped at two, bounce count tied to weight, no parallax definition, the preview-only visual check. Prompts: baseline, small (ball drop), medium (Newton&#39;s cradle), colour (three animations, any route), kinetic (three white-outline studies).</p>
-<table><thead><tr><th>run</th><th>session</th><th>calls</th><th>context token cost</th><th>billed read</th></tr></thead><tbody>
-<tr><td>baseline</td><td>ses_dcf386d9dffeKjnvrnMwUsCpP5</td><td>1</td><td>10,797</td><td>10,797</td></tr>
-<tr><td>small</td><td>ses_dcf386d9cffeDwmf7n7e12b4TT</td><td>52</td><td>110,262</td><td>3,852,540</td></tr>
-<tr><td>medium</td><td>ses_dcf386d96ffek9DjIHkZWsJxFl</td><td>23</td><td>59,836</td><td>975,682</td></tr>
-<tr><td>colour</td><td>ses_dcf826a75ffeeUyehoGclG7pZ4</td><td>146</td><td>201,031</td><td>24,860,032</td></tr>
-<tr><td>kinetic</td><td>ses_dcf826a75ffdzbhIJpIy3PFZte</td><td>80</td><td>226,436</td><td>16,314,308</td></tr>
-</tbody></table>
-<p>Context token cost is the largest call of the run; billed read is the sum of all call fills and includes the later correction rounds. The colour and kinetic rows count their run before correction.</p>
+<p>Measured before the skill edits: the bounce count capped at two, bounce count tied to weight, no parallax definition, the preview-only visual check.</p>
 <p>Corrections on the same sessions:</p>
-<table><thead><tr><th>run</th><th>fix</th><th>extra calls</th><th>added context</th><th>added read</th></tr></thead><tbody>
-<tr><td>colour</td><td>frog jumped backwards, return hop mirrored</td><td>31</td><td>32,143</td><td>6,893,542</td></tr>
-<tr><td>kinetic</td><td>background sticks moved at foreground speed, parallax</td><td>21</td><td>26,151</td><td>5,116,368</td></tr>
-</tbody></table>
-<p>Files: <code>small.gif</code> is the original two-bounce drop; <code>medium.gif</code> the cradle; <code>colour/</code> holds the corrected frog, the jelly APNG and the lighthouse; <code>kinetic/</code> holds the drop, the travel and the corrected pan. The small drop was later rerun on the fixed decay rule: 47 calls, 72,853 peak, <code>small-fixed</code> in the session log.</p>
+<p>The colour fix was the frog's backwards return hop; the kinetic fix was the missing parallax on the pan background.</p>
+<p>Files: <code>small.gif</code> is the original two-bounce drop; <code>medium.gif</code> the cradle; <code>colour/</code> holds the corrected frog, the jelly APNG, its GIF twin and the lighthouse; <code>kinetic/</code> holds the drop, the travel and the corrected pan.</p>
   </main>
 </div>
 <script>const ThemeEngine=(function(){

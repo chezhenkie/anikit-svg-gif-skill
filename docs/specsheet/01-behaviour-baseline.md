@@ -1,10 +1,10 @@
 # 01-behaviour-baseline
 
-Status: this part records the behaviour the Rust binary implements; settled decisions are in 09. The tween and import routes, the APNG and SVG outputs, and the extract route are additions to this baseline, specified in parts 11 to 14.
+Status: this part records the behaviour the Rust binary implements; settled decisions are in 09. The tween, import and extract routes, and the APNG and SVG outputs, are specified in parts 11 to 14.
 
 ## 1.1 Routes and flags
 
-Three routes in the baseline, one shared core, one output type (GIF). The Rust binary adds the tween, import and extract routes and APNG and SVG output.
+The binary has six routes and one shared core; the text, images and vector routes and the GIF output are the baseline, and the tween, import and extract routes and the APNG and SVG output are specified in parts 11 to 14.
 
 | route | input | entry point |
 |---|---|---|
@@ -44,4 +44,4 @@ Flags on all routes: `-o` or `--out`, `--colors` 2 to 255 (default 255), `--dith
 
 ## 1.4 Current behaviour
 
-The Rust binary is the behaviour record. The settled points from the earlier port baseline are decided in 09: row 9 (every frame of an animated GIF or WebP source is expanded into the sequence, and the source delays are ignored) and row 11 (an explicit `--font` or `ANIM_GIF_FONT` path that does not exist fails, because a silently different face changes the grid and the frame size).
+The Rust binary is the behaviour record. The settled points are decided in 09: row 9 (every frame of an animated GIF or WebP source is expanded into the sequence, and the source delays are ignored) and row 11 (an explicit `--font` or `ANIM_GIF_FONT` path that does not exist fails, because a silently different face changes the grid and the frame size).

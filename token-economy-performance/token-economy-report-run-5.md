@@ -6,7 +6,7 @@ physics based animation with animated feel
 
 ## Character redo
 
-The character redo keeps the short-no-feel redo stage, route and keys and gives the ball eyes, brows, a mouth and arms. 247 frames, 10.00 s, 800 x 512, 255 colours, 690,951 bytes. The eyes lead and react: wide at the drop, slits and an open mouth in the squeeze, up the ladder, to the brow before the launch, tired on the last rungs. The arms act on the stage: they press the kicker, catch the wall tops, reach up the ladder, swing with the hops and throw wide on the launch. The route, contacts and squeeze are the base; the character layer is new. The clip is waiting on the owner's eye, not ruled.
+The character redo keeps the short-no-feel redo stage, route and keys and gives the ball eyes, brows, a mouth and arms. 247 frames, 10.00 s, 800 x 512, 255 colours, 690,951 bytes. The eyes lead and react: wide at the drop, slits and an open mouth in the squeeze, up the ladder, to the brow before the launch, tired on the last rungs. The arms act on the stage: they press the kicker, catch the wall tops, reach up the ladder, swing with the hops and throw wide on the launch. The route, contacts and squeeze are the base; the character layer is new. The clip is waiting on review, not ruled.
 
 The [prompt](run-5/v2-short-no-feel-redo-character-prompt.txt) and [clip](run-5/v2-short-no-feel-redo-character.gif) remain; the scene, timeline, build and verification sheets are not in the pruned run folder.
 
@@ -19,13 +19,13 @@ Choices to name:
 - A mouth was added although the brief named eyes and arms; at 22 px the shut-eye slits read as a second mouth without it.
 - The arms are short by design (7.6 units at r 11), so the up poses put the hands at the temples rather than above the head; the yellow gloves make them read against the red body.
 
-Run 5 is a real-use feel run from the owner's layout, not a benchmark. A ball enters the gauntlet at gate 1, follows the numbered gates, squeezes through the barrier at stage 5, is launched at gate 6, falls to gate 7, returns along the bottom through gate 8 and back to gate 1, and loops. Six versions were built; versions 5 and 6 are accepted.
+Run 5 is a real-use feel run from the supplied layout, not a benchmark. A ball enters the gauntlet at gate 1, follows the numbered gates, squeezes through the barrier at stage 5, is launched at gate 6, falls to gate 7, returns along the bottom through gate 8 and back to gate 1, and loops. Six versions were built; versions 5 and 6 are accepted.
 
-Version 6 is 274 frames, 12.20 s, 680 x 440, 255 colours and 1,193,301 bytes. The stage-5 squeeze uses six deformed poses redrawn from the owner's eight hand frames; the animation frames use the redrawn poses, not the scans.
+Version 6 is 274 frames, 12.20 s, 680 x 440, 255 colours and 1,193,301 bytes. The stage-5 squeeze uses six deformed poses redrawn from eight hand frames; the animation frames use the redrawn poses, not the scans.
 
 ## Prompts
 
-The first run used one brief, [v1-prompt.md](run-5/v1-prompt.md): the owner's layout, a ball through the numbered gates, and a feel list. The owner corrected the route across versions 2 to 6; versions 5 and 6 are accepted.
+The first run used one brief, [v1-prompt.md](run-5/v1-prompt.md): the supplied layout, a ball through the numbered gates, and a feel list. The route was corrected across versions 2 to 6; versions 5 and 6 are accepted.
 
 The second run used three briefs with the same layout, route, working folder and stop condition. Only the feel sentence differs:
 
@@ -57,7 +57,7 @@ Every finding from the run-5 debrief, which the folder redo removed; this report
 ### Errors in the instructions
 
 - `references/animated-gif-considerations.md` says "Check large areas in the rendered frames before cutting the colour count." The 26 px red ball is not a large area: at `--colors 16` and `--colors 32` the global table held no red and the ball rendered (73,38,31) against a source of #e04a2c; at 64 the table kept (213,78,42). Two extra renders and two GCT dumps. A small moving accent can be dropped by median cut, and the large-area check does not catch it.
-- `docs/testing.md` says "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery and cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
+- The test brief guide said "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery and cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
 
 ### Vagueness and ambiguity
 
@@ -94,17 +94,17 @@ Every finding from the run-5 debrief, which the folder redo removed; this report
 - Check the moving accent in the rendered palette. Evidence: the ball at (73,38,31) at 16 and 32 colours, (213,78,42) at 64. Change: after the first render, sample the accent's pixel and the global table; if the hue is missing, raise the count or paint a static accent of the same hue.
 - On the tween route, with every key on the grid, easing is unobservable. Evidence: 119 stored frames, every key at 40 ms, all linear, the curve rules unused. Change: author the spacing; spend no time on curves unless a key is off-grid or the fps is lower.
 - Inspect the exit frames against the top stage. Evidence: frame 118 sat on the canopy until the band was shortened; the launch still crosses the lip between frames. Change: check the last three frames before the render and keep the launch column clear of solid art.
-- A prompt that names the skill, binary and browser is not a naked run. Evidence: `docs/testing.md` against `run-5-prompts.md`. Change: mark such runs as guided, not as a baseline.
+- A prompt that names the skill, binary and browser is not a naked run. Evidence: the run-5 prompts against the test brief guide. Change: mark such runs as guided, not as a baseline.
 - A layout's off-line numbered gates are stage, not route. Evidence: 7 and 8 have no incoming path and the launch is fed from 6. Change: read the feeds before inventing a route; ask only if the brief insists on every number.
 
 ### Versions 5 and 6
 
 Rule bending:
 
-- The entry starts at gate 1 inside the frame, held, and the seam holds the ball at the gate in mid-air; the manual's rest is a supported pose. Reason: close the loop inside the frame after the owner's ruling. Read: richer; the gate reads as the ball's home.
+- The entry starts at gate 1 inside the frame, held, and the seam holds the ball at the gate in mid-air; the manual's rest is a supported pose. Reason: close the loop inside the frame after review. Read: richer; the gate reads as the ball's home.
 - The stage-7 return passes in front of the left wall and stair and springs off the wall. Reason: follow the red route from 7 to 8 to 1 without leaving the frame. Read: richer; accepted.
-- The squeeze is a six-pose swap; the manual's fast deformation says 3-5 drawn poses. Reason: the owner's eight hand frames; the tween route cannot morph. Read: richer; the six poses carry the squeeze, and the freeform tool gap is named.
-- The stage-5 mass is scaled from the owner's drawings; the animation frames use the redrawn poses, not the scans. Reason: the drawn mass was too large for the gaps. Read: neutral to richer; the shapes survive the scale.
+- The squeeze is a six-pose swap; the manual's fast deformation says 3-5 drawn poses. Reason: the eight hand frames; the tween route cannot morph. Read: richer; the six poses carry the squeeze, and the freeform tool gap is named.
+- The stage-5 mass is scaled from the hand drawings; the animation frames use the redrawn poses, not the scans. Reason: the drawn mass was too large for the gaps. Read: neutral to richer; the shapes survive the scale.
 - The dot rotation is corrected over the return so the seam angle matches. Read: neutral.
 
 Lessons:
@@ -120,7 +120,7 @@ Lessons:
 - The ball was too big; the slower pace was kept.
 - Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame; the failure record is no longer in the tree.
 - Versions 5 and 6 are accepted; the ball is characterful. Deformation and squeezing need a freeform tool later; the scan-to-vector line-tracing crate is a future idea, not a plan.
-- The owner called the short-no-feel redo brilliant; the other two second-run briefs are repeatability evidence, not new readings.
+- The short-no-feel redo was called brilliant; the other two second-run briefs are repeatability evidence, not new readings.
 
 ## Status
 

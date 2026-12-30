@@ -1,6 +1,6 @@
 # Run 5 prompt
 
-One run, feel mode, from the owner's layout. The path prefix is stored as `{repo}`; the text sent uses the workspace path. The layout is saved with the run as `token-economy-performance/run-5/gauntlet-feel/scanned-route-sketch.png`; the prompt below is the text sent, which read an earlier copy from the run-5 root.
+One run, feel mode, from the supplied layout. The path prefix is stored as `{repo}`; the text sent uses the workspace path. The layout is saved with the run as `token-economy-performance/run-5/scanned-route-sketch.png`; the prompt below is the text sent.
 
 ```text
 You are a subagent spawned by another session.

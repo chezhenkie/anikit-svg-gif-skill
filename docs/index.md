@@ -2,7 +2,7 @@
 
 An animation maker with a keyframe engine at its centre: text frames, image folders, live SVG or HTML pages, and JSON timelines all run through the same pipeline, and a GIF or APNG can be read back into frames and a timing manifest. This folder holds three kinds of document, and they are kept apart on purpose.
 
-- [specsheet/](specsheet/00-overview.md) is binding. It states what the system does and what the Rust port must satisfy. Start with the overview, which holds the table of contents and the design rules.
+- [specsheet/](specsheet/00-overview.md) is binding. It states what the system does and what the code must satisfy. Start with the overview, which holds the table of contents and the design rules.
 - `research/` is evidence. Measurements, sources and prior art sit there, and a specsheet wins wherever the two disagree.
 - This page and the [README](../README.md) are for humans. They are shorter and meant to be read once.
 
@@ -47,7 +47,7 @@ The four are white line work on black, generated with the other samples by `tool
 | [tween-property-types](research/tween-property-types.md) | paths, raster, ASCII grids, prepare against sample |
 | [tween-composition](research/tween-composition.md) | layers, weights, composite operations |
 | [kinetic-motion](research/kinetic-motion.md) | craft rules, gravity and weight, bounce decay, springs, defaults |
-| [keyframe-tween-animation-info](research/keyframe-tween-animation-info.md) | methods table and schema sketch that started the tween work |
+| [keyframe-tween-animation-info](research/keyframe-tween-animation-info.md) | methods table and schema sketch |
 | [multi-conversion-formats-info](research/multi-conversion-formats-info.md) | format matrix and the conversion directions the binary supports |
 | [python-to-rust-refactor-pitfalls](research/python-to-rust-refactor-pitfalls.md) | porting pitfalls and the merge checklist |
 

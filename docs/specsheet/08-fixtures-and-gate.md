@@ -4,7 +4,7 @@ Status: every route has a test; text, images, vector and tween have a fixture fo
 
 ## 8.1 Fixtures
 
-The fixture sets were recorded per route; each set holds the smallest input that exercises the route and the GIF it produced. The tween route did not exist before the Rust route, so its reference is the first Rust run and its manifest is the record.
+The fixture sets were recorded per route; each set holds the smallest input that exercises the route and the GIF it produced. The tween route's reference is its first Rust run and its manifest is the record.
 
 | route | fixture input | what the manifest records |
 |---|---|---|
@@ -23,7 +23,7 @@ The import route has no fixture folder either. Its tests build a CSS drawing and
 
 A fixture is compared structurally, never byte for byte against a recorded file: frame count, delays and size. Text and images record a per-frame `rust_hash`, FNV-1a 64 over the decoded RGBA canvas, from the Rust code; any pixel change fails the comparison, and `ANIKIT_BLESS_FIXTURES=1` rewrites the hashes when the change is intended. Vector and tween record pixel hashes that the binary reproduces, so those are compared directly. The Rust encoder may differ in compression as long as the decoded frames match.
 
-The vector manifest records the browser build beside its hashes, Chromium 146.0.7680.71, and the note that the binary reproduces those pixels in later builds. A hash that moves on a new browser build is regenerated deliberately: the new build is recorded in the manifest beside the new hashes, and the comparison is never loosened to absorb the change.
+The vector manifest records the browser build beside its hashes, and the note that the binary reproduces those pixels in later builds. A hash that moves on a new browser build is regenerated deliberately: the new build is recorded in the manifest beside the new hashes, and the comparison is never loosened to absorb the change.
 
 ## 8.2 Structural checks
 

@@ -4,7 +4,7 @@ Status: implemented. The fourth route renders a static SVG drawing through a JSO
 
 ## 11.1 What the route adds
 
-The three earlier routes animate input that already moves, or a sequence that already exists. This route animates a drawing that does not move at all, from a timeline the author writes: position, opacity, fill, stroke and stroke width over time, with layers, easing, springs, arcs and ballistic motion. It is the first consumer of the tween crate.
+The other three routes animate input that already moves, or a sequence that already exists. This route animates a drawing that does not move at all, from a timeline the author writes: position, opacity, fill, stroke and stroke width over time, with layers, easing, springs, arcs and ballistic motion. It is the first consumer of the tween crate.
 
 The route opens one drawing in one browser page, writes the sampled state of every target element, and captures the canvas once per frame. It needs the same browser as the vector route; part 02 and 09, row 21 record it.
 
@@ -94,7 +94,7 @@ A key is an object with `t` in milliseconds (non-negative integer), optional `ea
 | `hold` | the value stays until the next key, then jumps |
 | `{"bezier": [x1, y1, x2, y2]}` | explicit cubic, x handles in 0 to 1 |
 | `{"steps": n, "at": "end"}` | stepped; `at` is `start`, `end`, `none` or `both` |
-| `{"spring": {...}}` | closed-form spring, 05.5 |
+| `{"spring": {...}}` | closed-form spring, 05.3 |
 
 Spring fields: `stiffness` 400, `damping` 30, `mass` 1, `v0` 0, `settle` 400 ms, `restDelta` 0.5, `restSpeed` 2. `settle` is the end of the segment, so a spring that is still moving there fails at prepare, as 10.2 requires.
 
@@ -184,13 +184,13 @@ The browser and its temporary profile are removed on success and on failure. The
 
 - Unit tests in `anikit-render-svg` cover the grammar: the example above parses, transform components inherit, duration and frame count follow the last key, layers resolve to the right target, colours and easings map to the crate, and each rejected shape reports the place.
 - `anikit-cli/tests/tween_fixture.rs` runs a scene with three base tracks and a windowed add layer over a 120x80 drawing, compares frame count, delays, size and per-frame pixel hashes, checks that the box moved and faded, and runs the scene twice for byte equality. A second scene checks that `svg.stroke` and `svg.stroke-width` reach the page: a border changes from thin black to thick red.
-- The fixture has no earlier reference; the first Rust run is recorded in its manifest.
+- The first Rust run is recorded in its manifest.
 - A scene that names a missing element fails with the id in stderr, exits 1 and leaves no output. The test is skipped when no browser is installed, like the vector fixture.
 - An SVG export of the fixture needs no browser, contains its keyframes and no script, and plays through the vector route with the box moving across the captured frames.
 
 ## 11.7 Limits
 
-- One drawing per scene. Several files would need several viewports or a shared coordinate space, and no user has asked for one.
+- One drawing per scene. Several files would need several viewports or a shared coordinate space.
 - The root `svg` cannot be a target, because the route wraps targets in a `g`.
 - The drawing should be static. Its own CSS, SMIL or WAAPI animation is cancelled; a script that changes the drawing at run time is out of scope, as on the vector route.
 - No path, raster or grid kinds, no spatial masks and no alpha-only colour. Those are the open rows named by parts 06, 07 and 09; a route that needs one closes it with a test in its own part first.

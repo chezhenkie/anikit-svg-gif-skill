@@ -283,14 +283,14 @@
 <main>
 
   <h1>anikit map</h1>
-  <p class="sub">Seven crates in the binary, six elements in the skill bundle, and the payloads that cross between them.</p>
+  <p class="sub">Seven crates in the binary, eight files in the skill bundle, and the payloads that cross between them.</p>
 
   <section>
     <div class="head">
       <h2>anikit: skill and binary</h2>
     </div>
     <p class="note">The skill supplies the route, the settings and the motion values; the binary parses one command, builds frames and writes the file.</p>
-    <svg viewBox="0 0 1040 730" role="img" aria-label="Map of the anikit binary's seven crates beside the six skill bundle elements, with the route, format and motion payloads crossing between them">
+    <svg viewBox="0 0 1040 900" role="img" aria-label="Map of the anikit binary's seven crates beside the eight skill bundle files, with the route, format and motion payloads crossing between them">
       <defs>
         <marker id="amHead" viewBox="0 0 10 10" refX="9" refY="5"
                 markerWidth="7" markerHeight="7" orient="auto">
@@ -300,19 +300,19 @@
 
       <text class="t" x="520" y="46" text-anchor="middle" style="font-size:26px;letter-spacing:9px">ANIKIT</text>
 
-      <rect class="card" x="20" y="90" width="400" height="620" rx="6"/>
+      <rect class="card" x="20" y="90" width="400" height="790" rx="6"/>
       <rect class="tag" x="32" y="74" width="270" height="26" rx="3"/>
       <text class="side" x="44" y="92">agent-skill   the bundle</text>
 
       <rect class="card" x="40" y="120" width="360" height="70" rx="3"/>
       <text class="t" x="56" y="146">SKILL.md</text>
       <text class="d" x="56" y="164">route table, workflow, contract</text>
-      <text class="d" x="56" y="179">18,414 bytes</text>
+      <text class="d" x="56" y="179">19,130 bytes</text>
 
       <rect class="card" x="40" y="205" width="360" height="70" rx="3"/>
       <text class="t" x="56" y="231">INSTALL.md</text>
       <text class="d" x="56" y="249">install paths for each agent</text>
-      <text class="d" x="56" y="264">1,190 bytes</text>
+      <text class="d" x="56" y="264">1,274 bytes</text>
 
       <rect class="card" x="40" y="290" width="360" height="70" rx="3"/>
       <text class="t" x="56" y="316">animated-gif-considerations.md</text>
@@ -326,7 +326,7 @@
 
       <rect class="card" x="40" y="460" width="360" height="70" rx="3"/>
       <text class="t" x="56" y="486">contact-face.png</text>
-      <text class="d" x="56" y="504">floor, wall, ceiling, ramp</text>
+      <text class="d" x="56" y="504">floor, wall, ceiling, angled surface</text>
       <text class="d" x="56" y="519">the contact-face diagram</text>
 
       <rect class="card" x="40" y="545" width="360" height="70" rx="3"/>
@@ -334,7 +334,17 @@
       <text class="d" x="56" y="589">one binary, six routes</text>
       <text class="d" x="56" y="604">Windows, Linux, macOS</text>
 
-      <rect class="card" x="560" y="90" width="460" height="620" rx="6"/>
+      <rect class="card" x="40" y="630" width="360" height="70" rx="3"/>
+      <text class="t" x="56" y="656">LICENSE</text>
+      <text class="d" x="56" y="674">MIT licence for the skill</text>
+      <text class="d" x="56" y="689">the bundle carries</text>
+
+      <rect class="card" x="40" y="715" width="360" height="70" rx="3"/>
+      <text class="t" x="56" y="741">references/LICENSE-DejaVu.txt</text>
+      <text class="d" x="56" y="759">DejaVu Sans Mono licence</text>
+      <text class="d" x="56" y="774">for the embedded face</text>
+
+      <rect class="card" x="560" y="90" width="460" height="790" rx="6"/>
       <rect class="tag" x="572" y="74" width="300" height="26" rx="3"/>
       <text class="side" x="584" y="92">anikit   rust, seven crates</text>
 
@@ -397,7 +407,7 @@
     <div class="head">
       <h2>anikit: convert, take apart, build</h2>
     </div>
-    <p class="note">One binary converts between GIF, APNG, SVG and image sequences; extract and import take a clip or an animated drawing apart into frames, timing and a JSON timeline; the tween route builds new motion from a static SVG and that timeline. Every route runs from one command line, and a terminal UI is the next surface for the same routes; it is not built.</p>
+    <p class="note">One binary converts between GIF, APNG, SVG and image sequences; extract and import take a clip or an animated drawing apart into frames, timing and a JSON timeline; the tween route builds new motion from a static SVG and that timeline. Every route runs from one command line.</p>
     <p class="note">The timing core is the shared part: frames land on the 10 ms grid, equal frames merge into holds, and the same drawing, timeline and binary give the same clip; every write is read back before the rename.</p>
   </section>
 

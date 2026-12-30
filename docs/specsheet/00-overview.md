@@ -2,7 +2,7 @@
 
 ## Base principles
 
-The skill is physics based animation with animated feel. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model, never two substances. Simulated motion is derived from the formulae, not from libraries, engines, animation craft rules or other code. The owner's eye is final. The repo was destroyed twice by changes that lost this; do not make it three.
+The skill is physics based animation with animated feel. Every animation is a physics read; the feel is how the physics reads, not a layer on top. A physics-only cut and a feel cut are two readings of the same model, never two substances. Simulated motion is derived from the formulae, not from libraries, engines, animation craft rules or other code. The reviewer's eye is final.
 
 ## Header
 
@@ -17,7 +17,7 @@ The skill is physics based animation with animated feel. Every animation is a ph
 
 The skill is an animation maker with a keyframe engine at its centre. Four kinds of input - text frames, an image folder, an SVG or HTML page, a static drawing with a JSON timeline - run through one pipeline: delays on the 10 ms grid, identical frames merged, the file written under a temp name and verified before it replaces the target. GIF and APNG are written from frames; the tween route also exports an animated SVG. The JSON timeline and the tween crate are the part the other directions build on.
 
-The Rust binary keeps the commands and the visible behaviour, streams frames instead of holding them, and adds a tween crate so keyframes, easing and layered animation can be evaluated without a browser. The tween route is the first consumer: it evaluates the timeline and draws the result into an SVG page, or writes the same samples as CSS keyframes. An extract route reads a GIF or APNG back into frames and their presentation delays, and the images route rebuilds an animation from that folder and manifest. An import route reads an animated SVG through the browser and writes the same canonical timeline, so an existing CSS or SMIL animation can be edited as keyframes. Multi-format conversion between animated GIF, APNG, SVG animation and image folders follows the tween crate; it is not specified here beyond the rules it must obey.
+The Rust binary carries the commands and the visible behaviour, streams frames instead of holding them, and includes a tween crate so keyframes, easing and layered animation can be evaluated without a browser. The tween route is the first consumer: it evaluates the timeline and draws the result into an SVG page, or writes the same samples as CSS keyframes. An extract route reads a GIF or APNG back into frames and their presentation delays, and the images route rebuilds an animation from that folder and manifest. An import route reads an animated SVG through the browser and writes the same canonical timeline, so an existing CSS or SMIL animation can be edited as keyframes. Multi-format conversion between animated GIF, APNG, SVG animation and image folders follows the tween crate; it is not specified here beyond the rules it must obey.
 
 ## Table of contents
 
@@ -44,7 +44,7 @@ The Rust binary keeps the commands and the visible behaviour, streams frames ins
 2. Delays are multiples of 10 ms and at least 20 ms, rounded on cumulative time so the error does not accumulate around the loop.
 3. Identical consecutive frames merge into one frame with the summed delay, in GIF and APNG alike.
 4. Every output is written under a temp name, read back, checked for frame count, duration and size, then renamed. A printed path is always a complete file; an exported SVG is compared byte for byte before the rename.
-5. No ffmpeg. The video route was removed and stays removed.
+5. No ffmpeg and no video route.
 6. Frames stream. The animation is never held as a list of finished frames.
 7. Tween is a crate of its own. Renderers may depend on it, it depends on no renderer, and no renderer depends on another.
 8. Time in the tween crate is integer microseconds, converted once. Floats appear only while preparing tables and weights.

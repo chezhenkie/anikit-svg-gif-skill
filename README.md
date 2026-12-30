@@ -82,8 +82,8 @@ The loose binaries on the release page are the manual route. A binary is only th
 
 ```sh
 git clone https://github.com/chezhenkie/anikit-svg-gif-skill.git
-gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
-gh release download v0.8.7 --repo chezhenkie/anikit-svg-gif-skill --pattern SHA256SUMS
+gh release download --repo chezhenkie/anikit-svg-gif-skill --pattern anikit-linux-x86_64 --output agent-skill/bin/anikit
+gh release download --repo chezhenkie/anikit-svg-gif-skill --pattern SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 chmod +x agent-skill/bin/anikit
 ```

@@ -290,7 +290,7 @@
       <h2>svg: browser, page and routes</h2>
     </div>
     <p class="note">One browser starts against an empty profile, the page loads once, and each frame sets a paused clock and takes a screenshot; the frame goes straight into the core stream.</p>
-    <svg viewBox="0 0 1040 680" role="img" aria-label="Map of anikit-render-svg: browser discovery and the DevTools socket, the page with its preset and seek scripts, and the vector, tween, import and export routes">
+    <svg viewBox="0 0 1040 680" role="img" aria-label="Map of anikit-render-svg: browser discovery and the DevTools socket, the page with its preset and seek scripts, the vector, tween and import routes, and the SVG export">
       <defs>
         <marker id="svgHead" viewBox="0 0 10 10" refX="9" refY="5"
                 markerWidth="7" markerHeight="7" orient="auto">
@@ -306,8 +306,8 @@
 
       <rect class="card" x="40" y="120" width="240" height="90" rx="3"/>
       <text class="t" x="56" y="146">discover</text>
-      <text class="d" x="56" y="164">Chromium, Chrome, Brave,</text>
-      <text class="d" x="56" y="179">Edge; --browser wins</text>
+      <text class="d" x="56" y="164">Chromium, Chrome, Brave, Edge,</text>
+      <text class="d" x="56" y="179">ungoogled; --browser wins</text>
 
       <rect class="card" x="40" y="220" width="240" height="90" rx="3"/>
       <text class="t" x="56" y="246">launch</text>
@@ -387,7 +387,7 @@
       <tbody>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">timeline.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">1,566</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">1,592</td>
           <td style="padding:8px 0">The tween scene: grammar, plan, one state write per frame</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
@@ -397,12 +397,12 @@
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">lib.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">783</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">788</td>
           <td style="padding:8px 0">The vector route: size, samples and the capture loop</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">export.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">630</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">677</td>
           <td style="padding:8px 0">Tween samples written as CSS keyframes in one SVG</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
@@ -412,7 +412,7 @@
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">browser.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">508</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">565</td>
           <td style="padding:8px 0">Discovery, launch and cleanup</td>
         </tr>
         <tr>

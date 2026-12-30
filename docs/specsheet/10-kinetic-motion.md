@@ -1,6 +1,6 @@
 # 10-kinetic-motion
 
-Status: pointer, with the segment fields kept. The motion rules - contact holds, weight cues, bounce decay, springs against beziers, surfaces, deformation, defaults and the checklist - live once in [agent-skill/references/kinetic-motion.md](../../agent-skill/references/kinetic-motion.md), which ships with the skill. This part held a second copy of those rules; the copy is removed so the two cannot disagree. The behaviour of the implemented segments is defined by the Rust tests.
+Status: pointer, with the segment fields kept. The motion rules - contact holds, weight cues, bounce decay, springs against beziers, surfaces, deformation, defaults and the checklist - live once in [agent-skill/references/kinetic-motion.md](../../agent-skill/references/kinetic-motion.md), which ships with the skill. The behaviour of the implemented segments is defined by the Rust tests.
 
 ## 10.2 Motion vocabulary
 

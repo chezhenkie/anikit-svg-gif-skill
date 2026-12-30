@@ -1,6 +1,6 @@
 # 03-frame-flow
 
-Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes already worked that way, and the tween route samples its prepared plan at each presentation time. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
+Status: every route streams through the sink. The text route renders up to twelve palette samples, then each frame at its cumulative presentation time; the images and vector routes work that way too, and the tween route samples its prepared plan at each presentation time. `stream_output` dispatches to the GIF and APNG writers, so the merge and rounding rules exist once. SVG export is not a frame stream and is specified in part 12.
 
 ## 3.1 Why two passes
 

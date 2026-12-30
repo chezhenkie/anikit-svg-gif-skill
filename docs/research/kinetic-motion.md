@@ -196,7 +196,7 @@ Worth adding: ballistic, the only way to get a real bounce and one page of close
 |---|---|---|
 | Floaty | too long, gravity too low, no contact | cut 30 percent, g 1400, 1-frame contact |
 | Ice skating | constant-rate translation, no plant | hold the contact, decelerate, mu 0.4 to 0.6 |
-| Jitter | two layers fighting, or a spring near rest | one owner per property, rest_delta 0.5 px |
+| Jitter | two layers fighting, or a spring near rest | one driving track per property, rest_delta 0.5 px |
 | Never settles | z below 0.3, no settle cap | z 0.5 or above, max 3 overshoots |
 | Contradicts mass | elastic on heavy, slow ease-in on light | z 0.8 to 1.0 heavy, 0.4 to 0.6 light |
 | Too smooth | no holds, everything overlapping | 1 to 2 frame holds, 2 to 3 px per frame |

@@ -1,6 +1,6 @@
 # Run 3: motion capabilities
 
-Seven briefs, one session each, no performance timing and no notes file. Each brief was the job, the output path and one stop condition. The owner judged every clip by eye; the debrief then asked each session for its decisions, the rules it bent, the unclear instructions and the checks it skipped.
+Seven briefs, one session each, no performance timing and no notes file. Each brief was the job, the output path and one stop condition. Every clip was judged by eye; the debrief then asked each session for its decisions, the rules it bent, the unclear instructions and the checks it skipped.
 
 | job | brief | verdict |
 |---|---|---|
@@ -34,7 +34,7 @@ Bent: the seam is a cut from the settled pose to the apex, because the brief ask
 
 `04-heavy-vs-light/heavy-vs-light.gif`, 2.52 s. Both balls fall identically and land together; the iron takes an 80 ms contact, a 5 percent squash and one 10 px hop; the plastic takes a 12 percent squash and four decaying bounces.
 
-Bent: squash is a non-uniform scale, so the contact face is an arc, not flat; the iron sits outside the physical restitution band by design; no anticipation, because a dropped ball has none. The requested ending was wrong: the plastic stopped at 4.5 px, short of its last hops. Correction `heavy-vs-light-2.gif` adds a 2.24 px and a 1.12 px hop. The owner judged the result correct.
+Bent: squash is a non-uniform scale, so the contact face is an arc, not flat; the iron sits outside the physical restitution band by design; no anticipation, because a dropped ball has none. The requested ending was wrong: the plastic stopped at 4.5 px, short of its last hops. Correction `heavy-vs-light-2.gif` adds a 2.24 px and a 1.12 px hop. The result was judged correct.
 
 ## 05 ramp up and back
 

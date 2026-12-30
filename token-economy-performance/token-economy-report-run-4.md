@@ -10,4 +10,4 @@ The grid is 143 stored frames, 5.84 s, 1812 x 1494. The middle for 01 is the run
 
 ## Status
 
-The round is complete: ten runs, five pairs, one comparison. The next pass reads the grid by eye and keeps the mode that holds. The owner called the 05 feel cut the milestone.
+The round is complete: ten runs, five pairs, one comparison. The next pass reads the grid by eye and keeps the mode that holds. The 05 feel cut is the milestone.

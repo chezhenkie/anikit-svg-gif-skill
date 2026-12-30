@@ -326,7 +326,7 @@
       <rect class="card" x="40" y="500" width="210" height="130" rx="3"/>
       <text class="t" x="56" y="526">values</text>
       <text class="d" x="56" y="544">Transform, Color,</text>
-      <text class="d" x="56" y="559">Decomposed, Path,</text>
+      <text class="d" x="56" y="559">Pose, Path,</text>
       <text class="d" x="56" y="574">RasterPlan, Grid</text>
 
       <rect class="focus" x="310" y="90" width="340" height="560" rx="6"/>
@@ -352,7 +352,7 @@
 
       <rect class="card" x="330" y="460" width="300" height="90" rx="3"/>
       <text class="t" x="346" y="486">Plan</text>
-      <text class="d" x="346" y="504">duration, timing, tracks</text>
+      <text class="d" x="346" y="504">duration, timing, properties</text>
       <text class="d" x="346" y="519">one per timeline</text>
 
       <rect class="card" x="330" y="560" width="300" height="70" rx="3"/>
@@ -381,8 +381,8 @@
       <rect class="card" x="710" y="410" width="290" height="100" rx="3"/>
       <text class="t" x="726" y="436">Ballistic</text>
       <text class="d" x="726" y="454">drop(plane).gravity()</text>
-      <text class="d" x="726" y="469">restitution, hold</text>
-      <text class="d" x="726" y="484">contacts() lists hits</text>
+      <text class="d" x="726" y="469">restitution, contact_hold</text>
+      <text class="d" x="726" y="484">Curve.contacts() lists hits</text>
 
       <rect class="card" x="710" y="520" width="290" height="100" rx="3"/>
       <text class="t" x="726" y="546">no pixels</text>
@@ -412,12 +412,12 @@
       <tbody>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">track.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">1,256</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">1,318</td>
           <td style="padding:8px 0">Keys, motion, ballistic segments, prepared curves and their contacts</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">timeline.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">858</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">864</td>
           <td style="padding:8px 0">Properties, layers, prepare and sample_into</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
@@ -427,13 +427,13 @@
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">ease.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">682</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">687</td>
           <td style="padding:8px 0">Bezier coefficients and tables, spring plans, steps</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">value.rs</td>
-          <td style="padding:8px 10px 8px 0;white-space:nowrap">591</td>
-          <td style="padding:8px 0">Transform, Color and Decomposed arithmetic</td>
+          <td style="padding:8px 10px 8px 0;white-space:nowrap">681</td>
+          <td style="padding:8px 0">Number, Opacity, Transform (Pose) and Color arithmetic</td>
         </tr>
         <tr style="border-bottom:1px solid var(--page-line)">
           <td style="padding:8px 10px 8px 0;white-space:nowrap">grid.rs</td>
