@@ -42,7 +42,7 @@ The short-no-feel reading was then redone with [v2-short-no-feel-redo-prompt.txt
 | version | frames | duration | colours | bytes | result |
 |---|---:|---:|---:|---:|---|
 | 1 | 119 | 4.96 s | 64 | 335,376 | first clip |
-| 2 | 204 | 8.48 s | 64 | 647,135 | pass-through and stage-5 waltz pass |
+| 2 | 204 | 8.48 s | 64 | 647,135 | pass-through and stage-5 waltz |
 | 3 | 240 | 10.96 s | 64 | 849,923 | wrong brief; stopped after 8; evidence |
 | 4 | 228 | 10.56 s | 256 | 901,575 | failed stage 5 and 7 |
 | 5 | 275 | 12.20 s | 255 | 1,300,093 | accepted |
@@ -57,7 +57,7 @@ Every finding from the run-5 debrief; this report is the record.
 ### Errors in the instructions
 
 - `references/animated-gif-considerations.md` says "Check large areas in the rendered frames before cutting the colour count." The 26 px red ball is not a large area: at `--colors 16` and `--colors 32` the global table held no red and the ball rendered (73,38,31) against a source of #e04a2c; at 64 the table kept (213,78,42). Two extra renders and two GCT dumps. A small moving accent can be dropped by median cut, and the large-area check does not catch it.
-- The test-brief rule read "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery and cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
+- "A test brief is the job, the output path and one stop condition. It carries no tool restrictions and no scene values the skill should supply." The run-5 prompt named the skill folder, the binary, the installed browser and the layout, and restricted edits, so the run skipped discovery and cannot be compared with a naked run. The protocol error is in the prompt, not in the skill.
 
 ### Vagueness and ambiguity
 
@@ -94,7 +94,7 @@ Every finding from the run-5 debrief; this report is the record.
 - Check the moving accent in the rendered palette. Evidence: the ball at (73,38,31) at 16 and 32 colours, (213,78,42) at 64. Change: after the first render, sample the accent's pixel and the global table; if the hue is missing, raise the count or paint a static accent of the same hue.
 - On the tween route, with every key on the grid, easing is unobservable. Evidence: 119 stored frames, every key at 40 ms, all linear, the curve rules unused. Change: author the spacing; spend no time on curves unless a key is off-grid or the fps is lower.
 - Inspect the exit frames against the top stage. Evidence: frame 118 sat on the canopy until the band was shortened; the launch still crosses the lip between frames. Change: check the last three frames before the render and keep the launch column clear of solid art.
-- A prompt that names the skill, binary and browser is not a naked run. Evidence: the run-5 prompts against the test-brief rule. Change: mark such runs as guided, not as a baseline.
+- A prompt that names the skill, binary and browser is not a naked run. Evidence: the run-5 prompts. Change: mark such runs as guided, not as a baseline.
 - A layout's off-line numbered gates are stage, not route. Evidence: 7 and 8 have no incoming path and the launch is fed from 6. Change: read the feeds before inventing a route; ask only if the brief insists on every number.
 
 ### Versions 5 and 6
@@ -116,7 +116,8 @@ Lessons:
 ## Rulings
 
 - Passing in front of scenery is not an error: the launch column has no clear shaft, and pushing through the pad, the U lip, the gate-4 lip and the canopy was the practical choice for a shot that reads in three frames. Passing is not the default; where the beat wants precision, the body slips through the gap.
-- Version 2 passes the stage-5 barrier in front; version 5 lands the squeeze inside the gaps.
+- The ball was too big.
+- Version 5 lands the squeeze inside the gaps.
 - Version 4 failed stage 5, where the ball crossed the barrier ink, and stage 7, where it left the frame.
 - Versions 5 and 6 are accepted; the ball is characterful. Deformation and squeezing need a freeform tool later; the scan-to-vector line-tracing crate is a future idea, not a plan.
 - The feel-devices and literal briefs are repeatability evidence, not new readings.

@@ -66,5 +66,5 @@ Bent: the launch injects energy so the seam can close; contacts snap to the near
 - "Derive nothing from physics" is unachievable for moves the tables lack; five jobs computed their motion.
 - The manifest schema is undocumented and cannot map a stored frame to a sample time.
 - `contact-face.png` was opened by two of seven.
-- The checklist asks for playback in a viewer; no viewer is available in the environment.
+- The checklist asks for playback in a viewer; the test environment has no viewer.
 - `--preview` shows the first frame only, which is useless when the first frame is empty or a rest pose.
